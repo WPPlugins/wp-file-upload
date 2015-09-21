@@ -35,8 +35,9 @@ function wfu_process_files($params, $method) {
 		$allowed_patterns[$key] = trim($allowed_pattern);
 	}
 	$userdata_fields = $params["userdata_fields"]; 
-	foreach ( $userdata_fields as $userdata_key => $userdata_field ) 
-		$userdata_fields[$userdata_key]["value"] = ( isset($_POST[$hiddeninput.'_userdata_'.$userdata_key]) ? sanitize_text_field($_POST[$hiddeninput.'_userdata_'.$userdata_key]) : "" );
+	foreach ( $userdata_fields as $userdata_key => $userdata_field ) {
+		$userdata_fields[$userdata_key]["value"] = ( isset($_POST[$hiddeninput.'_userdata_'.$userdata_key]) ? strip_tags($_POST[$hiddeninput.'_userdata_'.$userdata_key]) : "" );
+	}
 	$params_output_array["version"] = "full";
 	$params_output_array["general"]['shortcode_id'] = $sid;
 	$params_output_array["general"]['unique_id'] = $unique_id;

@@ -3,60 +3,68 @@
 function wfu_component_definitions() {
 	$components = array(
 		array(
-			"id"		=> "title",
-			"name"		=> "Title",
-			"mode"		=> "free",
-			"dimensions"	=> null,
-			"help"		=> "A title text for the plugin"
+			"id"				=> "title",
+			"name"				=> "Title",
+			"mode"				=> "free",
+			"dimensions"		=> null,
+			"multiplacements"	=> false,
+			"help"				=> "A title text for the plugin"
 		),
 		array(
-			"id"		=> "filename",
-			"name"		=> "Filename",
-			"mode"		=> "free",
-			"dimensions"	=> null,
-			"help"		=> "It shows the name of the selected file (useful only for single file uploads)."
+			"id"				=> "filename",
+			"name"				=> "Filename",
+			"mode"				=> "free",
+			"dimensions"		=> null,
+			"multiplacements"	=> false,
+			"help"				=> "It shows the name of the selected file (useful only for single file uploads)."
 		),
 		array(
-			"id"		=> "selectbutton",
-			"name"		=> "Select Button",
-			"mode"		=> "free",
-			"dimensions"	=> null,
-			"help"		=> "Represents the button to select the files for upload."
+			"id"				=> "selectbutton",
+			"name"				=> "Select Button",
+			"mode"				=> "free",
+			"dimensions"		=> null,
+			"multiplacements"	=> false,
+			"help"				=> "Represents the button to select the files for upload."
 		),
 		array(
-			"id"		=> "uploadbutton",
-			"name"		=> "Upload Button",
-			"mode"		=> "free",
-			"dimensions"	=> null,
-			"help"		=> "Represents the button to execute the upload after some files have been selected."
+			"id"				=> "uploadbutton",
+			"name"				=> "Upload Button",
+			"mode"				=> "free",
+			"dimensions"		=> null,
+			"multiplacements"	=> false,
+			"help"				=> "Represents the button to execute the upload after some files have been selected."
 		),
 		array(
-			"id"		=> "subfolders",
-			"name"		=> "Subfolders",
-			"mode"		=> "free",
-			"dimensions"	=> array("uploadfolder_label/Upload Folder Label", "subfolders_label/Subfolders Label", "subfolders_select/Subfolders List"),
-			"help"		=> "Allows the user to select the upload folder from a dropdown list."
+			"id"				=> "subfolders",
+			"name"				=> "Subfolders",
+			"mode"				=> "free",
+			"dimensions"		=> array("uploadfolder_label/Upload Folder Label", "subfolders_label/Subfolders Label", "subfolders_select/Subfolders List"),
+			"multiplacements"	=> false,
+			"help"				=> "Allows the user to select the upload folder from a dropdown list."
 		),
 		array(
-			"id"		=> "progressbar",
-			"name"		=> "Progressbar",
-			"mode"		=> "free",
-			"dimensions"	=> null,
-			"help"		=> "Displays a simple progress bar, showing total progress of upload."
+			"id"				=> "progressbar",
+			"name"				=> "Progressbar",
+			"mode"				=> "free",
+			"dimensions"		=> null,
+			"multiplacements"	=> false,
+			"help"				=> "Displays a simple progress bar, showing total progress of upload."
 		),
 		array(
-			"id"		=> "userdata",
-			"name"		=> "User Fields",
-			"mode"		=> "free",
-			"dimensions"	=> array("userdata/User Fields", "userdata_label/User Fields Label", "userdata_value/User Fields Value"),
-			"help"		=> "Displays additional fields that the user must fill-in together with the uploaded files."
+			"id"				=> "userdata",
+			"name"				=> "User Fields",
+			"mode"				=> "free",
+			"dimensions"		=> array("userdata/User Fields", "userdata_label/User Fields Label", "userdata_value/User Fields Value"),
+			"multiplacements"	=> true,
+			"help"				=> "Displays additional fields that the user must fill-in together with the uploaded files."
 		),
 		array(
-			"id"		=> "message",
-			"name"		=> "Message",
-			"mode"		=> "free",
-			"dimensions"	=> null,
-			"help"		=> "Displays a message block with information about the upload, together with any warnings or errors."
+			"id"				=> "message",
+			"name"				=> "Message",
+			"mode"				=> "free",
+			"dimensions"		=> null,
+			"multiplacements"	=> false,
+			"help"				=> "Displays a message block with information about the upload, together with any warnings or errors."
 		)
 	);
 	
@@ -80,6 +88,612 @@ function wfu_category_definitions() {
 	);
 
 	return $cats;
+}
+
+function wfu_formfield_definitions() {
+	//field properties have 2 parts separated by "/"; the first part determines if the property will be shown to the user (show or hide); the second part determines default value)
+	//when making changes in the structure of formfield definitions, the following are affected:
+	//  - wfu_admin_composer.php function wfu_shortcode_composer
+	//      variable $fieldprops_basic
+	//      variable $fieldprops_default
+	//      variable $template
+	//      variable wfu_attribute_..._typeprops
+	//      variable $from_template
+	//  - wfu_functions.php function wfu_parse_userdata_attribute
+	//      variable $default
+	//      variable $fieldprops
+	//  - wfu_blocks.php function wfu_userdata_apply_template
+	//      return variable
+	//  - wordpress_file_upload_adminfuctions.js function wfu_formdata_type_changed
+	//      variable field
+	//  - wordpress_file_upload_adminfuctions.js function wfu_formdata_add_field
+	//      variable field
+	//  - wordpress_file_upload_adminfuctions.js function wfu_formdata_prepare_template
+	//      variable fieldprops_basic
+	//      variable template
+	//  - wordpress_file_upload_adminfuctions.js function wfu_update_formfield_value
+	//      variable part
+	//  - wordpress_file_upload_adminfuctions.js function wfu_apply_value
+	//      variable def
+	//      variable fieldprops
+	$formfields = array(
+		array(
+			"type"						=> "text",
+			"type_description"			=> "Simple Text",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "show/false",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "hide/",
+			"group_hint"				=> "if a value is set, then all fields having the same value will belong to the same group",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter a format to format user selection",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="[default]" autocomplete="[autocomplete]" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="Test message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field, store) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "multitext",
+			"type_description"			=> "Multiple Lines Text",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "hide/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "hide/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "hide/",
+			"group_hint"				=> "if a value is set, then all fields having the same value will belong to the same group",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter a format to format user selection",
+			//html templates
+			"template"					=> '<textarea id="userdata_[sid]_field_[key]" class="file_userdata_message" value="[default]" onfocus="wfu_userdata_focused(this);">[default]</textarea><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<textarea id="userdata_[sid]_field_[key]" class="file_userdata_message" value="Test message" readonly="readonly">Test message</textarea>',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field, store) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "number",
+			"type_description"			=> "Number",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "show/true",
+			"validate_hint"				=> "if checked, then the number entered by the user will be checked if it is a valid number, based on the format defined, before file upload",
+			"typehook"					=> "show/false",
+			"typehook_hint"				=> "if checked, then only valid characters will be allowed during typing",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "hide/",
+			"group_hint"				=> "if a non-empty group value is set, then another email confirmation field belonging to the same group must have the same email value",
+			"format"					=> "show/d",
+			"format_hint"				=> "enter a format for the number:\\r\\n  d for integers\\r\\n  f for floating point numbers\\r\\nthe dot (.) symbol is used as a decimal separator",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="[default]" autocomplete="[autocomplete]" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="Test message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { if (window["userdata_[sid]_codes_[key]"].typehook) window["userdata_[sid]_codes_[key]"].typehook(e); else document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> 'window["userdata_[sid]_codes_[key]"].validate = function(field) { var re = /^(\+|\-)?[0-9]*$/i; if ("[format]" == "f") re = /^(\+|\-)?[0-9]*?\.?[0-9]*$/i; return (re.test(field.value) ? "" : "'.WFU_ERROR_USERDATANUMBER_INVALID.'"); };',
+			"typehook_code"				=> 'window["userdata_[sid]_codes_[key]"].typehook = function(e) { var re = /^(\+|\-)?[0-9]*$/i; if ("[format]" == "f") re = /^(\+|\-)?[0-9]*?\.?[0-9]*$/i; if (re.test(e.target.value)) document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; else e.target.value = document.getElementById("hiddeninput_[sid]_userdata_[key]").value; };',
+		),
+		array(
+			"type"						=> "email",
+			"type_description"			=> "Email",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "show/true",
+			"validate_hint"				=> "if checked, then the email entered by the user will be checked if it is valid before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "show/0",
+			"group_hint"				=> "if a non-empty group value is set, then another email confirmation field belonging to the same group must have the same email value",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter a format to format user selection",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message file_userdata_[sid]_emailgroup_[group]" value="[default]" autocomplete="[autocomplete]" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message file_userdata_emailgroup_[group]" value="Test message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> 'window["userdata_[sid]_codes_[key]"].validate = function(field) { var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i; return (re.test(field.value) ? "" : "'.WFU_ERROR_USERDATAEMAIL_INVALID.'"); };',
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "confirmemail",
+			"type_description"			=> "Confirmation Email",
+			//checkbox properties
+			"required"					=> "show/true",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "hide/true",
+			"validate_hint"				=> "if checked, then the confirmation email entered by the user will be checked if it is the same with the email belonging to the same group",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "hide/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "show/0",
+			"group_hint"				=> "enter a non-empty value to match this email confirmation field with another email field",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter a format to format user selection",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="[default]" autocomplete="[autocomplete]" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="Test message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> 'window["userdata_[sid]_codes_[key]"].validate = function(field) { var base = document.querySelector("input.file_userdata_[sid]_emailgroup_[group]"); return (base ? (field.value == base.value ? "" : "'.WFU_ERROR_USERDATACONFIRMEMAIL_NOMATCH.'") : "'.WFU_ERROR_USERDATACONFIRMEMAIL_NOBASE.'"); };',
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "password",
+			"type_description"			=> "Password",
+			//checkbox properties
+			"required"					=> "show/true",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "false/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the value entered by the user will be validated",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "hide/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "show/0",
+			"group_hint"				=> "if a non-empty group value is set, then another password confirmation field belonging to the same group must have the same password",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter a format to format user selection",
+			//html templates
+			"template"					=> '<input type="password" id="userdata_[sid]_field_[key]" class="file_userdata_message file_userdata_[sid]_passwordgroup_[group]" value="[default]" autocomplete="[autocomplete]" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="password" id="userdata_[sid]_field_[key]" class="file_userdata_message file_userdata_passwordgroup_[group]" value="Test message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "confirmpassword",
+			"type_description"			=> "Confirmation Password",
+			//checkbox properties
+			"required"					=> "show/true",
+			"required_hint"				=> "if checked, then this field must have a non-empty value for the file to be uploaded",
+			"donotautocomplete"			=> "false/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will notify the browsers not to fill it with autocomplete data when the plugin is reloaded",
+			"validate"					=> "hide/true",
+			"validate_hint"				=> "if checked, then the value entered by the user will be validated",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "hide/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "complete a list of values to be shown to the user",
+			"group"						=> "show/0",
+			"group_hint"				=> "if a non-empty group value is set, then another password confirmation field belonging to the same group must have the same password",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter a format to format user selection",
+			//html templates
+			"template"					=> '<input type="password" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="[default]" autocomplete="[autocomplete]" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="password" id="userdata_[sid]_field_[key]" class="file_userdata_message" value="Test message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'wfu_attach_element_handlers(document.getElementById("userdata_[sid]_field_[key]"), function(e) { document.getElementById("hiddeninput_[sid]_userdata_[key]").value = e.target.value; }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.value = "[default]"; store.value = "[default]"; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> 'window["userdata_[sid]_codes_[key]"].validate = function(field) { var base = document.querySelector("input.file_userdata_[sid]_passwordgroup_[group]"); return (base ? (field.value == base.value ? "" : "'.WFU_ERROR_USERDATACONFIRMPASSWORD_NOMATCH.'") : "'.WFU_ERROR_USERDATACONFIRMPASSWORD_NOBASE.'"); };',
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "checkbox",
+			"type_description"			=> "Checkbox",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then this checkbox field must be checked before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/none",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/false",
+			"default_hint"				=> "enter a default value (true or false) for the field or leave it empty if you do not want a default value",
+			"data"						=> "show/",
+			"data_label"				=> "Description",
+			"data_hint"					=> "enter a description for the checkbox",
+			"group"						=> "hide/",
+			"group_hint"				=> "if a value is set, then all fields having the same value will belong to the same group",
+			"format"					=> "show/right",
+			"format_hint"				=> "define the location of the description in relation to the check box\\r\\npossible values are: top, right, bottom, left",
+			//html templates
+			"template"					=> '<input type="checkbox" id="userdata_[sid]_field_[key]" class="file_userdata_checkbox" autocomplete="[autocomplete]" onchange="document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = (this.checked ? \'true\' : \'false\');" style="display:none;" onfocus="wfu_userdata_focused(this);" /><label id="userdata_[sid]_checklabel_[key]" class="file_userdata_checkbox_description" for="userdata_[sid]_field_[key]" style="display:none;">[data]</label><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="checkbox" id="userdata_[sid]_field_[key]" class="file_userdata_checkbox" autocomplete="off" readonly="readonly" /><label id="userdata_[sid]_checklabel_[key]" for="userdata_[sid]_field_[key]" style="display:none;">[list]</label>',
+			//javascript mandatory code
+			"init_code"					=> 'function wfu_checkbox_init() { var f = document.getElementById("userdata_[sid]_field_[key]"); var l = document.getElementById("userdata_[sid]_checklabel_[key]"); var p = f.parentNode; var pos = "[format]"; if (pos == "top") {p.insertBefore(l, f); p.insertBefore(document.createElement("BR"), f);} else if (pos == "bottom") {p.insertBefore(document.createElement("BR"), l);} else if (pos == "left") {p.insertBefore(l, f);} f.style.display = "inline-block"; l.style.display = "inline-block"; f.checked = ("[default]" == "true"); }; wfu_checkbox_init(); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return (field.checked ? "true" : "false"); };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { field.checked = ("[default]" == "true"); store.value = (field.checked ? "true" : "false"); };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value != "true" ? "'.WFU_ERROR_USERDATACHECKBOX_NOTCHECKED.'" : ""); };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "radiobutton",
+			"type_description"			=> "Radio button",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then a radio button must be selected before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "show/",
+			"data_label"				=> "Items",
+			"data_hint"					=> "enter a comma delimited list of radio button items",
+			"group"						=> "show/0",
+			"group_hint"				=> "all radio buttons having the same group id belong to the same group",
+			"format"					=> "show/",
+			"format_hint"				=> "define the location of the radio labels in relation to their radio buttons (top, right, bottom, left)\\r\\nand the placement of the radio buttons (horizontal, vertical)",
+			//html templates
+			"template"					=> '<input type="radio" id="userdata_[sid]_field_[key]" class="file_userdata_radiobutton" name="userdata_[sid]_radiogroup_[group]" autocomplete="[autocomplete]" onchange="var items = document.getElementsByName(this.name); for (var i = 0; i < items.length; i++) if (items[i].checked) {document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = items[i].value; break;}" style="display:none;" onfocus="wfu_userdata_focused(document.getElementById(\'userdata_[sid]_field_[key]\'));" /><label id="userdata_[sid]_radiolabel_[key]" class="file_userdata_radiobutton_label" for="userdata_[sid]_field_[key]" style="display:none;">[data]</label><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="radio" id="userdata_[sid]_field_[key]" class="file_userdata_radiobutton" name="userdata_[sid]_radiogroup_[group]" autocomplete="off" readonly="readonly" /><label id="userdata_[sid]_radiolabel_[key]" for="userdata_[sid]_field_[key]" style="display:none;">[list]</label>',
+			//javascript mandatory code
+			"init_code"					=> 'function wfu_radiobutton_init() { var data = "[data]"; var items = data.split(","); var f = document.getElementById("userdata_[sid]_field_[key]"); var l = document.getElementById("userdata_[sid]_radiolabel_[key]"); var p = f.parentNode; var fo = "[format]"; var pos = (fo.indexOf("top") > -1 ? "top" : (fo.indexOf("bottom") > -1 ? "bottom" : (fo.indexOf("left") > -1 ? "left" : "right"))); var or = (fo.indexOf("vertical") > -1 ? "vertical" : "horizontal"); var def = "[default]"; for (var i = 0; i < items.length; i++) { var f2 = f; var l2 = l; if (i > 0) {var f2 = f.cloneNode(true); f2.id += "_item_" + i; l2 = l.cloneNode(true); l2.id += "_item_" + i; l2.setAttribute("for", f2.id);} f2.value = items[i]; l2.innerHTML = items[i]; var w = document.createElement("DIV"); w.className = "file_userdata_radio_wrapper"; if (pos == "top") {w.appendChild(l2); w.appendChild(document.createElement("BR")); w.appendChild(f2);} else if (pos == "right") {w.appendChild(f2); w.appendChild(l2);} else if (pos == "bottom") {w.appendChild(f2); w.appendChild(document.createElement("BR")); w.appendChild(l2);} else if (pos == "left") {w.appendChild(l2); w.appendChild(f2);} f2.style.display = "inline-block"; l2.style.display = "inline-block"; f2.checked = (def == f2.value); if (i > 0 && or == "vertical") p.appendChild(document.createElement("BR")); p.appendChild(w); } }; wfu_radiobutton_init(); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { var value = ""; var items = document.getElementsByName(field.name); for (var i = 0; i < items.length; i++) if (items[i].checked) {value = items[i].value; break;} return value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { var items = document.getElementsByName(field.name); for (var i = 0; i < items.length; i++) items[i].disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { var items = document.getElementsByName(field.name); for (var i = 0; i < items.length; i++) items[i].disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { var items = document.getElementsByName(field.name); for (var i = 0; i < items.length; i++) {items[i].checked = (items[i].value == "[default]"); if (items[i].checked) store.value = items[i].value;} };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "" ? "'.WFU_ERROR_USERDATARADIO_NOTSELECTED.'" : ""); };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "date",
+			"type_description"			=> "Date",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then a date must be entered before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default date for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "enter data items",
+			"group"						=> "hide/",
+			"group_hint"				=> "enter a group value",
+			"format"					=> "show/",
+			"format_hint"				=> "define the format of the date field as follows:\\r\\n  d - day of month (no leading zero)\\r\\n  dd - day of month (two digit)\\r\\n  o - day of the year (no leading zeros)\\r\\n  oo - day of the year (three digit)\\r\\n  D - day name short\\r\\n  DD - day name long\\r\\n  m - month of year (no leading zero)\\r\\n  mm - month of year (two digit)\\r\\n  M - month name short\\r\\n  MM - month name long\\r\\n  y - year (two digit)\\r\\n  yy - year (four digit)\\r\\n  @ - Unix timestamp (ms since 01/01/1970)\\r\\n  ! - Windows ticks (100ns since 01/01/0001)\\r\\n  &#39;...&#39; - literal text\\r\\n  &#39;&#39; - single quote\\r\\n  anything else - literal text",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" autocomplete="[autocomplete]" readonly="readonly" onchange="document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = this.value;" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'jQuery(function() {var format = "[format]"; format = format.trim(); if (format.substr(0, 1) == "(" && format.substr(format.length - 1, 1) == ")") format = format.substr(1, format.length - 2); else format = ""; if (format == "") format = "yy-mm-dd"; var def = "[default]"; def = def.trim(); if (def.substr(0, 1) == "(" && def.substr(def.length - 1, 1) == ")") def = def.substr(1, def.length - 2); else def = ""; jQuery("#userdata_[sid]_field_[key]").datepicker({dateFormat: format, showButtonPanel: true}).datepicker("setDate", def); }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { var def = "[default]"; def = def.trim(); if (def.substr(0, 1) == "(" && def.substr(def.length - 1, 1) == ")") def = def.substr(1, def.length - 2); else def = ""; jQuery("#userdata_[sid]_field_[key]").datepicker("setDate", def); store.value = field.value; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field, store) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "time",
+			"type_description"			=> "Time",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then a time must be entered before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default time for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "enter data items",
+			"group"						=> "hide/",
+			"group_hint"				=> "enter a group value",
+			"format"					=> "show/",
+			"format_hint"				=> "define the format of the time field as follows:\\r\\n  H - hour with no leading 0 (24 hour)\\r\\n  HH - hour with leading 0 (24 hour)\\r\\n  h - hour with no leading 0 (12 hour)\\r\\n  hh - hour with leading 0 (12 hour)\\r\\n  m - minute with no leading 0\\r\\n  mm - minute with leading 0\\r\\n  s - second with no leading 0\\r\\n  ss - second with leading 0\\r\\n  l - milliseconds always with leading 0\\r\\n  c - microseconds always with leading 0\\r\\n  t - a or p for AM/PM\\r\\n  T - A or P for AM/PM\\r\\n  tt - am or pm for AM/PM\\r\\n  TT - AM or PM for AM/PM\\r\\n  z - timezone as defined by timezoneList\\r\\n  Z - timezone in Iso 8601 format (+04:45)\\r\\n  &#39;...&#39; - literal text",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" autocomplete="[autocomplete]" readonly="readonly" onchange="document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = this.value;" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'jQuery(function() {var format = "[format]"; format = format.trim(); if (format.substr(0, 1) == "(" && format.substr(format.length - 1, 1) == ")") format = format.substr(1, format.length - 2); else format = ""; if (format == "") format = "HH:mm"; var def = "[default]"; def = def.trim(); if (def.substr(0, 1) == "(" && def.substr(def.length - 1, 1) == ")") def = def.substr(1, def.length - 2); else def = ""; jQuery("#userdata_[sid]_field_[key]").timepicker({timeFormat: format}).datepicker("setTime", def); }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { var def = "[default]"; def = def.trim(); if (def.substr(0, 1) == "(" && def.substr(def.length - 1, 1) == ")") def = def.substr(1, def.length - 2); else def = ""; jQuery("#userdata_[sid]_field_[key]").datepicker("setTime", def); store.value = field.value; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field, store) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "datetime",
+			"type_description"			=> "DateTime",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then a date and time must be entered before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default date and time for the field or leave it empty if you do not want a default value",
+			"data"						=> "hide/",
+			"data_label"				=> "Data",
+			"data_hint"					=> "enter data items",
+			"group"						=> "hide/",
+			"group_hint"				=> "enter a group value",
+			"format"					=> "show/",
+			"format_hint"				=> "define the format of the datetime field as follows:\\r\\n  date(dateformat) where dateformat is:\\r\\n    d - day of month (no leading zero)\\r\\n    dd - day of month (two digit)\\r\\n    o - day of the year (no leading zeros)\\r\\n    oo - day of the year (three digit)\\r\\n    D - day name short\\r\\n    DD - day name long\\r\\n    m - month of year (no leading zero)\\r\\n    mm - month of year (two digit)\\r\\n    M - month name short\\r\\n    MM - month name long\\r\\n    y - year (two digit)\\r\\n    yy - year (four digit)\\r\\n    @ - Unix timestamp (ms since 01/01/1970)\\r\\n    ! - Windows ticks (100ns since 01/01/0001)\\r\\n    &#39;...&#39; - literal text\\r\\n    &#39;&#39; - single quote\\r\\n    anything else - literal text\\r\\n  time(timeformat) where timeformat is:\\r\\n    H - hour with no leading 0 (24 hour)\\r\\n    HH - hour with leading 0 (24 hour)\\r\\n    h - hour with no leading 0 (12 hour)\\r\\n    hh - hour with leading 0 (12 hour)\\r\\n    m - minute with no leading 0\\r\\n    mm - minute with leading 0\\r\\n    s - second with no leading 0\\r\\n    ss - second with leading 0\\r\\n    l - milliseconds always with leading 0\\r\\n    c - microseconds always with leading 0\\r\\n    t - a or p for AM/PM\\r\\n    T - A or P for AM/PM\\r\\n    tt - am or pm for AM/PM\\r\\n    TT - AM or PM for AM/PM\\r\\n    z - timezone as defined by timezoneList\\r\\n    Z - timezone in Iso 8601 format (+04:45)\\r\\n    &#39;...&#39; - literal text",
+			//html templates
+			"template"					=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" autocomplete="[autocomplete]" readonly="readonly" onchange="document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = this.value;" onfocus="wfu_userdata_focused(this);" /><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<input type="text" id="userdata_[sid]_field_[key]" class="file_userdata_message" autocomplete="off" readonly="readonly" />',
+			//javascript mandatory code
+			"init_code"					=> 'jQuery(function() {var format = "[format]"; var dateformat = "yy-mm-dd"; var timeformat = "HH:mm"; var re = /(date|time)\((.*?)\)/g; var f; while ((f = re.exec(format)) !== null) {if (f[1] == "date") dateformat = f[2]; else if (f[1] == "time") timeformat = f[2];} var def = "[default]"; def = def.trim(); if (def.substr(0, 1) == "(" && def.substr(def.length - 1, 1) == ")") def = def.substr(1, def.length - 2); else def = ""; jQuery("#userdata_[sid]_field_[key]").datetimepicker({dateFormat: dateformat, timeFormat: timeformat}).datetimepicker("setDate", def); }); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { var def = "[default]"; def = def.trim(); if (def.substr(0, 1) == "(" && def.substr(def.length - 1, 1) == ")") def = def.substr(1, def.length - 2); else def = ""; jQuery("#userdata_[sid]_field_[key]").datetimepicker("setDate", def); store.value = field.value; };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field, store) { return (field.value === "") ? "'.WFU_ERROR_USERDATA_EMPTY.'" : ""; };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "list",
+			"type_description"			=> "Listbox",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then a list item must be selected before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "show/",
+			"data_label"				=> "List Items",
+			"data_hint"					=> "enter a comma delimited list of items",
+			"group"						=> "hide/",
+			"group_hint"				=> "all items having the same group id belong to the same group",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter the format of the list",
+			//html templates
+			"template"					=> '<select id="userdata_[sid]_field_[key]" class="file_userdata_listbox" multiple="multiple" autocomplete="[autocomplete]" value="[default]" onchange="document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = this.value;" onfocus="wfu_userdata_focused(this);"><option id="userdata_[sid]_listitem_[key]" style="display:none;"></option></select><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<select id="userdata_[sid]_field_[key]" class="file_userdata_listbox" multiple="multiple" autocomplete="off" readonly="readonly"><option>Test value</option></select>',
+			//javascript mandatory code
+			"init_code"					=> 'function wfu_listbox_init() { var data = "[data]"; var items = data.split(","); var f = document.getElementById("userdata_[sid]_field_[key]"); var o = document.getElementById("userdata_[sid]_listitem_[key]"); var def = "[default]"; for (var i = 0; i < items.length; i++) { var o2 = o; if (i > 0) o2 = o.cloneNode(true); o2.value = items[i]; o2.innerHTML = items[i]; o2.selected = (o2.value == def); o2.style.display = "block"; if (i > 0) f.appendChild(o2); } }; wfu_listbox_init(); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { for (var i = 0; i < field.options.length; i++) {field.options[i].checked = (field.options[i].value == "[default]"); if (field.options[i].checked) store.value = field.options[i].value;} };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "" ? "'.WFU_ERROR_USERDATALIST_NOITEMSELECTED.'" : ""); };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		),
+		array(
+			"type"						=> "dropdown",
+			"type_description"			=> "Dropdown",
+			//checkbox properties
+			"required"					=> "show/false",
+			"required_hint"				=> "if checked, then an item from the dropdown list must be selected before file upload",
+			"donotautocomplete"			=> "show/true",
+			"donotautocomplete_hint"	=> "if checked, then the field will not be autocompleted by browsers",
+			"validate"					=> "hide/false",
+			"validate_hint"				=> "if checked, then the field value entered by the user will be validated before file upload",
+			"typehook"					=> "hide/false",
+			"typehook_hint"				=> "if checked, then text suggestions will be shown below the field as the user types more text inside",
+			//dropdown properties
+			"labelposition"				=> "show/left",
+			"labelposition_hint"		=> "select the position of the field&#39;s label; the position is relative to the field",
+			"hintposition"				=> "show/right",
+			"hintposition_hint"			=> "select the position of the hint that will be shown to notify the user that something is wrong\\r\\nthe position is relative to the field",
+			//text properties
+			"default"					=> "show/",
+			"default_hint"				=> "enter a default value for the field or leave it empty if you do not want a default value",
+			"data"						=> "show/",
+			"data_label"				=> "List Items",
+			"data_hint"					=> "enter a comma delimited list of items",
+			"group"						=> "hide/",
+			"group_hint"				=> "all items having the same group id belong to the same group",
+			"format"					=> "hide/",
+			"format_hint"				=> "enter the format of the list",
+			//html templates
+			"template"					=> '<select id="userdata_[sid]_field_[key]" class="file_userdata_dropdown" autocomplete="[autocomplete]" value="[default]" onchange="document.getElementById(\'hiddeninput_[sid]_userdata_[key]\').value = this.value;" onfocus="wfu_userdata_focused(this);"><option id="userdata_[sid]_listitem_[key]" style="display:none;"></option></select><input id="userdata_[sid]_props_[key]" type="hidden" value="p:[hintposition]" />',
+			"template_testmode"			=> '<select id="userdata_[sid]_field_[key]" class="file_userdata_dropdown" autocomplete="off" readonly="readonly"><option>Test value</option></select>',
+			//javascript mandatory code
+			"init_code"					=> 'function wfu_dropdown_init() { var data = "[data]"; var items = data.split(","); var f = document.getElementById("userdata_[sid]_field_[key]"); var o = document.getElementById("userdata_[sid]_listitem_[key]"); var def = "[default]"; for (var i = 0; i < items.length; i++) { var o2 = o.cloneNode(true); o2.value = items[i]; o2.innerHTML = items[i]; o2.selected = (o2.value == def); o2.style.display = "block"; f.appendChild(o2); } }; wfu_dropdown_init(); window["userdata_[sid]_codes_[key]"] = {};',
+			"value_code"				=> 'window["userdata_[sid]_codes_[key]"].value = function(field) { return field.value; };',
+			"lock_code"					=> 'window["userdata_[sid]_codes_[key]"].lock = function(field) { field.disabled = true; };',
+			"unlock_code"				=> 'window["userdata_[sid]_codes_[key]"].unlock = function(field) { field.disabled = false; };',
+			"reset_code"				=> 'window["userdata_[sid]_codes_[key]"].reset = function(field, store) { for (var i = 0; i < field.options.length; i++) {field.options[i].selected = (field.options[i].value == "[default]"); if (field.options[i].selected) store.value = field.options[i].value;} };',
+			"empty_code"				=> 'window["userdata_[sid]_codes_[key]"].empty = function(field) { return (field.value === "" ? "'.WFU_ERROR_USERDATALIST_NOITEMSELECTED.'" : ""); };',
+			//javascript optional code
+			"validate_code"				=> "",
+			"typehook_code"				=> ""
+		)
+	);
+	
+	return $formfields;
 }
 
 function wfu_attribute_definitions() {
@@ -756,11 +1370,25 @@ function wfu_attribute_definitions() {
 			"variables"	=> null,
 			"help"		=> "If enabled, then user can send additional information together with uploaded files (e.g. name, email etc), defined in userdatalabel attribute."
 		),
-		array(
+/*		array(
 			"name"		=> "Additional Data Fields",
 			"attribute"	=> "userdatalabel",
 			"type"		=> "userfields",
 			"listitems"	=> null,
+			"value"		=> WFU_USERDATALABEL,
+			"mode"		=> "free",
+			"category"	=> "userdata",
+			"subcategory"	=> "Additional Data Fields",
+			"parent"	=> "userdata",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It defines the labels of the additional data fields and whether they are required or not."
+		),*/
+		array(
+			"name"		=> "Additional Data Fields",
+			"attribute"	=> "userdatalabel",
+			"type"		=> "formfields",
+			"listitems"	=> wfu_formfield_definitions(),
 			"value"		=> WFU_USERDATALABEL,
 			"mode"		=> "free",
 			"category"	=> "userdata",

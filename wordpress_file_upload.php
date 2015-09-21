@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.2.1
+Version: 3.3.0
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -85,8 +85,13 @@ function wfu_enqueue_frontpage_scripts() {
 		wp_enqueue_style('wordpress-file-upload-style', WPFILEUPLOAD_DIR.'css/wordpress_file_upload_style.css',false,'1.0','all');
 		wp_enqueue_style('wordpress-file-upload-style-safe', WPFILEUPLOAD_DIR.'css/wordpress_file_upload_style_safe.css',false,'1.0','all');
 	}
+	wp_enqueue_style('jquery-ui-css', '//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css');
+	wp_enqueue_style('jquery-ui-timepicker-addon-css', WPFILEUPLOAD_DIR.'vendor/datetimepicker/jquery-ui-timepicker-addon.min.css',false,'1.0','all');
 	wp_enqueue_script('json_class', WPFILEUPLOAD_DIR.'js/json2.js');
 	wp_enqueue_script('wordpress_file_upload_script', WPFILEUPLOAD_DIR.'js/wordpress_file_upload_functions.js');
+	wp_enqueue_script('jquery-ui-slider', false, array(), false, true);
+	wp_enqueue_script('jquery-ui-datepicker', false, array(), false, true);
+	wp_enqueue_script('jquery-ui-timepicker-addon-js', WPFILEUPLOAD_DIR.'vendor/datetimepicker/jquery-ui-timepicker-addon.min.js', array(), false, true);
 }
 
 function wfu_include_lib() {
@@ -107,9 +112,7 @@ if ( is_admin() ) return;
 
 function wordpress_file_upload_handler($incomingfrompost) {
 	//process incoming attributes assigning defaults if required
-	$defs = wfu_attribute_definitions();
-	$defs_indexed = array();
-	foreach ( $defs as $def ) $defs_indexed[$def["attribute"]] = $def["value"];
+	$defs_indexed = wfu_shortcode_attribute_definitions_adjusted($incomingfrompost);
 	$incomingfrompost = shortcode_atts($defs_indexed, $incomingfrompost);
 	//run function that actually does the work of the plugin
 	$wordpress_file_upload_output = wordpress_file_upload_function($incomingfrompost);
@@ -138,7 +141,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	// store current page and blog id in params array
 	$params["pageid"] = $post->ID;
 	$params["blogid"] = $blog_id;
-
+	
 	if ( !isset($_SESSION['wfu_token_'.$sid]) || $_SESSION['wfu_token_'.$sid] == "" )
 		$_SESSION['wfu_token_'.$sid] = uniqid(mt_rand(), TRUE);
 	//store the server environment (32 or 64bit) for use when checking file size limits
@@ -147,6 +150,10 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	$user = wp_get_current_user();
 	$widths = wfu_decode_dimensions($params["widths"]);
 	$heights = wfu_decode_dimensions($params["heights"]);
+	//additional parameters to pass to visualization routines
+	$additional_params = array( );
+	$additional_params['widths'] = $widths;
+	$additional_params['heights'] = $heights;
 
 	$uploadedfile = 'uploadedfile_'.$sid;
 	$hiddeninput = 'hiddeninput_'.$sid;
@@ -177,28 +184,23 @@ function wordpress_file_upload_function($incomingfromhandler) {
 
 	/* Determine if userdata fields have been defined */
 	$userdata_fields = array(); 
-	if ( $params["userdata"] == "true" && $params["userdatalabel"] != "" ) {
-		$userdata_rawfields = explode("/", $params["userdatalabel"]);
-		foreach ($userdata_rawfields as $userdata_rawitem) {
-			if ( $userdata_rawitem != "" ) {
-				$is_required = ( $userdata_rawitem[0] == "*" ? "true" : "false" );
-				if ( $is_required == "true" ) $userdata_rawitem = substr($userdata_rawitem, 1);
-				if ( $userdata_rawitem != "" ) {
-					array_push($userdata_fields, array( "label" => $userdata_rawitem, "required" => $is_required ));
-				}
-			}
+	$userdata_occurrencies = substr_count($params["placements"], "userdata");
+	if ( $userdata_occurrencies == 0 ) $userdata_occurrencies = 1;
+	if ( $params["userdata"] == "true" ) {
+		for ( $i = 1; $i <= $userdata_occurrencies; $i++ ) {
+			$userdata_fields2 = wfu_parse_userdata_attribute($params["userdatalabel".( $i > 1 ? $i : "" )]);
+			foreach ( $userdata_fields2 as $key => $item ) $userdata_fields2[$key]["occurrence"] = $i;
+			$userdata_fields = array_merge($userdata_fields, $userdata_fields2);
 		}
-		
 	}
 	$params["userdata_fields"] = $userdata_fields; 
 	
 	/* If medialink or postlink is activated, then subfolders are deactivated */
 	if ( $params["medialink"] == "true" || $params["postlink"] == "true" ) $params["askforsubfolders"] = "false";
 
-	/* Prepare information about directory or selection of target subdirectory */
-	$subfolders = wfu_prepare_subfolders_block($params, $widths, $heights);
-	$subfolders_item = $subfolders['item'];
-	$params['subfoldersarray'] = $subfolders['paths'];
+	/* Generate the array of subfolder paths */
+	$params['subfoldersarray'] = wfu_get_subfolders_paths($params);
+	
 
 //____________________________________________________________________________________________________________________________________________________________________________________
 
@@ -238,21 +240,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	}
 	$upload_onclick = ' onclick="'.$upload_clickaction.'"';
 
-	/* Prepare the title */
-	$title_item = wfu_prepare_title_block($params, $widths, $heights);
-	/* Prepare the text box showing filename */
-	$textbox_item = wfu_prepare_textbox_block($params, $widths, $heights);
-	/* Prepare the upload form */
-	$additional_params = array( );
-	$uploadform_item = wfu_prepare_uploadform_block($params, $widths, $heights, $upload_clickaction, $additional_params);
-	/* Prepare the submit button */
-	$submit_item = wfu_prepare_submit_block($params, $widths, $heights, $upload_clickaction);
-	/* Prepare the progress bar */
-	$progressbar_item = wfu_prepare_progressbar_block($params, $widths, $heights);
-	/* Prepare the message */
-	$message_item = wfu_prepare_message_block($params, $widths, $heights);
-	/* Prepare user data */
-	$userdata_item = wfu_prepare_userdata_block($params, $widths, $heights);
+	$additional_params['clickaction'] = $upload_clickaction;
 
 	/* Compose the html code for the plugin */
 	$wordpress_file_upload_output = "";
@@ -261,32 +249,43 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	if ( current_user_can( 'manage_options' ) ) {
 		$wordpress_file_upload_output .= wfu_add_visual_editor_button($shortcode_tag, $sid);
 	}
+	//read indexed component definitions
+	$components = wfu_component_definitions();
+	$components_indexed = array();
+	foreach ( $components as $component ) {
+		$components_indexed[$component['id']] = $component;
+		$components_indexed[$component['id']]['occurrencies'] = 0;
+	}
 	$itemplaces = explode("/", $params["placements"]);
 	foreach ( $itemplaces as $section ) {
 		$items_in_section = explode("+", trim($section));
 		$section_array = array( );
 		foreach ( $items_in_section as $item_in_section ) {
 			$item_in_section = strtolower(trim($item_in_section));
-			if ( $item_in_section == "title" ) array_push($section_array, $title_item);
-			elseif ( $item_in_section == "filename" ) array_push($section_array, $textbox_item);
-			elseif ( $item_in_section == "selectbutton" ) array_push($section_array, $uploadform_item);
-			elseif ( $item_in_section == "uploadbutton" && $params["singlebutton"] != "true" ) array_push($section_array, $submit_item);
-			elseif ( $item_in_section == "subfolders" ) array_push($section_array, $subfolders_item);
-			elseif ( $item_in_section == "progressbar" ) array_push($section_array, $progressbar_item);
-			elseif ( $item_in_section == "message" ) array_push($section_array, $message_item);
-			elseif ( $item_in_section == "userdata" && $params["userdata"] == "true" ) array_push($section_array, $userdata_item);
+			if ( $components_indexed[$item_in_section]['multiplacements'] || $components_indexed[$item_in_section]['occurrencies'] == 0 ) {
+				$components_indexed[$item_in_section]['occurrencies'] ++;
+				$occurrence_index = ( $components_indexed[$item_in_section]['multiplacements'] ? $components_indexed[$item_in_section]['occurrencies'] : 0 );
+				if ( $item_in_section == "title" ) array_push($section_array, wfu_prepare_title_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "filename" ) array_push($section_array, wfu_prepare_textbox_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "selectbutton" ) array_push($section_array, wfu_prepare_uploadform_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "uploadbutton" && $params["singlebutton"] != "true" ) array_push($section_array, wfu_prepare_submit_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "subfolders" ) array_push($section_array, wfu_prepare_subfolders_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "progressbar" ) array_push($section_array, wfu_prepare_progressbar_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "message" ) array_push($section_array, wfu_prepare_message_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "userdata" && $params["userdata"] == "true" ) array_push($section_array, wfu_prepare_userdata_block($params, $additional_params, $occurrence_index));
+			}
 		}
 		$wordpress_file_upload_output .= call_user_func_array("wfu_add_div", $section_array);
 	}
 	/* Append mandatory blocks, if have not been included in placements attribute */
 	if ( $params["userdata"] == "true" && strpos($params["placements"], "userdata") === false ) {
 		$section_array = array( );
-		array_push($section_array, $userdata_item);
+		array_push($section_array, wfu_prepare_userdata_block($params, $additional_params, 0));
 		$wordpress_file_upload_output .= call_user_func_array("wfu_add_div", $section_array);
 	}
 	if ( strpos($params["placements"], "selectbutton") === false ) {
 		$section_array = array( );
-		array_push($section_array, $uploadform_item);
+		array_push($section_array, wfu_prepare_uploadform_block($params, $additional_params, 0));
 		$wordpress_file_upload_output .= call_user_func_array("wfu_add_div", $section_array);
 	}
 
@@ -355,7 +354,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 function wfu_add_visual_editor_button($shortcode_tag, $sid) {
 	global $post;
 	$echo_str = "\n\t".'<div id="'.$shortcode_tag.'_editor_'.$sid.'" class="wfu_overlay_editor">';
-	$echo_str .= "\n\t\t".'<button class="wfu_overlay_editor_button" title="'.WFU_PAGE_PLUGINEDITOR_BUTTONTITLE.'" onclick="wfu_invoke_shortcode_editor('.$sid.', '.$post->ID.', \''.hash('md5', $post->post_content).'\', \''.$shortcode_tag.'\');"><img src="'.WFU_IMAGE_OVERLAY_EDITOR.'" width="20px" height="20px" /></button>';
+	$echo_str .= "\n\t\t".'<button class="wfu_overlay_editor_button" title="'.WFU_PAGE_PLUGINEDITOR_BUTTONTITLE.'" onclick="wfu_invoke_shortcode_editor('.$sid.', '.$post->ID.', \''.hash('md5', $post->post_content).'\', \''.$shortcode_tag.'\');"><img src="'.WFU_IMAGE_OVERLAY_EDITOR.'" class="wfu_overlay_editor_img" width="20px" height="20px" /></button>';
 	$echo_str .= "\n\t".'</div>';
 	$echo_str .= "\n\t".'<div id="'.$shortcode_tag.'_overlay_'.$sid.'" class="wfu_overlay_container">';
 	$echo_str .= "\n\t\t".'<table class="wfu_overlay_table"><tbody><tr><td><img src="'.WFU_IMAGE_OVERLAY_LOADING.'" /><label>'.WFU_PAGE_PLUGINEDITOR_LOADING.'</label></td></tr></tbody></table>';
@@ -369,6 +368,24 @@ function wfu_post_plugin_actions($params) {
 	$echo_str = '';
 
 	return $echo_str;
+}
+
+function wfu_get_subfolders_paths($params) {
+	$subfolder_paths = array ( );
+	if ( $params["askforsubfolders"] == "true" && $params["testmode"] != "true" ) {
+		array_push($subfolder_paths, "");
+		if ( substr($params["subfoldertree"], 0, 4) == "auto" ) {
+			$upload_directory = wfu_upload_plugin_full_path($params);
+			$dirtree = wfu_getTree($upload_directory);
+			foreach ( $dirtree as &$dir ) $dir = '*'.$dir;
+			$params["subfoldertree"] = implode(',', $dirtree);
+		}
+		$subfolders = wfu_parse_folderlist($params["subfoldertree"]);
+		if ( count($subfolders['path']) == 0 ) array_push($subfolders['path'], "");
+		foreach ( $subfolders['path'] as $subfolder ) array_push($subfolder_paths, $subfolder);
+	}
+
+	return $subfolder_paths;
 }
 
 ?>

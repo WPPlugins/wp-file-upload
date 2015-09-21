@@ -52,7 +52,7 @@ DEFINE("WFU_WIDTHS", "");
 DEFINE("WFU_HEIGHTS", "");
 DEFINE("WFU_PLACEMENTS", "title/filename+selectbutton+uploadbutton/subfolders"."/userdata"."/message");    
 DEFINE("WFU_USERDATA", "false");               
-DEFINE("WFU_USERDATALABEL", __('Your message', 'wordpress-file-upload'));   
+DEFINE("WFU_USERDATALABEL", __('Your message', 'wordpress-file-upload')."|t:text|s:left|r:0|a:0|p:inline|d:");
 DEFINE("WFU_MEDIALINK", "false");
 DEFINE("WFU_POSTLINK", "false");
 
@@ -94,7 +94,17 @@ DEFINE("WFU_ERROR_REDIRECTION_ERRORCODE0", __("Redirection to classic form funct
 DEFINE("WFU_ERROR_REDIRECTION_ERRORCODE1", __("Redirection to classic form functionality occurred because AJAX is not supported.", "wordpress-file-upload"));
 DEFINE("WFU_ERROR_REDIRECTION_ERRORCODE2", __("Redirection to classic form functionality occurred because HTML5 is not supported.", "wordpress-file-upload"));
 DEFINE("WFU_ERROR_REDIRECTION_ERRORCODE3", __("Redirection to classic form functionality occurred due to JSON parse error.", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_ENABLE_POPUPS", __("Please enable popup windows from the browser's settings!", "wordpress-file-upload"));
 DEFINE("WFU_ERROR_USERDATA_EMPTY", __("cannot be empty!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATANUMBER_INVALID", __("number not valid!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATAEMAIL_INVALID", __("email not valid!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATACONFIRMEMAIL_NOMATCH", __("emails do not match!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATACONFIRMEMAIL_NOBASE", __("no base email field in group!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATACONFIRMPASSWORD_NOMATCH", __("passwords do not match!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATACONFIRMPASSWORD_NOBASE", __("no base password field in group!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATACHECKBOX_NOTCHECKED", __("checkbox unchecked!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATARADIO_NOTSELECTED", __("no option selected!", "wordpress-file-upload"));
+DEFINE("WFU_ERROR_USERDATALIST_NOITEMSELECTED", __("no item selected!", "wordpress-file-upload"));
 DEFINE("WFU_ERROR_SAME_PLUGINID", __("There are more than one instances of the plugin in this page with the same id. Please change it.", "wordpress-file-upload"));
 DEFINE("WFU_ERROR_PAGE_OBSOLETE", __("Cannot edit the shortcode because the page has been modified. Please reload the page.", "wordpress-file-upload"));
 
@@ -204,7 +214,7 @@ DEFINE("WFU_IMAGE_VERSION_COMPARISON", $siteurl.WPFILEUPLOAD_DIR.'images/Version
 function wfu_set_javascript_constants() {
 	$consts = array(
 		"nofilemessage" => WFU_ERROR_UPLOAD_NOFILESELECTED,
-		"userdata_empty" => WFU_ERROR_USERDATA_EMPTY,
+		"enable_popups" => WFU_ERROR_ENABLE_POPUPS,
 		"remoteserver_noresult" => WFU_ERROR_REMOTESERVER_NORESULT,
 		"message_header" => WFU_ERRORMESSAGE,
 		"message_failed" => WFU_ERROR_UPLOAD_FAILED_WHILE,

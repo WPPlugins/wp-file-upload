@@ -37,21 +37,71 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		$autosave = false;
 	}
 	
-	$shortcode_attrs = wfu_shortcode_string_to_array($shortcode);
-	$shortcode_id = '';
-	foreach ( $defs as $key => $def ) {
-		$defs[$key]['default'] = $def['value'];
-		if ( array_key_exists($def['attribute'], $shortcode_attrs) ) {
-			$defs[$key]['value'] = $shortcode_attrs[$def['attribute']];
-		}
-		if ( $def['attribute'] == 'uploadid' || $def['attribute'] == 'browserid' ) $shortcode_id = $defs[$key]['value'];
-	}
-
 	// index $components
 	$components_indexed = array();
 	foreach ( $components as $component ) $components_indexed[$component['id']] = $component;
-	// index dependiencies
+	// complete defs array and index dependencies
 	$governors = array();
+	$shortcode_attrs = wfu_shortcode_string_to_array($shortcode);
+	$shortcode_id = '';
+	foreach ( $defs as $key => $def ) {
+		$attr = $def['attribute'];
+		$defs[$key]['default'] = $def['value'];
+		if ( array_key_exists($attr, $shortcode_attrs) ) $defs[$key]['value'] = $shortcode_attrs[$attr];
+		$subblock_active = false;
+		//detect if the dependencies of this attribute will be disabled or not
+		if ( ( $def['type'] == "onoff" && $defs[$key]['value'] == "true" ) ||
+			( $def['type'] == "radio" && in_array("*".$defs[$key]['value'], $def['listitems']) ) )
+			$subblock_active = true;
+		// assign dependencies if exist
+		if ( $def['dependencies'] != null )
+			foreach ( $def['dependencies'] as $dependency ) {
+				if ( substr($dependency, 0, 1) == "!" ) //invert state for this dependency if an exclamation mark is defined
+					$governors[substr($dependency, 1)] = array( 'attribute' => $attr, 'active' => !$subblock_active, 'inv' => '_inv' );
+				else
+					$governors[$dependency] = array( 'attribute' => $attr, 'active' => $subblock_active, 'inv' => '' );
+			}
+		if ( $attr == 'uploadid' || $attr == 'browserid' ) $shortcode_id = $defs[$key]['value'];
+	}
+
+	//check if attributes need to be generated more than once because their governor is a component field that appears more than once in placements attribute
+	$key = 0;
+	while ( $key < count($defs) ) {
+		$defs[$key]['additional_values'] = array();
+		$def = $defs[$key];
+		$attr = $def['attribute'];
+		//check if this attribute needs to be generated more than once
+		if ( array_key_exists($attr, $governors) ) $governor = $governors[$attr]['attribute'];
+		else $governor = "";
+		if ( $governor != "" && isset($components_indexed[$governor]) && $components_indexed[$governor]['multiplacements'] && isset($shortcode_attrs['placements']) ) {
+			//count how many occurrences of the governor attribute appear inside placements attribute
+			$occurrences = 0;
+			$sections = explode("/", $shortcode_attrs['placements']);
+			foreach ( $sections as $section ) {
+				$items_in_section = explode("+", trim($section));
+				foreach ( $items_in_section as $item )
+					if ( trim($item) == $governor ) $occurrences++;
+			}
+			//add indexed attributes if there is more than one occurrence
+			for ( $ii = 2; $ii <= $occurrences; $ii++ ) {
+				$def2 = $def;
+				$def2['attribute'] .= $ii;
+				$def2['name'] .= ' ('.$ii.')';
+				if ( array_key_exists($def2['attribute'], $shortcode_attrs) )
+					$def2['value'] = $shortcode_attrs[$def2['attribute']];
+				else $def2['value'] = $def2['default'];
+				array_splice($defs, $key + 1, 0, array($def2));
+				$key++;
+			}
+			//check if the shortcode contains additional indexed definitions and store them in 'additional_values'
+			$ii = max(1, $occurrences) + 1;
+			while ( array_key_exists($attr.$ii, $shortcode_attrs) ) {
+				$defs[$key]['additional_values'][$ii] = $shortcode_attrs[$attr.$ii];
+				$ii++;
+			}
+		}
+		$key++;
+	}
 
 	$echo_str = '<div id="wfu_wrapper" class="wrap">';
 	$echo_str .= "\n\t".'<h2>Wordpress File Upload Control Panel</h2>';
@@ -86,8 +136,12 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		$echo_str .= "\n\t\t\t\t".'<input id="wfu_attribute_default_'.$def['attribute'].'" type="hidden" value="'.$def['default'].'" />';
 	$echo_str .= "\n\t\t\t".'</div>';
 	$echo_str .= "\n\t\t\t".'<div id="wfu_attribute_values" style="display:none;">';
-	foreach ( $defs as $def )
+	foreach ( $defs as $def ) {
 		$echo_str .= "\n\t\t\t\t".'<input id="wfu_attribute_value_'.$def['attribute'].'" type="hidden" value="'.$def['value'].'" />';
+		//add additional values, if exist
+		foreach( $def['additional_values'] as $key => $val )
+			$echo_str .= "\n\t\t\t\t".'<input id="wfu_attribute_value_'.$def['attribute'].$key.'" type="hidden" value="'.$val.'" />';
+	}
 	$echo_str .= "\n\t\t\t".'</div>';
 	$echo_str .= "\n\t\t".'</div>';
 	$echo_str .= "\n\t".'</div>';
@@ -106,19 +160,6 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 	$subblock_open = false;
 	foreach ( $defs as $def ) {
 		$attr = $def['attribute'];
-		$subblock_active = false;
-		//detect if the dependencies of this attribute will be disabled or not
-		if ( ( $def['type'] == "onoff" && $def['value'] == "true" ) ||
-			( $def['type'] == "radio" && in_array("*".$def['value'], $def['listitems']) ) )
-			$subblock_active = true;
-		// assign dependencies if exist
-		if ( $def['dependencies'] != null )
-			foreach ( $def['dependencies'] as $dependency ) {
-				if ( substr($dependency, 0, 1) == "!" ) //invert state for this dependency if an exclamation mark is defined
-					$governors[substr($dependency, 1)] = array( 'attribute' => $attr, 'active' => !$subblock_active, 'inv' => '_inv' );
-				else
-					$governors[$dependency] = array( 'attribute' => $attr, 'active' => $subblock_active, 'inv' => '' );
-			}
 		//check if this attribute depends on other
 		if ( !array_key_exists($attr, $governors) ) $governors[$attr] = "";
 		if ( $governors[$attr] != "" ) $governor = $governors[$attr];
@@ -178,6 +219,7 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		if ( $def['parent'] == "" ) $echo_str .= $dlp."\t\t".'<div class="wfu_shadow wfu_shadow_'.$governor['attribute'].$governor['inv'].'" style="display:'.( $governor['active'] ? 'none' : 'block' ).';"></div>';
 		$echo_str .= $dlp."\t\t".'<div class="wfu_restore_container" title="Double-click to restore defaults setting"><img src="'.WFU_IMAGE_ADMIN_RESTOREDEFAULT.'" ondblclick="wfu_apply_value(\''.$attr.'\', \''.$def['type'].'\', \''.$def['default'].'\');" /></div>';
 		$echo_str .= $dlp."\t\t".'<label for="wfu_attribute_'.$attr.'">'.$def['name'].'</label>';
+		$echo_str .= $dlp."\t\t".'<input type="hidden" name="wfu_attribute_governor_'.$governor['attribute'].'" class="wfu_attribute_governor" value="'.$attr.'" />';
 		$echo_str .= $dlp."\t\t".'<div class="wfu_help_container" title="'.$def['help'].'"><img src="'.WFU_IMAGE_ADMIN_HELP.'" /></div>';
 		$echo_str .= $dlp."\t".'</div></th>';
 		$echo_str .= $dlp."\t".'<td style="vertical-align:top;"><div class="wfu_td_div">';
@@ -196,8 +238,9 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		}
 		elseif ( $def['type'] == "placements" ) {
 			$components_used = array();
-			foreach ( $components as $component ) $components_used[$component['id']] = false;
-			$centered_content = '<div style="display:table; width:100%; height:100%;"><div style="display:table-cell; text-align:center; vertical-align:middle;">XXX</div></div>';
+			foreach ( $components as $component ) $components_used[$component['id']] = 0;
+			$centered_content = '<div class="wfu_component_box_inner"><div class="wfu_component_box_label">XXX</div></div>';
+			$centered_content_multi = '<div class="wfu_component_box_inner"><div class="wfu_component_box_label">XXX</div><div class="wfu_component_box_index">YYY</div></div>';
 			$echo_str .= $dlp."\t\t".'<div class="wfu_placements_wrapper">';
 			$echo_str .= $dlp."\t\t\t".'<div id="wfu_placements_container" class="wfu_placements_container">';
 			$itemplaces = explode("/", $def['value']);
@@ -208,9 +251,16 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 				$section_array = array( );
 				foreach ( $items_in_section as $item_in_section ) {
 					if ( key_exists($item_in_section, $components_indexed) ) {
-						$components_used[$item_in_section] = true;
-						$echo_str .= $dlp."\t\t\t\t".'<div id="wfu_component_box_'.$item_in_section.'" class="wfu_component_box" draggable="true" title="'.$components_indexed[$item_in_section]['help'].'">'.str_replace("XXX", $components_indexed[$item_in_section]['name'], $centered_content).'</div>';
-						$echo_str .= $dlp."\t\t\t\t".'<div class="wfu_component_separator_ver"></div>';
+						if ( $components_indexed[$item_in_section]['multiplacements'] || $components_used[$item_in_section] == 0 ) {
+							$components_used[$item_in_section] ++;
+							if ( $components_indexed[$item_in_section]['multiplacements'] ) {
+								$multi_index = $components_used[$item_in_section];
+								$echo_str .= $dlp."\t\t\t\t".'<div id="wfu_component_box_'.$item_in_section.'_'.$multi_index.'" class="wfu_component_box" draggable="true" title="'.$components_indexed[$item_in_section]['help'].'">'.str_replace(array("XXX", "YYY"), array($components_indexed[$item_in_section]['name'], $multi_index), $centered_content_multi).'</div>';
+							}
+							else
+								$echo_str .= $dlp."\t\t\t\t".'<div id="wfu_component_box_'.$item_in_section.'_0" class="wfu_component_box" draggable="true" title="'.$components_indexed[$item_in_section]['help'].'">'.str_replace("XXX", $components_indexed[$item_in_section]['name'], $centered_content).'</div>';
+							$echo_str .= $dlp."\t\t\t\t".'<div class="wfu_component_separator_ver"></div>';
+						}
 					}
 				}
 			}
@@ -224,8 +274,12 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 			foreach ( $components as $component ) {
 				$echo_str .= $dlp."\t\t\t\t".'<div id="wfu_component_box_container_'.$component['id'].'" class="wfu_component_box_container">';
 				$echo_str .= $dlp."\t\t\t\t\t".'<div class="wfu_component_box_base">'.str_replace("XXX", $component['name'], $centered_content).'</div>';
-				if ( !$components_used[$component['id']] )
-					$echo_str .= $dlp."\t\t\t\t\t".'<div id="wfu_component_box_'.$component['id'].'" class="wfu_component_box wfu_inbase" draggable="true" title="'.$component['help'].'">'.str_replace("XXX", $component['name'], $centered_content).'</div>';
+				if ( $component['multiplacements'] ) {
+					$multi_index = $components_used[$component['id']] + 1;
+					$echo_str .= $dlp."\t\t\t\t\t".'<div id="wfu_component_box_'.$component['id'].'_'.$multi_index.'" class="wfu_component_box wfu_inbase" draggable="true" title="'.$component['help'].'">'.str_replace(array("XXX", "YYY"), array($component['name'], $multi_index), $centered_content_multi).'</div>';
+				}
+				elseif ( $components_used[$component['id']] == 0 )
+					$echo_str .= $dlp."\t\t\t\t\t".'<div id="wfu_component_box_'.$component['id'].'_0" class="wfu_component_box wfu_inbase" draggable="true" title="'.$component['help'].'">'.str_replace("XXX", $component['name'], $centered_content).'</div>';
 				$echo_str .= $dlp."\t\t\t\t".'</div>'.( ($ii++) % 3 == 0 ? '<br />' : '' );
 			}
 			$echo_str .= $dlp."\t\t\t".'</div>';
@@ -248,7 +302,8 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		}
 		elseif ( $def['type'] == "date" ) {
 			$val = $def['value'];
-			$echo_str .= $dlp."\t\t".'<input id="wfu_attribute_'.$attr.'" type="date" name="wfu_date_elements" value="'.$val.'" />';
+			$echo_str .= $dlp."\t\t".'<div class="wfu_date_container"><input id="wfu_attribute_'.$attr.'" type="text" value="'.$val.'" readonly style="padding-right:16px; background-color:white;" /><img class="wfu_datereset_button" src="'.WFU_IMAGE_ADMIN_SUBFOLDER_CANCEL.'" onclick="var f = document.getElementById(\'wfu_attribute_'.$attr.'\'); f.value = \'\'; wfu_update_date_value({target:f});" /></div><label style="font-size:smaller; margin-left:4px;">format: YYYY-MM-DD</label>';
+			$echo_str .= wfu_inject_js_code('jQuery(function() {jQuery("#wfu_attribute_'.$attr.'").datepicker({dateFormat: "yy-mm-dd", onClose: function(date, picker) {wfu_update_date_value({target:this});}});});');
 		}
 		elseif ( $def['type'] == "radio" ) {
 			$echo_str .= $dlp."\t\t";
@@ -466,7 +521,7 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 					$processed = true;
 				}
 			}
-			if ( !processed ) {
+			if ( !$processed ) {
 				$val = str_replace(array( "%n%", "%dq%", "%brl%", "%brr%" ), array( "\n", "&quot;", "[", "]" ), $def['value']);
 				$echo_str .= $dlp."\t\t".'<input id="wfu_attribute_'.$attr.'" type="text" name="wfu_text_elements" value="'.$val.'" />';				
 			}
@@ -614,6 +669,96 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 			}
 			$echo_str .= $dlp."\t\t".'</div>';
 		}
+		elseif ( $def['type'] == "formfields" ) {
+			//get field type definitions
+			$fielddefs_array = $def['listitems'];
+			foreach ( $fielddefs_array as $fielddef ) $fielddefs[$fielddef['type']] = $fielddef;
+			//initialize editable field properties
+			$fieldprops_basic = array('required', 'donotautocomplete', 'validate', 'typehook', 'labelposition', 'hintposition', 'default', 'data', 'group', 'format');
+			$fieldprops_default = array ( "type" => "text", "label" => "", "labelposition" => "left", "required" => false, "donotautocomplete" => false, "validate" => false, "default" => "", "data" => "", "group" => "", "format" => "", "hintposition" => "right", "typehook" => false );
+			//parse shortcode attribute to $fields
+			$fields = wfu_parse_userdata_attribute($def['value']);
+			$labelpositions = array("none", "top", "right", "bottom", "left");
+			$hintpositions = array("none", "inline", "top", "right", "bottom", "left");
+			if ( count($fields) == 0 ) array_push($fields, $fieldprops_default);
+			//set html template variable
+			$template = $dlp."\t\t\t\t".'<table class="wfu_formdata_props_table"><tbody>';
+			$template .= $dlp."\t\t\t\t".'<tr><td colspan="2"><label class="wfu_formdata_label">Type</label><select id="wfu_formfield_[[key]]_type" value="[[t]]" onchange="wfu_formdata_type_changed(\'[[key]]\');">';
+			foreach( $fielddefs as $item ) $template .= $dlp."\t\t\t\t\t".'<option value="'.$item['type'].'"[[type_'.$item['type'].'_selected]]>'.$item['type_description'].'</option>';
+			$template .= $dlp."\t\t\t\t".'</select></td><td>';
+			$template .= $dlp."\t\t\t\t".'<div class="wfu_formdata_action wfu_formdata_action_add" onclick="wfu_formdata_add_field(\'[[key]]\');"><img src="'.WFU_IMAGE_ADMIN_USERDATA_ADD.'" ></div>';
+			$template .= $dlp."\t\t\t\t".'<div class="wfu_formdata_action wfu_formdata_action_remove[[remove_disabled]]" onclick="wfu_formdata_remove_field(\'[[key]]\');"><img src="'.WFU_IMAGE_ADMIN_USERDATA_REMOVE.'" ></div></td></tr>';
+			$template .= $dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_label">Label</label></td><td><input type="text" id="wfu_formfield_[[key]]_label" name="wfu_formfield_elements" value="[[label]]" /></td><td></td></tr>';
+			$labelpos_options = "";
+			foreach ( $labelpositions as $pos ) $labelpos_options .= '<option value="'.$pos.'"[[labelposition_'.$pos.'_selected]]>'.$pos.'</option>';
+			$template .= $dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_labelposition" title="[[labelposition_hint]]">Label Position</label></td><td><select id="wfu_formfield_[[key]]_labelposition" value="[[s]]" title="[[labelposition_hint]]" onchange="wfu_update_formfield_value({target:this});">'.$labelpos_options.'</select></td><td></td></tr>';
+			$template .= '[[R->]]'.$dlp."\t\t\t\t".'<tr><td colspan="2" class="wfu_formdata_props"><input id="wfu_formfield_[[key]]_required" type="checkbox"[[r->]] checked="checked"[[<-r]] title="[[required_hint]]" onchange="wfu_update_formfield_value({target:this});" /><label for="wfu_formfield_[[key]]_required" title="[[required_hint]]"> Required</label></td><td></td></tr>[[<-R]]';
+			$template .= '[[A->]]'.$dlp."\t\t\t\t".'<tr><td colspan="2" class="wfu_formdata_props"><input id="wfu_formfield_[[key]]_donotautocomplete" type="checkbox"[[a->]] checked="checked"[[<-a]] title="[[donotautocomplete_hint]]" onchange="wfu_update_formfield_value({target:this});" /><label for="wfu_formfield_[[key]]_donotautocomplete" title="[[donotautocomplete_hint]]"> Do not autocomplete</label></td><td></td></tr>[[<-A]]';
+			$template .= '[[V->]]'.$dlp."\t\t\t\t".'<tr><td colspan="2" class="wfu_formdata_props"><input id="wfu_formfield_[[key]]_validate" type="checkbox"[[v->]] checked="checked"[[<-v]] title="[[validate_hint]]" onchange="wfu_update_formfield_value({target:this});" /><label for="wfu_formfield_[[key]]_validate" title="[[validate_hint]]"> Validate</label></td><td></td></tr>[[<-V]]';
+			$hint_options = "";
+			foreach ( $hintpositions as $pos ) $hint_options .= '<option value="'.$pos.'"[[hintposition_'.$pos.'_selected]]>'.$pos.'</option>';
+			$template .= '[[P->]]'.$dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_label" title="[[hintposition_hint]]">Hint Position</label></td><td><select id="wfu_formfield_[[key]]_hintposition" value="[[p]]" title="[[hintposition_hint]]" onchange="wfu_update_formfield_value({target:this});">'.$hint_options.'</select></td><td></td></tr>[[<-P]]';
+			$template .= '[[H->]]'.$dlp."\t\t\t\t".'<tr><td colspan="2" class="wfu_formdata_props"><input id="wfu_formfield_[[key]]_typehook" type="checkbox"[[h->]] checked="checked"[[<-h]] title="[[typehook_hint]]" onchange="wfu_update_formfield_value({target:this});" /><label for="wfu_formfield_[[key]]_typehook" title="[[typehook_hint]]"> Type hook</label></td><td></td></tr>[[<-H]]';
+			$template .= '[[D->]]'.$dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_label" title="[[default_hint]]">Default</label></td><td><input id="wfu_formfield_[[key]]_default" type="text" name="wfu_formfield_elements" value="[[d]]" title="[[default_hint]]" /></td><td></td></tr>[[<-D]]';
+			$template .= '[[L->]]'.$dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_label" title="[[data_hint]]">[[data_label]]</label></td><td><input id="wfu_formfield_[[key]]_data" type="text" name="wfu_formfield_elements" value="[[l]]" title="[[data_hint]]" /></td><td></td></tr>[[<-L]]';
+			$template .= '[[G->]]'.$dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_label" title="[[group_hint]]">Group ID</label></td><td><input id="wfu_formfield_[[key]]_group" type="text" name="wfu_formfield_elements" value="[[g]]" title="[[group_hint]]" /></td><td></td></tr>[[<-G]]';
+			$template .= '[[F->]]'.$dlp."\t\t\t\t".'<tr><td class="wfu_formdata_props"><label class="wfu_formdata_label" title="[[format_hint]]">Format</label></td><td><input id="wfu_formfield_[[key]]_format" type="text" name="wfu_formfield_elements" value="[[f]]" title="[[format_hint]]" /></td><td></td></tr>[[<-F]]';
+			$template .= $dlp."\t\t\t\t".'</tbody></table>';
+			//draw html elements
+			$echo_str .= $dlp."\t\t".'<div id="wfu_attribute_'.$attr.'" class="wfu_formdata_container">';
+			$echo_str .= $dlp."\t\t\t".'<div id="wfu_attribute_'.$attr.'_codeadd" style="display:none;">';
+			//pass template and type props to client javascript variable and then erase the code
+			$echo_str .= $dlp."\t\t\t\t".'<script type="text/javascript">';
+			$echo_str .= $dlp."\t\t\t\t\t".'var wfu_attribute_'.$attr.'_formtemplate = "'.wfu_plugin_encode_string($template).'";';
+			$echo_str .= $dlp."\t\t\t\t\t".'var wfu_attribute_'.$attr.'_typeprops = {};';
+			$fielddef_array = array();
+			foreach( $fielddefs as $item ) array_push($fielddef_array, $item['type']);
+			//prepare storage of field definitions to browser context
+			$echo_str .= $dlp."\t\t\t\t\t".'wfu_attribute_'.$attr.'_typeprops[0] = \''.implode(",", $fielddef_array).'\'';
+			foreach( $fielddefs as $item ) {
+				$typeprops = array();
+				foreach ( $fieldprops_basic as $prop ) {
+					array_push($typeprops, $prop.': \''.$item[$prop].'\'');
+					array_push($typeprops, $prop.'_hint: \''.$item[$prop.'_hint'].'\'');
+				}
+				array_push($typeprops, 'data_label: \''.$item['data_label'].'\'');
+				$echo_str .= $dlp."\t\t\t\t\t".'wfu_attribute_'.$attr.'_typeprops["'.$item['type'].'"] = {'.implode(", ", $typeprops).'};';
+			}
+			$echo_str .= $dlp."\t\t\t\t\t".'var self = document.getElementById("wfu_attribute_'.$attr.'_codeadd"); self.parentNode.removeChild(self);';
+			$echo_str .= $dlp."\t\t\t\t".'</script>';
+			$echo_str .= $dlp."\t\t\t".'</div>';
+			foreach ( $fields as $field ) {
+				$ind = wfu_create_random_string(4);
+				$key = $attr."_".$ind;
+				$fielddef = $fielddefs[$field["type"]];
+				$echo_str .= $dlp."\t\t\t".'<div id="wfu_formfield_'.$key.'_container" class="wfu_formdata_line_container">';
+				//generate html elements from template, replacing variables where applicable
+				$from_template = str_replace(array('[[key]]', '[[t]]', '[[label]]', '[[s]]', '[[d]]', '[[l]]', '[[data_label]]', '[[g]]', '[[f]]', '[[p]]'), array($key, $field['type'], $field['label'], $field['labelposition'], $field['default'], $field['data'], $fielddef['data_label'], $field['group'], $field['format'], $field['hintposition']), $template);
+				foreach ( $fieldprops_basic as $prop ) $from_template = str_replace('[['.$prop.'_hint]]', str_replace('\r\n', "\r\n", $fielddef[$prop.'_hint']), $from_template);
+				foreach( $fielddefs as $item ) $from_template = str_replace('[[type_'.$item['type'].'_selected]]', ( $item['type'] == $field['type'] ? ' selected = "selected"' : '' ), $from_template);
+				foreach( $labelpositions as $pos ) $from_template = str_replace('[[labelposition_'.$pos.'_selected]]', ( $pos == $field['labelposition'] ? ' selected = "selected"' : '' ), $from_template);
+				foreach( $hintpositions as $pos ) $from_template = str_replace('[[hintposition_'.$pos.'_selected]]', ( $pos == $field['hintposition'] ? ' selected = "selected"' : '' ), $from_template);
+				$from_template = str_replace('[[remove_disabled]]', ( count($fields) <= 1 ? ' wfu_formdata_action_disabled' : '' ), $from_template);
+				//adjust checkbox field values
+				$from_template = preg_replace('/\[\[r\-\>\]\]'.( $field['required'] ? '|' : '.*' ).'\[\[\<\-r\]\]/', '', $from_template);
+				$from_template = preg_replace('/\[\[a\-\>\]\]'.( $field['donotautocomplete'] ? '|' : '.*' ).'\[\[\<\-a\]\]/', '', $from_template);
+				$from_template = preg_replace('/\[\[v\-\>\]\]'.( $field['validate'] ? '|' : '.*' ).'\[\[\<\-v\]\]/', '', $from_template);
+				$from_template = preg_replace('/\[\[h\-\>\]\]'.( $field['typehook'] ? '|' : '.*' ).'\[\[\<\-h\]\]/', '', $from_template);
+				//adjust visibility of properties
+				$from_template = preg_replace('/\[\[R\-\>\]\]'.( substr($fielddef["required"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-R\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[A\-\>\]\]'.( substr($fielddef["donotautocomplete"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-A\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[V\-\>\]\]'.( substr($fielddef["validate"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-V\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[P\-\>\]\]'.( substr($fielddef["hintposition"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-P\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[H\-\>\]\]'.( substr($fielddef["typehook"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-H\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[D\-\>\]\]'.( substr($fielddef["default"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-D\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[L\-\>\]\]'.( substr($fielddef["data"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-L\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[G\-\>\]\]'.( substr($fielddef["group"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-G\]\]/s', '', $from_template);
+				$from_template = preg_replace('/\[\[F\-\>\]\]'.( substr($fielddef["format"], 0, 4) == "show" ? '|' : '.*' ).'\[\[\<\-F\]\]/s', '', $from_template);
+				$echo_str .= $from_template;
+				$echo_str .= $dlp."\t\t\t".'</div>';
+			}
+			$echo_str .= $dlp."\t\t".'</div>';
+		}
 		elseif ( $def['type'] == "color" ) {
 			$val = str_replace(array( "%n%", "%dq%", "%brl%", "%brr%" ), array( "\n", "&quot;", "[", "]" ), $def['value']);
 			$echo_str .= $dlp."\t\t".'<input id="wfu_attribute_'.$attr.'" type="text" name="wfu_text_elements" class="wfu_color_field" value="'.$val.'" />';
@@ -667,7 +812,7 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 function wfu_insert_variables($variables, $class) {
 	$ret = "";
 	foreach ( $variables as $variable )
-		if ( $variable == "%userdataXXX%" ) $ret .= "\t\t".'<select class="'.$class.'" name="wfu_userfield_select" title="'.constant("WFU_VARIABLE_TITLE_".strtoupper(str_replace("%", "", $variable))).'" onchange="wfu_insert_userfield_variable(this);"><option style="display:none;">%userdataXXX%</option></select>';
+		if ( $variable == "%userdataXXX%" ) $ret .= "\t\t".'<select class="'.$class.'" name="wfu_formfield_select" title="'.constant("WFU_VARIABLE_TITLE_".strtoupper(str_replace("%", "", $variable))).'" onchange="wfu_insert_userfield_variable(this);"><option style="display:none;">%userdataXXX%</option></select>';
 		elseif ( $variable != "%n%" && $variable != "%dq%" && $variable != "%brl%" && $variable != "%brr%" ) $ret .= "\t\t".'<span class="'.$class.'" title="'.constant("WFU_VARIABLE_TITLE_".strtoupper(str_replace("%", "", $variable))).'" ondblclick="wfu_insert_variable(this);">'.$variable.'</span>';
 	return $ret;
 }

@@ -97,6 +97,24 @@ function wfu_sanitize_tag($code) {
 	return preg_replace("/[^A-Za-z_]/", "", $code);
 }
 
+function wfu_slash( $value ) {
+	if ( is_array( $value ) ) {
+		foreach ( $value as $k => $v ) {
+			if ( is_array( $v ) ) {
+				$value[$k] = wfu_slash( $v );
+			}
+			else {
+				$value[$k] = addslashes( $v );
+			}
+		}
+	}
+	else {
+		$value = addslashes( $value );
+	}
+
+	return $value;
+}
+
 //********************* Array Functions ****************************************************************************************************
 
 function wfu_encode_array_to_string($arr) {
@@ -1241,6 +1259,40 @@ function wfu_get_filtered_recs($filter) {
 
 //********************* Shortcode Options Functions ****************************************************************************************
 
+function wfu_shortcode_attribute_definitions_adjusted($shortcode_atts) {
+	//get attribute definitions
+	$defs = wfu_attribute_definitions();
+	$defs_indexed = array();
+	$defs_indexed_flat = array();
+	foreach ( $defs as $def ) {
+		$defs_indexed[$def["attribute"]] = $def;
+		$defs_indexed_flat[$def["attribute"]] = $def["value"];
+	}
+	//get placement attribute from shortcode
+	$placements = "";
+	if ( isset($shortcode_atts["placements"]) ) $placements = $shortcode_atts["placements"];
+	else $placements = $defs_indexed_flat["placements"];
+	//get component definitions
+	$components = wfu_component_definitions();
+	//analyse components that can appear more than once in placements
+	foreach ( $components as $component ) {
+		if ( $component["multiplacements"] ) {
+			$componentid = $component["id"];
+			//count component occurrences in placements
+			$component_occurrences = substr_count($placements, $componentid);
+			if ( $component_occurrences > 1 && isset($defs_indexed[$componentid]) ) {
+				//add incremented attribute definitions in $defs_indexed_flat array if occurrences are more than one
+				for ( $i = 2; $i <= $component_occurrences; $i++ ) {
+					foreach ( $defs_indexed[$componentid]["dependencies"] as $attribute )
+						$defs_indexed_flat[$attribute.$i] = $defs_indexed_flat[$attribute];
+				}
+			}
+		}
+	}
+	
+	return $defs_indexed_flat;
+}
+
 function wfu_generate_current_params_index($shortcode_id, $user_login) {
 	global $post;
 	$cur_index_str = '||'.$post->ID.'||'.$shortcode_id.'||'.$user_login;
@@ -1467,7 +1519,100 @@ function wfu_process_media_insert($file_path, $page_id){
 	return $attach_id;	
 }
 
-//********************* Media Functions ****************************************************************************************************
+//********************* Form Fields Functions ****************************************************************************************************
+
+// function wfu_parse_userdata_attribute parses the shortcode attribute to a form field array
+function wfu_parse_userdata_attribute($value){
+	$fields = array();
+	//read defaults
+	$definitions_unindexed = wfu_formfield_definitions();
+	$defaults = array();
+	foreach ( $definitions_unindexed as $def ) {
+		$default = array();
+		$default["type"] = $def["type"];
+		$default["label"] = "";
+		$default["labelposition"] = substr($def["labelposition"], 5);
+		$default["required"] = ( substr($def["required"], 5) == "true" );
+		$default["donotautocomplete"] = ( substr($def["donotautocomplete"], 5) == "true" );
+		$default["validate"] = ( substr($def["validate"], 5) == "true" );
+		$default["typehook"] = ( substr($def["typehook"], 5) == "true" );
+		$default["hintposition"] = substr($def["hintposition"], 5);
+		$default["default"] = substr($def["default"], 5);
+		$default["data"] = substr($def["data"], 5);
+		$default["group"] = substr($def["group"], 5);
+		$default["format"] = substr($def["format"], 5);
+		$defaults[$def["type"]] = $default;
+	}
+//	$fields_arr = explode("/", $value);
+	$value = str_replace("/", "[/]", $value);
+	$value = preg_replace_callback("/\(.*\)/", function ($m) {return str_replace("[/]", "/", $m[0]);}, $value);
+	$fields_arr = explode("[/]", $value);
+	//parse shortcode attribute to $fields
+	foreach ( $fields_arr as $field_raw ) {
+		$field_raw = trim($field_raw);
+		$fieldprops = $defaults["text"];
+		//read old default attribute
+		if ( substr($field_raw, 0, 1) == "*" ) {
+			$fieldprops["required"] = true;
+			$field_raw = substr($field_raw, 1);
+		}
+		$field_parts = explode("|", $field_raw);
+		//proceed if the first part, which is the label, is non-empty
+		if ( trim($field_parts[0]) != "" ) {
+			//get type, if exists, in order to adjust defaults
+			$type_key = -1;
+			$new_type = "";
+			foreach ( $field_parts as $key => $part ) {
+				$part = ltrim($part);
+				$flag = substr($part, 0, 2);
+				$val = substr($part, 2);
+				if ( $flag == "t:" && $key > 0 && array_key_exists($val, $defaults) ) {
+					$new_type = $val;
+					$type_key = $key;
+					break;
+				}
+			}
+			if ( $new_type != "" ) {
+				$fieldprops = $defaults[$new_type];
+				unset($field_parts[$type_key]);
+			}
+			//store label
+			$fieldprops["label"] = trim($field_parts[0]);
+			unset($field_parts[0]);
+			//get other properties
+			foreach ( $field_parts as $part ) {
+				$part = ltrim($part);
+				$flag = substr($part, 0, 2);
+				$val = substr($part, 2);
+				if ( $flag == "s:" ) $fieldprops["labelposition"] = $val;
+				elseif ( $flag == "r:" ) $fieldprops["required"] = ( $val == "1" );
+				elseif ( $flag == "a:" ) $fieldprops["donotautocomplete"] = ( $val == "1" );
+				elseif ( $flag == "v:" ) $fieldprops["validate"] = ( $val == "1" );
+				elseif ( $flag == "d:" ) $fieldprops["default"] = $val;
+				elseif ( $flag == "l:" ) $fieldprops["data"] = $val;
+				elseif ( $flag == "g:" ) $fieldprops["group"] = $val;
+				elseif ( $flag == "f:" ) $fieldprops["format"] = $val;
+				elseif ( $flag == "p:" ) $fieldprops["hintposition"] = $val;
+				elseif ( $flag == "h:" ) $fieldprops["typehook"] = ( $val == "1" );
+			}
+			array_push($fields, $fieldprops);
+		}
+	}
+
+	return $fields;	
+}
+
+//********************* Javascript Related Functions ****************************************************************************************************
+
+// function wfu_inject_js_code generates html code for injecting js code and then erase the trace
+function wfu_inject_js_code($code){
+	$id = 'code_'.wfu_create_random_string(8);
+	$html = '<div id="'.$id.'" style="display:none;"><script type="text/javascript">'.$code.'</script><script type="text/javascript">var div = document.getElementById("'.$id.'"); div.parentNode.removeChild(div);</script></div>';
+
+	return $html;	
+}
+
+//********************* Browser Functions ****************************************************************************************************
 
 function wfu_safe_store_browser_actions($action_list) {
 	$code = wfu_create_random_string(16);

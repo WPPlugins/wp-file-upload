@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Wordpress File Upload\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2015-06-25 14:30+0200\n"
-"PO-Revision-Date: 2015-06-25 14:30+0200\n"
+"POT-Creation-Date: 2015-09-21 21:16+0200\n"
+"PO-Revision-Date: 2015-09-21 21:16+0200\n"
 "Last-Translator: nickboss <info@iptanus.com>\n"
 "Language-Team: Iptanus Team <info@iptanus.com>\n"
 "Language: el\n"
@@ -285,10 +285,52 @@ msgstr ""
 "JSON."
 
 #: lib/wfu_constants.php:97
+msgid "Please enable popup windows from the browser's settings!"
+msgstr ""
+"Παρακαλούμε ενεργοποιήστε τα αναδυόμενα παράθυρα από τις ρυθμίσεις του "
+"προγράμματος περιήγησης!"
+
+#: lib/wfu_constants.php:98
 msgid "cannot be empty!"
 msgstr "δεν μπορεί να είναι κενό!"
 
-#: lib/wfu_constants.php:98
+#: lib/wfu_constants.php:99
+msgid "number not valid!"
+msgstr "μη έγκυρος αριθμός!"
+
+#: lib/wfu_constants.php:100
+msgid "email not valid!"
+msgstr "το email δεν είναι έγκυρο!"
+
+#: lib/wfu_constants.php:101
+msgid "emails do not match!"
+msgstr "τα emails δεν ταιριάζουν!"
+
+#: lib/wfu_constants.php:102
+msgid "no base email field in group!"
+msgstr "δεν υπάρχει αρχικό πεδίο email στο group!"
+
+#: lib/wfu_constants.php:103
+msgid "passwords do not match!"
+msgstr "οι κωδικοί δεν ταιριάζουν!"
+
+#: lib/wfu_constants.php:104
+msgid "no base password field in group!"
+msgstr "δεν υπάρχει αρχικό πεδίο κωδικού στο group!"
+
+#: lib/wfu_constants.php:105
+msgid "checkbox unchecked!"
+msgstr "το checkbox είναι μη επιλεγμένο!"
+
+#: lib/wfu_constants.php:106
+msgid "no option selected!"
+msgstr "δεν έχει γίνει επιλογή!"
+
+#: lib/wfu_constants.php:107
+msgid "no item selected!"
+msgstr "δεν έχει γίνει επιλογή!"
+
+#: lib/wfu_constants.php:108
 msgid ""
 "There are more than one instances of the plugin in this page with the same "
 "id. Please change it."
@@ -296,7 +338,7 @@ msgstr ""
 "Υπάρχουν περισσότερες από μία εμφανίσεις του plugin σε αυτή τη σελίδα με το "
 "ίδιο id. Παρακαλούμε να το αλλάξετε."
 
-#: lib/wfu_constants.php:99
+#: lib/wfu_constants.php:109
 msgid ""
 "Cannot edit the shortcode because the page has been modified. Please reload "
 "the page."
@@ -304,24 +346,24 @@ msgstr ""
 "Δεν είναι δυνατή η επεξεργασία του shortcode διότι η σελίδα τροποποιήθηκε. "
 "Παρακαλούμε ξαναφορτώστε τη σελίδα."
 
-#: lib/wfu_constants.php:102
+#: lib/wfu_constants.php:112
 msgid "Upload skipped! File already exists."
 msgstr "Η αποστολή παραβλέφθηκε! Το αρχείο υπάρχει ήδη."
 
-#: lib/wfu_constants.php:103
+#: lib/wfu_constants.php:113
 msgid "No files have been selected!"
 msgstr "Δεν επιλέχθηκαν αρχεία!"
 
-#: lib/wfu_constants.php:104
+#: lib/wfu_constants.php:114
 msgid "WPFilebase Plugin not updated because there were no files uploaded."
 msgstr "Το plugin WPFilebase δεν ενημερώθηκε διότι δεν απεστάλη κανένα αρχείο."
 
-#: lib/wfu_constants.php:105
+#: lib/wfu_constants.php:115
 msgid "Notification email was not sent because there were no files uploaded."
 msgstr ""
 "Δεν πραγματοποιήθηκε ειδοποίηση με email διότι δεν απεστάλη κανένα αρχείο."
 
-#: lib/wfu_constants.php:106
+#: lib/wfu_constants.php:116
 msgid ""
 "Notification email was not sent because no recipients were defined. Please "
 "check notifyrecipients attribute in the shortcode."
@@ -329,7 +371,7 @@ msgstr ""
 "Δεν πραγματοποιήθηκε ειδοποίηση με email διότι δεν ορίστηκαν παραλήπτες. "
 "Παρακαλούμε ελέγξτε την ιδιότητα notifyrecipients στο shortcode."
 
-#: lib/wfu_constants.php:107
+#: lib/wfu_constants.php:117
 msgid ""
 "Notification email was not sent due to an error. Please check "
 "notifyrecipients, notifysubject and notifymessage attributes for errors."
@@ -337,7 +379,7 @@ msgstr ""
 "Δεν πραγματοποιήθηκε ειδοποίηση με email λόγω σφάλματος. Παρακαλούμε ελέγξτε "
 "τις ιδιότητες notifyrecipients, notifysubject και notifymessage για σφάλματα."
 
-#: lib/wfu_constants.php:108
+#: lib/wfu_constants.php:118
 msgid ""
 "Redirection not executed because redirection link is empty. Please check "
 "redirectlink attribute."
@@ -345,75 +387,75 @@ msgstr ""
 "Δεν πραγματοποιήθηκε αναδρομολόγηση διότι ο σύνδεσμος αναδρομολόγησης είναι "
 "κενός. Παρακαλούμε ελέγξτε την ιδιότητα redirectlink."
 
-#: lib/wfu_constants.php:109
+#: lib/wfu_constants.php:119
 msgid ""
 "Redirection not executed because not all files were successfully uploaded."
 msgstr ""
 "Δεν πραγματοποιήθηκε αναδρομολόγηση διότι δεν αποεστάλησαν όλα τα αρχεία "
 "επιτυχώς."
 
-#: lib/wfu_constants.php:112
+#: lib/wfu_constants.php:122
 msgid "Test Mode"
 msgstr "Κατάσταση Ελέγχου"
 
-#: lib/wfu_constants.php:113
+#: lib/wfu_constants.php:123
 msgid "select dir..."
 msgstr "επιλογή καταλόγου..."
 
-#: lib/wfu_constants.php:114
+#: lib/wfu_constants.php:124
 msgid "type dir"
 msgstr "εισάγετε κατάλογο"
 
-#: lib/wfu_constants.php:115
+#: lib/wfu_constants.php:125
 msgid "Upload path: %filepath%"
 msgstr "Διαδρομή προορισμού: %filepath%"
 
-#: lib/wfu_constants.php:116
+#: lib/wfu_constants.php:126
 msgid "Failed upload path: %filepath%"
 msgstr "Εσφαλμένη διαδρομή προορισμού: %filepath%"
 
-#: lib/wfu_constants.php:117
+#: lib/wfu_constants.php:127
 msgid " (required)"
 msgstr " (απαραίτητο)"
 
-#: lib/wfu_constants.php:118
+#: lib/wfu_constants.php:128
 msgid "Files are being uploaded. Are you sure you want to exit the page?"
 msgstr ""
 "Υπάρχουν αρχεία που αποστέλλονται. Σίγουρα θέλετε να φύγετε από τη σελίδα;"
 
-#: lib/wfu_constants.php:121
+#: lib/wfu_constants.php:131
 msgid "This is a test message"
 msgstr "Αυτό είναι ένα μήνυμα ελέγχου"
 
-#: lib/wfu_constants.php:122
+#: lib/wfu_constants.php:132
 msgid "This is a test administrator message"
 msgstr "Αυτό είναι ένα μήνυμα διαχειριστή ελέγχου"
 
-#: lib/wfu_constants.php:123
+#: lib/wfu_constants.php:133
 msgid "File testfile 1 under test"
 msgstr "Αρχείο testfile 1 υπό έλεγχο"
 
-#: lib/wfu_constants.php:124
+#: lib/wfu_constants.php:134
 msgid "File testfile 1 message"
 msgstr "Μήνυμα αρχείου testfile 1"
 
-#: lib/wfu_constants.php:125
+#: lib/wfu_constants.php:135
 msgid "File testfile 1 administrator message"
 msgstr "Μήνυμα διαχειριστή αρχείου testfile 1"
 
-#: lib/wfu_constants.php:126
+#: lib/wfu_constants.php:136
 msgid "File testfile 2 under test"
 msgstr "Αρχείο testfile 2 υπό έλεγχο"
 
-#: lib/wfu_constants.php:127
+#: lib/wfu_constants.php:137
 msgid "File testfile 2 message"
 msgstr "Μήνυμα αρχείου testfile 2"
 
-#: lib/wfu_constants.php:128
+#: lib/wfu_constants.php:138
 msgid "File testfile 2 administrator message"
 msgstr "Μήνυμα διαχειριστή αρχείου testfile 2"
 
-#: lib/wfu_constants.php:131
+#: lib/wfu_constants.php:141
 msgid ""
 "Failed to add the shortcode to the page/post. Please try again. If the "
 "message persists, contact administrator."
@@ -421,7 +463,7 @@ msgstr ""
 "Δεν κατέστη δυνατή η προσθήκη του shortcode στη σελίδα / άρθρο. Παρακαλώ "
 "προσπάθησε ξανά. Αν το μήνυμα συνεχίζει, επικοινωνήστε με το διαχειριστή."
 
-#: lib/wfu_constants.php:132
+#: lib/wfu_constants.php:142
 msgid ""
 "Failed to edit the shortcode because the contents of the page changed. Try "
 "again to edit the shortcode."
@@ -429,7 +471,7 @@ msgstr ""
 "Δεν ήταν δυνατή η επεξεργασία του shortcode διότι τα περιεχόμενα της σελίδας "
 "άλλαξαν. Παρακαλούμε δοκιμάστε ξανά να επεξεργαστείτε το shortcode."
 
-#: lib/wfu_constants.php:133
+#: lib/wfu_constants.php:143
 msgid ""
 "Failed to delete the shortcode because the contents of the page changed. Try "
 "again to delete it."
@@ -437,7 +479,7 @@ msgstr ""
 "Δεν ήταν δυνατή η διαγραφή του shortcode διότι τα περιεχόμενα της σελίδας "
 "άλλαξαν. Παρακαλούμε δοκιμάστε ξανά να διαγράψετε το shortcode."
 
-#: lib/wfu_constants.php:134
+#: lib/wfu_constants.php:144
 msgid ""
 "The page containing the shortcode has been modified and it is no longer "
 "valid. Please go back to reload the shortcode."
@@ -445,7 +487,7 @@ msgstr ""
 "Η σελίδα που περιέχει το shortcode τροποποιήθηκε και δεν είναι πλέον σε "
 "ισχύ. Παρακαλούμε πηγαίνετε πίσω και ξαναφορτώστε το shortcode."
 
-#: lib/wfu_constants.php:135
+#: lib/wfu_constants.php:145
 msgid ""
 "Failed to update the shortcode because the contents of the page changed. Go "
 "back to reload the shortcode."
@@ -453,7 +495,7 @@ msgstr ""
 "Δεν ήταν δυνατή η ενημέρωση του shortcode διότι τα περιεχόμενα της σελίδας "
 "άλλαξαν. Πηγαίνετε πίσω και ξαναφορτώστε το shortcode."
 
-#: lib/wfu_constants.php:136
+#: lib/wfu_constants.php:146
 msgid ""
 "Failed to update the shortcode. Please try again. If the problem persists, "
 "go back and reload the shortcode."
@@ -461,7 +503,7 @@ msgstr ""
 "Δεν ήταν δυνατή η ενημέρωση του shortcode. Παρακαλούμε ξαναδοκιμάστε. Αν το "
 "πρόβλημα παραμείνει, πηγαίνετε πίσω και ξαναφορτώστε το shortcode."
 
-#: lib/wfu_constants.php:139
+#: lib/wfu_constants.php:149
 msgid ""
 "Insert variable %userid% inside text. It will be replaced by the id of the "
 "current user."
@@ -469,7 +511,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %userid% στο κείμενο. Θα αντικατασταθεί από το id του "
 "τρέχοντος χρήστη."
 
-#: lib/wfu_constants.php:140
+#: lib/wfu_constants.php:150
 msgid ""
 "Insert variable %username% inside text. It will be replaced by the username "
 "of the current user."
@@ -477,7 +519,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %username% στο κείμενο. Θα αντικατασταθεί από το όνομα "
 "του τρέχοντος χρήστη."
 
-#: lib/wfu_constants.php:141
+#: lib/wfu_constants.php:151
 msgid ""
 "Insert variable %useremail% inside text. It will be replaced by the email of "
 "the current user."
@@ -485,7 +527,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %useremail% στο κείμενο. Θα αντικατασταθεί από το "
 "email του τρέχοντος χρήστη."
 
-#: lib/wfu_constants.php:142
+#: lib/wfu_constants.php:152
 msgid ""
 "Insert variable %filename% inside text. It will be replaced by the filename "
 "of the uploaded file."
@@ -493,7 +535,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %filename% στο κείμενο. Θα αντικατασταθεί από το όνομα "
 "του αποστελλομένου αρχείου."
 
-#: lib/wfu_constants.php:143
+#: lib/wfu_constants.php:153
 msgid ""
 "Insert variable %filepath% inside text. It will be replaced by the full "
 "filepath of the uploaded file."
@@ -501,7 +543,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %filepath% στο κείμενο. Θα αντικατασταθεί από την "
 "πλήρη διαδρομή του αποστελλομένου αρχείου."
 
-#: lib/wfu_constants.php:144
+#: lib/wfu_constants.php:154
 msgid ""
 "Insert variable %blogid% inside text. It will be replaced by the blog id of "
 "the website."
@@ -509,7 +551,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %blogid% στο κείμενο. Θα αντικατασταθεί από το blog id "
 "της ιστοσελίδας."
 
-#: lib/wfu_constants.php:145
+#: lib/wfu_constants.php:155
 msgid ""
 "Insert variable %pageid% inside text. It will be replaced by the id of the "
 "current page."
@@ -517,7 +559,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %pageid% στο κείμενο. Θα αντικατασταθεί από το id της "
 "τρέχουσας σελίδας."
 
-#: lib/wfu_constants.php:146
+#: lib/wfu_constants.php:156
 msgid ""
 "Insert variable %pagetitle% inside text. It will be replaced by the title of "
 "the current page."
@@ -525,7 +567,7 @@ msgstr ""
 "Εισάγετε τη μεταβλητή %pagetitle% στο κείμενο. Θα αντικατασταθεί από τον "
 "τίτλο της τρέχουσας σελίδας."
 
-#: lib/wfu_constants.php:147
+#: lib/wfu_constants.php:157
 msgid ""
 "Insert variable %userdataXXX% inside text. Select the user field from the "
 "drop-down list. It will be replaced by the value that the user entered in "
@@ -535,72 +577,72 @@ msgstr ""
 "από την εμφανιζόμενη dropdown λίστα. Θα αντικατασταθεί από την τιμή που "
 "εισήγαγε ο χρήστης σε αυτό το πεδίο."
 
-#: lib/wfu_constants.php:148
+#: lib/wfu_constants.php:158
 msgid "Insert variable %n% inside text to denote a line change."
 msgstr ""
 "Εισάγετε τη μεταβλητή %n% στο κείμενο για να υποδείξετε αλλαγή γραμμής."
 
-#: lib/wfu_constants.php:151
+#: lib/wfu_constants.php:161
 msgid "Upload in progress"
 msgstr "Αποστολή σε εξέλιξη"
 
-#: lib/wfu_constants.php:152
+#: lib/wfu_constants.php:162
 msgid "Upload in progress with warnings!"
 msgstr "Αποστολή σε εξέλιξη με προειδοποιήσεις!"
 
-#: lib/wfu_constants.php:153
+#: lib/wfu_constants.php:163
 msgid "Upload in progress but some files already failed!"
 msgstr "Αποστολή σε εξέλιξη αλλά κάποια αρχεία ήδη απέτυχαν!"
 
-#: lib/wfu_constants.php:154
+#: lib/wfu_constants.php:164
 msgid "Upload in progress but no files uploaded so far!"
 msgstr "Αποστολή σε εξέλιξη αλλά δεν απεστάλη κανένα αρχείο μέχρι τώρα!"
 
-#: lib/wfu_constants.php:155
+#: lib/wfu_constants.php:165
 msgid "All files uploaded successfully"
 msgstr "Όλα τα αρχεία απεστάλησαν επιτυχώς"
 
-#: lib/wfu_constants.php:156
+#: lib/wfu_constants.php:166
 msgid "All files uploaded successfully but there are warnings!"
 msgstr "Όλα τα αρχεία απεστάλησαν επιτυχώς αλλά υπάρχουν προειδοποιήσεις!"
 
-#: lib/wfu_constants.php:157
+#: lib/wfu_constants.php:167
 msgid "File uploaded successfully but there are warnings!"
 msgstr "Το αρχείο απεστάλη επιτυχώς αλλά υπάρχουν προειδοποιήσεις!"
 
-#: lib/wfu_constants.php:158
+#: lib/wfu_constants.php:168
 msgid "Some files failed to upload!"
 msgstr "Μερικά αρχεία απέτυχαν να αποσταλούν!"
 
-#: lib/wfu_constants.php:159
+#: lib/wfu_constants.php:169
 msgid "All files failed to upload"
 msgstr "Όλα τα αρχεία απέτυχαν να αποσταλούν"
 
-#: lib/wfu_constants.php:160
+#: lib/wfu_constants.php:170
 msgid "File failed to upload"
 msgstr "Το αρχείο απέτυχε να αποσταλεί"
 
-#: lib/wfu_constants.php:161
+#: lib/wfu_constants.php:171
 msgid "There are no files to upload!"
 msgstr "Δεν υπάρχουν αρχεία για αποστολή!"
 
-#: lib/wfu_constants.php:162
+#: lib/wfu_constants.php:172
 msgid "Test upload message"
 msgstr "Μήνυμα αποστολής ελέγχου"
 
-#: lib/wfu_constants.php:163
+#: lib/wfu_constants.php:173
 msgid "JSON parse warning!"
 msgstr "Προειδοποίηση μετατροπής JSON!"
 
-#: lib/wfu_constants.php:164
+#: lib/wfu_constants.php:174
 msgid "please wait while redirecting..."
 msgstr "παρακαλούμε περιμένετε ενώ γίνεται αναδρομολόγηση..."
 
-#: lib/wfu_constants.php:165
+#: lib/wfu_constants.php:175
 msgid "Open visual shortcode editor in new window"
 msgstr "Ανοίξτε τη γραφική επεξεργασία του shortcode σε νέο παράθυρο"
 
-#: lib/wfu_constants.php:166
+#: lib/wfu_constants.php:176
 msgid "loading visual editor"
 msgstr "φόρτωση του γραφικού επεξεργαστή"
 

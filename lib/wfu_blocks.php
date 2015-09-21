@@ -1,12 +1,14 @@
 <?php
 
 /* Prepare information about directory or selection of target subdirectory */
-function wfu_prepare_subfolders_block($params, $widths, $heights) {
+function wfu_prepare_subfolders_block($params, $additional_params, $occurrence_index) {
 	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
 	$relaxcss = false;
 	if ( isset($plugin_options['relaxcss']) ) $relaxcss = ( $plugin_options['relaxcss'] == "1" );
 	
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
 	$selectsubdir = 'selectsubdir_'.$sid;
 	$editbox = 'selectsubdiredit_'.$sid;
 	$defaultvalue = 'selectsubdirdefault_'.$sid;
@@ -26,7 +28,6 @@ function wfu_prepare_subfolders_block($params, $widths, $heights) {
 	if ( $heights["subfolders_select"] != "" ) $styles4 .= 'height: '.$heights["subfolders_select"].'; ';
 	$styles3 = ' style="'.( $relaxcss ? '' : $styles3 ).$styles4.'"';
 	if ( $styles4 != "" ) $styles4 = ' style="'.$styles4.'"';
-	$subfolder_paths = array ( );
 	$linebr = "";
 	if ( $params["showtargetfolder"] == "true" || $params["askforsubfolders"] == "true" ) {
 		$linebr = '<br />';
@@ -53,7 +54,6 @@ function wfu_prepare_subfolders_block($params, $widths, $heights) {
 		else {
 			$zeroind = $i;
 			$subfolders_item["line".$i++] = "\t".'<option'.( substr($params["subfoldertree"], 0, 5) == "auto+" ? ' style="display:none;"' : '' ).'>'.WFU_SUBDIR_SELECTDIR.'</option>';
-			array_push($subfolder_paths, "");
 			if ( substr($params["subfoldertree"], 0, 4) == "auto" ) {
 				$upload_directory = wfu_upload_plugin_full_path($params);
 				$dirtree = wfu_getTree($upload_directory);
@@ -69,7 +69,6 @@ function wfu_prepare_subfolders_block($params, $widths, $heights) {
 			}
 			$default = -1;
 			foreach ($subfolders['path'] as $ind => $subfolder) {
-				array_push($subfolder_paths, $subfolder);
 				if ( $subfolders['default'][$ind] ) $default = intval($ind) + 1;
 				$subfolders_item["line".$i++] = "\t".'<option'.( $subfolders['default'][$ind] ? ' selected="selected"' : '' ).'>'.str_repeat("&nbsp;&nbsp;&nbsp;", intval($subfolders['level'][$ind])).$subfolders['label'][$ind].'</option>';
 			}
@@ -81,15 +80,14 @@ function wfu_prepare_subfolders_block($params, $widths, $heights) {
 		$subfolders_item["line".$i++] = '<input id="'.$defaultvalue.'" type="hidden" value="'.$default.'" />';
 	}
 
-	$subfolders['item'] = $subfolders_item;
-	$subfolders['paths'] = $subfolder_paths;
-
-	return $subfolders;
+	return $subfolders_item;
 }
 
 /* Prepare the title */
-function wfu_prepare_title_block($params, $widths, $heights) {
+function wfu_prepare_title_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
 	$title_item = null;
 	if ( $params["uploadtitle"] ) {
 		$title_item["title"] = 'wordpress_file_upload_title_'.$sid;
@@ -105,8 +103,10 @@ function wfu_prepare_title_block($params, $widths, $heights) {
 }
 
 /* Prepare the text box showing filename */
-function wfu_prepare_textbox_block($params, $widths, $heights) {
+function wfu_prepare_textbox_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
 	$textfile = 'fileName_'.$sid;
 	$textbox_item["title"] = 'wordpress_file_upload_textbox_'.$sid;
 	$textbox_item["hidden"] = false;
@@ -120,8 +120,11 @@ function wfu_prepare_textbox_block($params, $widths, $heights) {
 }
 
 /* Prepare the upload form (required) */
-function wfu_prepare_uploadform_block($params, $widths, $heights, $clickaction, $additional_params) {
+function wfu_prepare_uploadform_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
+	$clickaction = $additional_params['clickaction'];
 	$uploadform = 'uploadform_'.$sid;
 	$uploadedfile = 'uploadedfile_'.$sid;
 	$upfile = 'upfile_'.$sid;
@@ -159,8 +162,11 @@ function wfu_prepare_uploadform_block($params, $widths, $heights, $clickaction, 
 }
 
 /* Prepare the submit button */
-function wfu_prepare_submit_block($params, $widths, $heights, $clickaction) {
+function wfu_prepare_submit_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
+	$clickaction = $additional_params['clickaction'];
 	$upload = 'upload_'.$sid;
 	$default = $params["uploadbutton"];
 
@@ -179,8 +185,10 @@ function wfu_prepare_submit_block($params, $widths, $heights, $clickaction) {
 
 
 /* Prepare the progress bar */
-function wfu_prepare_progressbar_block($params, $widths, $heights) {
+function wfu_prepare_progressbar_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
 	$progress_bar = 'progressbar_'.$sid;
 
 	$progressbar_item["title"] = 'wordpress_file_upload_progressbar_'.$sid;
@@ -200,8 +208,10 @@ function wfu_prepare_progressbar_block($params, $widths, $heights) {
 }
 
 /* Prepare the message block */
-function wfu_prepare_message_block($params, $widths, $heights) {
+function wfu_prepare_message_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
 	$styles = "";
 	if ( $widths["message"] != "" ) $styles .= 'width: '.$widths["message"].'; ';
 	if ( $heights["message"] != "" ) $styles .= 'height: '.$heights["message"].'; ';
@@ -215,8 +225,14 @@ function wfu_prepare_message_block($params, $widths, $heights) {
 }
 
 /* Prepare the user data block */
-function wfu_prepare_userdata_block($params, $widths, $heights) {
+function wfu_prepare_userdata_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
+	$definitions_unindexed = wfu_formfield_definitions();
+	$definitions = array();
+	foreach ( $definitions_unindexed as $def ) $definitions[$def["type"]] = $def;
+	
 	$userdata = 'userdata_'.$sid;
 	$hiddeninput = 'hiddeninput_'.$sid;
 
@@ -235,20 +251,57 @@ function wfu_prepare_userdata_block($params, $widths, $heights) {
 	if ( $heights["userdata_value"] != "" ) $styles3 .= 'height: '.$heights["userdata_value"].'; ';
 	if ( $styles3 != "" ) $styles3 = ' style="'.$styles3.'"';
 	$i = 1;
+	$label_template = '<label id="userdata_[sid]_label_[key]" for="userdata_[sid]_field_[key]" class="file_userdata_label"'.$styles2.'>[label]</label>';
+	$hint_template = '<div id="userdata_[sid]_hint_[key]" class="file_userdata_hint" style="display:none;" onclick="document.getElementById(\'userdata_[sid]_field_[key]\').focus();">empty</div>';
 	foreach ($params["userdata_fields"] as $userdata_key => $userdata_field) {
-		$userdata_item["line".$i++] = '<div id="'.$userdata.'_'.$userdata_key.'" class="file_userdata_container"'.$styles1.'>';
-		$userdata_item_label = $userdata_field["label"].( $userdata_field["required"] == "true" ? WFU_USERDATA_REQUIREDLABEL : "" );
-		$userdata_item["line".$i++] = "\t".'<label id="'.$userdata.'_label_'.$userdata_key.'" for="'.$userdata.'_message_'.$userdata_key.'" class="file_userdata_label"'.$styles2.'>'.$userdata_item_label.'</label>';
-		$userdata_item_class = ( $userdata_field["required"] == "true" ? "file_userdata_message_required" : "file_userdata_message" );
-		if ( $params["testmode"] == "true" )
-			$userdata_item["line".$i++] = "\t".'<input type="text" id="'.$userdata.'_message_'.$userdata_key.'" class="'.$userdata_item_class.'" value="Test message" readonly="readonly"'.$styles3.' />';
-		else
-			$userdata_item["line".$i++] = "\t".'<input type="text" id="'.$userdata.'_message_'.$userdata_key.'" class="'.$userdata_item_class.'" value=""'.$styles3.' onchange="javascript: document.getElementById(\''.$hiddeninput.'_userdata_'.$userdata_key.'\').value = this.value;" onfocus="wfu_userdata_focused(this);" />';
-		$userdata_item["line".$i++] = "\t".'<div id="'.$userdata.'_hint_'.$userdata_key.'" class="file_userdata_hint" style="display:none;">empty</div>';
-		$userdata_item["line".$i++] = '</div>';
+		//show only fields belonging to $occurrence_index
+		if ( $occurrence_index == 0 || $userdata_field["occurrence"] == $occurrence_index ) {
+			$userdata_field["sid"] = $sid;
+			$userdata_field["key"] = $userdata_key;
+			//get field template
+			if ( $params["testmode"] == "true" ) $template = $definitions[$userdata_field["type"]]["template_testmode"];
+			else $template = $definitions[$userdata_field["type"]]["template"];
+			//add field wrapper
+			$template = '<div id="userdata_[sid]_fieldwrapper_[key]" class="file_userdata_fieldwrapper[required]"'.$styles3.'><div class="wfu_fieldwrapper_overlay" onclick="document.getElementById(\'userdata_[sid]_field_[key]\').focus();"></div>'.$template.'</div>';
+			//add field label, depending on label position
+			if ( $userdata_field["labelposition"] == "top" ) $template = $label_template.'<br />'.$template;
+			elseif ( $userdata_field["labelposition"] == "right" ) $template = $template.$label_template;
+			elseif ( $userdata_field["labelposition"] == "bottom" ) $template = $template.'<br />'.$label_template;
+			elseif ( $userdata_field["labelposition"] != "none" ) $template = $label_template.$template;
+			//apply template data to templates
+			$template = wfu_userdata_apply_template($template, $userdata_field);
+			$hint_html = wfu_userdata_apply_template($hint_template, $userdata_field);
+			$init_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["init_code"], $userdata_field);
+			$value_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["value_code"], $userdata_field);
+			$lock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["lock_code"], $userdata_field);
+			$unlock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["unlock_code"], $userdata_field);
+			$reset_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["reset_code"], $userdata_field);
+			$empty_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["empty_code"], $userdata_field);
+			$validate_code = "";
+			if ( $userdata_field["validate"] ) $validate_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["validate_code"], $userdata_field);
+			$typehook_code = "";
+			if ( $userdata_field["typehook"] ) $typehook_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["typehook_code"], $userdata_field);
+			//generate html code
+			$userdata_item["line".$i++] = '<div id="'.$userdata.'_'.$userdata_key.'" class="file_userdata_container"'.$styles1.'>';
+			$userdata_item["line".$i++] = "\t".$template;
+			$userdata_item["line".$i++] = "\t".$hint_html;
+			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($init_code);
+			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($value_code);
+			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($lock_code);
+			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($unlock_code);
+			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($reset_code);
+			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($empty_code);
+			if ( $validate_code != "" ) $userdata_item["line".$i++] = "\t".wfu_inject_js_code($validate_code);
+			if ( $typehook_code != "" ) $userdata_item["line".$i++] = "\t".wfu_inject_js_code($typehook_code);
+			$userdata_item["line".$i++] = '</div>';
+		}
 	} 
 
 	return $userdata_item;
+}
+
+function wfu_userdata_apply_template($template, $params) {
+	return str_replace(array('[sid]', '[key]', '[label]', '[required]', '[default]', '[autocomplete]', '[hintposition]', '[format]', '[group]', '[data]'), array($params["sid"], $params['key'], $params["label"].( $params["required"] ? WFU_USERDATA_REQUIREDLABEL : "" ), ( $params["required"] ? '_required' : '' ), $params["default"], ( $params["donotautocomplete"] ? 'off' : 'on' ), $params["hintposition"], $params["format"], $params["group"], $params["data"]), $template);
 }
 
 ?>

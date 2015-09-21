@@ -495,12 +495,13 @@ function wfu_manage_instances_of_shortcode($tag, $title, $slug, $inc) {
 }
 
 function wfu_get_content_shortcodes($post, $tag) {
+	global $shortcode_tags;
 	$found_shortcodes = array();
 	$content = $post->post_content;
 	if ( false === strpos( $content, '[' ) ) return false;
 	$hash = hash('md5', $content);
 
-	if ( shortcode_exists( $tag ) ) wfu_match_shortcode_nested($tag, $post, $hash, $content, 0, $found_shortcodes);
+	if ( array_key_exists( $tag, $shortcode_tags ) ) wfu_match_shortcode_nested($tag, $post, $hash, $content, 0, $found_shortcodes);
 
 	if ( count($found_shortcodes) == 0 ) return false;
 	return $found_shortcodes;
@@ -535,14 +536,14 @@ function wfu_add_shortcode($postid, $tag) {
 	$post = get_post($postid);
 	$new_content = '['.$tag.']'.$post->post_content;
 	$new_post = array( 'ID' => $postid, 'post_content' => $new_content );
-	return ( wp_update_post( wp_slash($new_post) ) === 0 ? false : true );
+	return ( wp_update_post( wfu_slash($new_post) ) === 0 ? false : true );
 }
 
 function wfu_replace_shortcode($data, $new_shortcode) {
 	$post = get_post($data['post_id']);
 	$new_content = substr($post->post_content, 0, $data['position']).$new_shortcode.substr($post->post_content, (int)$data['position'] + strlen($data['shortcode']));
 	$new_post = array( 'ID' => $data['post_id'], 'post_content' => $new_content );
-	return ( wp_update_post( wp_slash($new_post) ) === 0 ? false : true );
+	return ( wp_update_post( wfu_slash($new_post) ) === 0 ? false : true );
 }
 
 function wfu_delete_shortcode_prompt($data_enc) {

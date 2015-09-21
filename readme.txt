@@ -1,9 +1,9 @@
 === Wordpress File Upload ===
 Contributors: nickboss
 Donate link: http://www.iptanus.com/support/wordpress-file-upload
-Tags: upload, upload file, upload files, multiple, multiple upload, multiple uploads, captcha, progress bar, form, ajax, directory, HTML5, filelist, gallery, image gallery, browser, file browser, gallery, image gallery, shortcode, logging, file logging
+Tags: upload, upload file, file upload, upload files, form, upload form, field, fields, form field, form fields, multiple, multiple uploads, captcha, progress bar, ajax, directory, HTML5, filelist, gallery, image gallery, browser, file browser, shortcode
 Requires at least: 2.9.2
-Tested up to: 4.2.2
+Tested up to: 4.2.4
 Stable tag: "trunk"
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -16,21 +16,21 @@ With this plugin you or other users can upload files to your site from any page,
 
 Simply put the shortcode [wordpress_file_upload] to the contents of any WordPress page and you will be able to upload files to any directory inside wp-contents of your WordPress site.
 
+You can add custom fields to submit additional data together with the uploaded file.
+
 The plugin includes a file browser to access and manage the uploaded files from the Dashboard (only for admins currently).
 
-Current version supports filters and actions before and after file upload, in order to extend its capabilities.
-
-Please note that this plugin is the successor of **Inline Upload** plugin.
+Several filters and actions before and after file upload enable extension of its capabilities.
 
 The characteristics of the plugin are:
 
 * It does not use flash and handles uploads using various technologies (HTML5, AJAX, classic HTML forms) depending on browser's capabilities, which detects automatically. As a result it can work in any browser, including mobiles phones (even old ones).
 * You can have more than one instances of the shortcode in the same page.
+* You can set additional fields (like checkboxes, text fields, email fields, dropdown lists etc) that the user must fill in along with the uploaded file.
 * It supports multilingual characters and localization.
 * Uploaded files can be added to Media or be attached to the current page.
 * It is highly customizable with many (more than 50) options.
 * It produces notification messages and e-mails.
-* You can create additional fields that the user must fill in along with the uploaded file.
 * You can select from a list of subfolders.
 * Upload progress can be monitored with a progress bar.
 * It supports redirection to another url after successful upload.
@@ -122,12 +122,23 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 1. A screenshot of the plugin in its most simple form.
 2. A screenshot of the plugin showing the progress bar.
 3. A screenshot of the plugin showing the successful upload message.
-4. A screenshot of the plugin with different placement.
-5. A screenshot of the plugin with user fields.
+4. A screenshot of the plugin with additional form fields.
+5. A screenshot of the plugin with subfolder selection.
 6. A screenshot of the shortcode composer.
 7. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.3.0 =
+* userdatalabel attribute changed to allow many field types
+* added the following user data field types: simple text, multiline text, number, email, confirmation email, password, confirmation password, checkbox, radiobutton, date, time, datetime, listbox and dropdown list
+* added several options to configure the new user data fields: label text (to define the label of the field), label position (to define the position of the label in relation to the field), required option (to define if the field needs to be filled before file upload), do-not-autocomplete option (to prevent the browsers for completing the field automatically), validate option (to perform validity checks of the field before file upload depending on its type), default text (to define a default value), group id (to group fields together such as multiple radio buttons), format text (to define field formatting depending on the field type), typehook option (to enable field validation during typing inside the field), hint position (to define the position of the message that will be shown to prompt the user that a required field is empty or is not validated) as well as an option to define additional data depending on the field type (e.g. define list of items of a listbox or dropdown list)
+* Shortcode Composer changed to support the new user data fields and options
+* placement attribute can accept more than one instances of userdata
+* fixed bug not showing date selector of date fields in Shortcode Composer when working with Firefox or IE browsers
+* in some cases required userdata input field will turn red if not populated
+* shortcode_exists and wp_slash fixes for working before 3.6 Wordpress version
+* minor bug fixes
 
 = 3.2.1 =
 * removed 'form-field' class from admin table tr elements
@@ -477,6 +488,9 @@ Initial version.
 
 == Upgrade Notice ==
 
+= 3.3.0 =
+Major upgrade to add some new featuresand fix some minor bugs.
+
 = 3.2.1 =
 Upgrade to fix some bugs and add some features.
 
@@ -714,7 +728,7 @@ A detailed list of attributes, together with instructions is shown below:
 
 *Plugin Component Positions*
 
-* **placements:** This attribute can be used to change the placement of the objects of the plugin. Default value is "title/filename+selectbutton+uploadbutton/subfolders/userdata/progressbar/message". Every line is separated by a slash (/). To put more than one objects to the same line, separate them with a plus (+). The name of every object is shown below.
+* **placements:** This attribute can be used to change the placement of the objects of the plugin. Default value is "title/filename+selectbutton+uploadbutton/subfolders/userdata/progressbar/message". Every line is separated by a slash (/). To put more than one objects to the same line, separate them with a plus (+). The objects supported are: title, filename, selectbutton, uploadbutton, subfolders, progressbar, userdata and message. You can have more than one instances of userdata inside placements.
 
 **Labels**
 
@@ -774,7 +788,55 @@ A detailed list of attributes, together with instructions is shown below:
 *Additional Data Fields*
 
 * **userdata:** This attribute defines if additional text information will be requested by the user. If set to "true", then an additional textbox will appear, prompting the user to put text data. These data will be sent to email recipients, if email notification has been activated and %userdata% variable exists inside notifymessage attribute. Default value is "false".
-* **userdatalabel:** This attribute defines the labels of the userdata fields. Separate each field with slash "/". If you want a field to be required, then preceed an asterisk (*) before the label. Example to create 2 fields, an optional Name and a required Email field: userdatalabel="Name/*Email (required)". Default value is "Your message".
+* **userdatalabel:** This attribute defines the userdata fields. Separate each field definition with slash "/". The most simple is to define the field's label (text field will be assumed), e.g. Name/Email will define two text fields, one with label "Name" and one with label "Email". Additional options can be defined for each field, appended after the label using a "|" separator, an option designator (a single character plus ":" sign) and an option value. The available options are described below. Default value is "Your message|t:text|s:left|r:0|a:0|p:inline|d:".
+    - **t:** field type, can take the values: text, multitext, number, email, confirmemail, password, confirmpassword, checkbox, radiobutton, date, time, datetime, list, dropdown
+    - **s:** label position relative to the field, can take the values: none, top, right, bottom, left
+    - **r:** is field required, can take the values: 0, 1
+    - **a:** do not allow browser to auto-complete the field, can take the values: 0, 1
+    - **v:** validate the field, can take the values: 0, 1
+    - **d:** default field value
+    - **l:** custom field data, this option depends on the field type; for checkbox it is the description shown next to the check box, for radiobutton it is a comma-separated list of radio button labels, for list and dropdown it is a comma-separated list of items
+    - **g:** a group value used to group together relevant fields; it is used for grouping email with confirmemail, password with confirmpassword and radiobutton fields together
+    - **p:** the position of the hint that is shown to the user when a required field is empty or its validation fails; it can have the values: none, inline, top, right, bottom, left
+    - **h:** validate the field during typing, can take the values: 0, 1
+    - **f:** define field format; it depends on the field type; for number field it can take the value d (for integer numbers) or f (for floating-point numbers), for checkbox it defines the location of the description in relation to the checkbox (top, right, bottom, left), for radiobutton it defines the location of the label in relation to its radio button (top, right, bottom, left) and placement of the radio buttons (vertical, horizontal), for date, time and datetime fields it defines the format of the date (or time) as shown below:
+        
+		date formats:
+        - **d** - day of month (no leading zero)
+        - **dd** - day of month (two digit)
+        - **o** - day of the year (no leading zeros)
+        - **oo** - day of the year (three digit)
+        - **D** - day name short
+        - **DD** - day name long
+        - **m** - month of year (no leading zero)
+        - **mm** - month of year (two digit)
+        - **M** - month name short
+        - **MM** - month name long
+        - **y** - year (two digit)
+        - **yy** - year (four digit)
+        - **@** - Unix timestamp (ms since 01/01/1970)
+        - **!** - Windows ticks (100ns since 01/01/0001)
+        - **'...'** - literal text
+        - **''** - single quote
+        - anything else - literal text
+        
+		time formats:
+        - **H** - hour with no leading 0 (24 hour)
+        - **HH** - hour with leading 0 (24 hour)
+        - **h** - hour with no leading 0 (12 hour)
+        - **hh** - hour with leading 0 (12 hour)
+        - **m** - minute with no leading 0
+        - **mm** - minute with leading 0
+        - **s** - second with no leading 0
+        - **ss** - second with leading 0
+        - **l** - milliseconds always with leading 0
+        - **c** - microseconds always with leading 0
+        - **t** - a or p for AM/PM
+        - **T** - A or P for AM/PM
+        - **tt** - am or pm for AM/PM
+        - **TT** - AM or PM for AM/PM
+        - **z** - timezone as defined by timezoneList
+        - **Z** - timezone in Iso 8601 format (+04:45)	
 
 **Interoperability**
 
