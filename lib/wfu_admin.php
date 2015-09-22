@@ -159,9 +159,20 @@ function wordpress_file_upload_manage_dashboard() {
 		wfu_edit_filedetails($file);
 		$echo_str = wfu_file_details($file, false);
 	}
+	elseif ( $action == 'maintenance_actions' ) {
+		$echo_str = wfu_maintenance_actions();
+	}
 	elseif ( $action == 'sync_db' ) {
 		$affected_items = wfu_sync_database();
-		$echo_str = wfu_manage_mainmenu('Database updated. '.$affected_items.' items where affected.');
+		$echo_str = wfu_maintenance_actions('Database updated. '.$affected_items.' items where affected.');
+	}
+	elseif ( $action == 'clean_log_ask' ) {
+		$echo_str = wfu_clean_log_prompt();
+	}
+	elseif ( $action == 'clean_log' ) {
+		$ret = wfu_clean_log();
+		if ( $ret <= -1 ) $echo_str = wfu_maintenance_actions();
+		else $echo_str = wfu_maintenance_actions('Database cleaned. '.$ret.' items where affected.');
 	}
 	elseif ( $action == 'plugin_settings' ) {
 		$echo_str = wfu_manage_settings();	
@@ -218,7 +229,8 @@ function wfu_manage_mainmenu($message = '') {
 	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=file_browser" class="button" title="File browser">File Browser</a>';
 //	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=shortcode_composer" class="button" title="Shortcode composer">Shortcode Composer</a>';
 	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=view_log" class="button" title="View log">View Log</a>';
-	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=sync_db" class="button" title="Update database to reflect current status of files">Sync Database</a>';
+	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=maintenance_actions" class="button" title="Maintenance Actions">Maintenance Actions</a>';
+//	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=sync_db" class="button" title="Update database to reflect current status of files">Sync Database</a>';
 	$echo_str .= "\n\t\t".'<h3 style="margin-bottom: 10px; margin-top: 40px;">Status</h3>';
 	$echo_str .= "\n\t\t".'<table class="form-table">';
 	$echo_str .= "\n\t\t\t".'<tbody>';
@@ -310,6 +322,75 @@ function wfu_manage_mainmenu($message = '') {
 	$echo_str .= "\n".'</div>';
 	
 	echo $echo_str;
+}
+
+function wfu_maintenance_actions($message = '') {
+	if ( !current_user_can( 'manage_options' ) ) return wfu_manage_mainmenu();
+
+	$siteurl = site_url();
+	
+	$echo_str = '<div class="wrap">';
+	$echo_str .= "\n\t".'<h2>Wordpress File Upload Control Panel</h2>';
+	if ( $message != '' ) {
+		$echo_str .= "\n\t".'<div class="updated">';
+		$echo_str .= "\n\t\t".'<p>'.$message.'</p>';
+		$echo_str .= "\n\t".'</div>';
+	}
+	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
+	$echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=manage_mainmenu" class="button" title="go back">Go to Main Menu</a>';
+	$echo_str .= "\n\t\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">Maintenance Actions</h2>';
+	$echo_str .= "\n\t\t".'<div style="margin-left:20px;">';
+	$echo_str .= "\n\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=sync_db" class="button" style="margin-top:10px;" title="Update database to reflect current status of files">Sync Database</a><label style="margin-left:10px;">Update database to reflect current status of files.</label>';
+	$echo_str .= "\n\t\t\t".'<br /><a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=clean_log_ask" class="button" style="margin-top:10px;" title="Clean all database log">Clean Log</a><label style="margin-left:10px;">Clean-up all database log, including file information and user data (files will not be affected).</label>';
+	$echo_str .= "\n\t\t".'</div>';
+	$echo_str .= "\n\t".'</div>';
+	$echo_str .= "\n".'</div>';
+	
+	echo $echo_str;
+}
+
+function wfu_clean_log_prompt() {
+	$siteurl = site_url();
+
+	if ( !current_user_can( 'manage_options' ) ) return wfu_manage_mainmenu();
+
+	$echo_str = "\n".'<div class="wrap">';
+	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
+	$echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=maintenance_actions" class="button" title="go back">Go back</a>';
+	$echo_str .= "\n\t".'</div>';
+	$echo_str .= "\n\t".'<h2 style="margin-bottom: 10px;">Clean Database Log</h2>';
+	$echo_str .= "\n\t".'<form enctype="multipart/form-data" name="clean_log" id="clean_log" method="post" action="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload" class="validate">';
+	$nonce = wp_nonce_field('wfu_clean_log', '_wpnonce', false, false);
+	$nonce_ref = wp_referer_field(false);
+	$echo_str .= "\n\t\t".$nonce;
+	$echo_str .= "\n\t\t".$nonce_ref;
+	$echo_str .= "\n\t\t".'<input type="hidden" name="action" value="clean_log">';
+	$echo_str .= "\n\t\t".'<label>Are you sure that you want to clean the database log? This will erase all file data kept by the plugin in the database. Files uploaded by the plugin will be maintained, however all relevant information, such as user data, will be erased.</label><br/>';
+	$echo_str .= "\n\t\t".'<p class="submit">';
+	$echo_str .= "\n\t\t\t".'<input type="submit" class="button-primary" name="submit" value="Yes">';
+	$echo_str .= "\n\t\t\t".'<input type="submit" class="button-primary" name="submit" value="Cancel">';
+	$echo_str .= "\n\t\t".'</p>';
+	$echo_str .= "\n\t".'</form>';
+	$echo_str .= "\n".'</div>';
+	return $echo_str;
+}
+
+function wfu_clean_log() {
+	global $wpdb;
+
+	if ( !current_user_can( 'manage_options' ) ) return -1;
+	if ( !check_admin_referer('wfu_clean_log') ) return -1;
+	
+	$count = -1;
+	if ( isset($_POST['submit']) && $_POST['submit'] == "Yes" ) {
+		$table_name1 = $wpdb->prefix . "wfu_log";
+		$table_name2 = $wpdb->prefix . "wfu_userdata";
+
+		$count = $wpdb->query($wpdb->prepare("DELETE FROM ".$table_name1));
+		$count += $wpdb->query($wpdb->prepare("DELETE FROM ".$table_name2));
+	}
+	
+	return $count;
 }
 
 function wfu_construct_post_list($posts) {

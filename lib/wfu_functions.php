@@ -1521,6 +1521,10 @@ function wfu_process_media_insert($file_path, $page_id){
 
 //********************* Form Fields Functions ****************************************************************************************************
 
+function wfu_preg_replace_callback_func($matches) {
+	return str_replace("[/]", "/", $matches[0]);
+}
+
 // function wfu_parse_userdata_attribute parses the shortcode attribute to a form field array
 function wfu_parse_userdata_attribute($value){
 	$fields = array();
@@ -1545,7 +1549,7 @@ function wfu_parse_userdata_attribute($value){
 	}
 //	$fields_arr = explode("/", $value);
 	$value = str_replace("/", "[/]", $value);
-	$value = preg_replace_callback("/\(.*\)/", function ($m) {return str_replace("[/]", "/", $m[0]);}, $value);
+	$value = preg_replace_callback("/\(.*\)/", "wfu_preg_replace_callback_func", $value);
 	$fields_arr = explode("[/]", $value);
 	//parse shortcode attribute to $fields
 	foreach ( $fields_arr as $field_raw ) {

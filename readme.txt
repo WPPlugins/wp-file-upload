@@ -129,6 +129,11 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 
 == Changelog ==
 
+= 3.3.1 =
+* bug corrected that was breaking plugin operation for php versions prior to 5.3
+* added a "Maintenance Actions" section in plugin's Dashboard page
+* added option in plugin's "Maintenance Actions" to completely clean the database log
+
 = 3.3.0 =
 * userdatalabel attribute changed to allow many field types
 * added the following user data field types: simple text, multiline text, number, email, confirmation email, password, confirmation password, checkbox, radiobutton, date, time, datetime, listbox and dropdown list
@@ -487,6 +492,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.3.1 =
+Important upgrade to correct a bug of the previous version and introduce a new feature.
 
 = 3.3.0 =
 Major upgrade to add some new featuresand fix some minor bugs.
