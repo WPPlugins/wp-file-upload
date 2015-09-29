@@ -185,7 +185,7 @@ function wordpress_file_upload_manage_dashboard() {
 	}
 	elseif ( $action == 'edit_shortcode' && $data_enc != "" && $tag != "" ) {
 		$data = wfu_decode_array_from_string(wfu_get_shortcode_data_from_safe($data_enc));
-		if ( wfu_check_edit_shortcode($data) ) wfu_shortcode_composer($data, $tag);
+		if ( $data['post_id'] == "" || wfu_check_edit_shortcode($data) ) wfu_shortcode_composer($data, $tag);
 		else $echo_str = wfu_manage_mainmenu(WFU_DASHBOARD_EDIT_SHORTCODE_REJECTED);
 	}
 	elseif ( $action == 'delete_shortcode' && $data_enc != "" ) {
@@ -481,13 +481,37 @@ function wfu_manage_instances() {
 }
 
 function wfu_manage_instances_of_shortcode($tag, $title, $slug, $inc) {
+	global $wp_registered_widgets, $wp_registered_sidebars;
+	
 	$siteurl = site_url();
 	$args = array( 'post_type' => array( "post", "page" ), 'post_status' => "publish,private,draft", 'posts_per_page' => -1 );
 	$posts = get_posts($args);
 	$wfu_shortcodes = array();
+	//get shortcode instances from page/posts 
 	foreach ( $posts as $post ) {
 		$ret = wfu_get_content_shortcodes($post, $tag);
 		if ( $ret !== false ) $wfu_shortcodes = array_merge($wfu_shortcodes, $ret);
+	}
+	//get shortcode instances from sidebars
+	$data = array();
+	$widget_base = $tag.'_widget';
+	if ( is_array($wp_registered_widgets) ) {
+		foreach ( $wp_registered_widgets as $id => $widget ) {
+			if ( substr($id, 0, strlen($widget_base)) == $widget_base ) {
+				$widget_obj = ( isset($widget['callback']) ? ( isset($widget['callback'][0]) ? ( $widget['callback'][0] instanceof WP_Widget ? $widget['callback'][0] : false ) : false ) : false );
+				$widget_sidebar = is_active_widget(false, $id, $widget_base);
+				if ( $widget_obj !== false && $widget_sidebar !== false ) {
+					if ( isset($wp_registered_sidebars[$widget_sidebar]) && isset($wp_registered_sidebars[$widget_sidebar]['name']) ) $widget_sidebar = $wp_registered_sidebars[$widget_sidebar]['name'];
+					$data['post_id'] = "";
+					$data['post_hash'] = "";
+					$data['shortcode'] = $widget_obj->shortcode();
+					$data['position'] = 0;
+					$data['widgetid'] = $id;
+					$data['sidebar'] = $widget_sidebar;
+					array_push($wfu_shortcodes, $data);
+				}
+			}
+		}
 	}
 
 	$list = wfu_construct_post_list($posts);
@@ -528,9 +552,9 @@ function wfu_manage_instances_of_shortcode($tag, $title, $slug, $inc) {
 	$echo_str .= "\n\t\t\t\t\t".'<th scope="col" width="5%" style="text-align:center;">';
 	$echo_str .= "\n\t\t\t\t\t\t".'<label>#</label>';
 	$echo_str .= "\n\t\t\t\t\t".'</th>';
-	$echo_str .= "\n\t\t\t\t\t".'<th scope="col" width="10%" style="text-align:center;">';
-	$echo_str .= "\n\t\t\t\t\t\t".'<label>ID</label>';
-	$echo_str .= "\n\t\t\t\t\t".'</th>';
+//	$echo_str .= "\n\t\t\t\t\t".'<th scope="col" width="10%" style="text-align:center;">';
+//	$echo_str .= "\n\t\t\t\t\t\t".'<label>ID</label>';
+//	$echo_str .= "\n\t\t\t\t\t".'</th>';
 	$echo_str .= "\n\t\t\t\t\t".'<th scope="col" width="10%" style="text-align:center;">';
 	$echo_str .= "\n\t\t\t\t\t\t".'<label>Type</label>';
 	$echo_str .= "\n\t\t\t\t\t".'</th>';
@@ -545,11 +569,22 @@ function wfu_manage_instances_of_shortcode($tag, $title, $slug, $inc) {
 	$echo_str .= "\n\t\t\t".'<tbody>';
 	$i = 1;
 	foreach ( $wfu_shortcodes as $key => $data ) {
-		$id = $data['post_id'];
+		$widget_id = ( isset($data['widgetid']) ? $data['widgetid'] : '' );
+		if ( $widget_id == "" ) {
+			$id = $data['post_id'];
+			$posttype_obj = get_post_type_object(get_post_type($id));
+			$type = ( $posttype_obj ? $posttype_obj->labels->singular_name : "" );
+			$title = get_the_title($id);
+			if ( trim($title) == "" ) $title = 'ID: '.$id;
+		}
+		else {
+			$type = 'Sidebar';
+			$title = $data['sidebar'];
+		}
 		$data_enc = wfu_safe_store_shortcode_data(wfu_encode_array_to_string($data));
 		$echo_str .= "\n\t\t\t\t".'<tr onmouseover="var actions=document.getElementsByName(\'wfu_shortcode_actions_'.$inc.'\'); for (var i=0; i<actions.length; i++) {actions[i].style.visibility=\'hidden\';} document.getElementById(\'wfu_shortcode_actions_'.$inc.'_'.$i.'\').style.visibility=\'visible\'" onmouseout="var actions=document.getElementsByName(\'wfu_shortcode_actions_'.$inc.'\'); for (var i=0; i<actions.length; i++) {actions[i].style.visibility=\'hidden\';}">';
 		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">';
-		$echo_str .= "\n\t\t\t\t\t\t".'<a class="row-title" href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=edit_shortcode&tag='.$tag.'&data='.$data_enc.'" title="Plugin #'.$i.'">Plugin '.$i.'</a>';
+		$echo_str .= "\n\t\t\t\t\t\t".'<a class="row-title" href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=edit_shortcode&tag='.$tag.'&data='.$data_enc.'" title="Instance #'.$i.'">Instance '.$i.'</a>';
 		$echo_str .= "\n\t\t\t\t\t\t".'<div id="wfu_shortcode_actions_'.$inc.'_'.$i.'" name="wfu_shortcode_actions_'.$inc.'" style="visibility:hidden;">';
 		$echo_str .= "\n\t\t\t\t\t\t\t".'<span>';
 		$echo_str .= "\n\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=edit_shortcode&tag='.$tag.'&data='.$data_enc.'" title="Edit this shortcode">Edit</a>';
@@ -560,9 +595,9 @@ function wfu_manage_instances_of_shortcode($tag, $title, $slug, $inc) {
 		$echo_str .= "\n\t\t\t\t\t\t\t".'</span>';
 		$echo_str .= "\n\t\t\t\t\t\t".'</div>';
 		$echo_str .= "\n\t\t\t\t\t".'</td>';
-		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">'.$id.'</td>';
-		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">'.get_post_type($id).'</td>';
-		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">'.get_the_title($id).'</td>';
+//		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">'.$id.'</td>';
+		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">'.$type.'</td>';
+		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:center;">'.$title.'</td>';
 		$echo_str .= "\n\t\t\t\t\t".'<td style="padding: 5px 5px 5px 10px; text-align:left;">';
 		$echo_str .= "\n\t\t\t\t\t\t".'<textarea rows="3" disabled="disabled" style="width:100%;">'.trim($data['shortcode']).'</textarea>';
 		$echo_str .= "\n\t\t\t\t\t".'</td>';

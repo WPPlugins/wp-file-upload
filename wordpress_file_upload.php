@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.3.1
+Version: 3.4.0
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -71,6 +71,12 @@ add_action('wp_ajax_wfu_ajax_action_download_file_monitor', 'wfu_ajax_action_dow
 add_action('wp_ajax_nopriv_wfu_ajax_action_download_file_monitor', 'wfu_ajax_action_download_file_monitor');
 add_action('wp_ajax_wfu_ajax_action_edit_shortcode', 'wfu_ajax_action_edit_shortcode');
 wfu_include_lib();
+//widget
+add_action( 'widgets_init', 'register_wfu_widget' );
+
+function register_wfu_widget() {
+    register_widget( 'WFU_Widget' );
+}
 
 function wfu_enqueue_frontpage_scripts() {
 	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
@@ -138,6 +144,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	$shortcode_tag = 'wordpress_file_upload';
 	$params = wfu_plugin_parse_array($incomingfromhandler);
 	$sid = $params["uploadid"];
+	$widgetid = $params["widgetid"];
 	// store current page and blog id in params array
 	$params["pageid"] = $post->ID;
 	$params["blogid"] = $blog_id;
@@ -244,7 +251,12 @@ function wordpress_file_upload_function($incomingfromhandler) {
 
 	/* Compose the html code for the plugin */
 	$wordpress_file_upload_output = "";
-	$wordpress_file_upload_output .= '<div id="'.$shortcode_tag.'_block_'.$sid.'" class="file_div_clean wfu_container">';
+	$plugin_style = "";
+	if ( $widths["plugin"] != "" ) $plugin_style .= 'width: '.$widths["plugin"].'; ';
+	if ( $heights["plugin"] != "" ) $plugin_style .= 'height: '.$heights["plugin"].'; ';
+	if ( $plugin_style != "" ) $plugin_style = ' style="'.$plugin_style.'"';
+	$wordpress_file_upload_output .= '<div id="'.$shortcode_tag.'_block_'.$sid.'" class="file_div_clean'.( $params["fitmode"] == "responsive" ? '_responsive_container' : '' ).' wfu_container"'.$plugin_style.'>';
+	$wordpress_file_upload_output .= "\n\t".'<input type="hidden" id="'.$shortcode_tag.'_'.$sid.'_widgetid" value="'.$widgetid.'" />';
 	//add visual editor overlay if the current user is administrator
 	if ( current_user_can( 'manage_options' ) ) {
 		$wordpress_file_upload_output .= wfu_add_visual_editor_button($shortcode_tag, $sid);
@@ -259,7 +271,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	$itemplaces = explode("/", $params["placements"]);
 	foreach ( $itemplaces as $section ) {
 		$items_in_section = explode("+", trim($section));
-		$section_array = array( );
+		$section_array = array( $params["fitmode"] );
 		foreach ( $items_in_section as $item_in_section ) {
 			$item_in_section = strtolower(trim($item_in_section));
 			if ( $components_indexed[$item_in_section]['multiplacements'] || $components_indexed[$item_in_section]['occurrencies'] == 0 ) {
@@ -279,12 +291,12 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	}
 	/* Append mandatory blocks, if have not been included in placements attribute */
 	if ( $params["userdata"] == "true" && strpos($params["placements"], "userdata") === false ) {
-		$section_array = array( );
+		$section_array = array( $params["fitmode"] );
 		array_push($section_array, wfu_prepare_userdata_block($params, $additional_params, 0));
 		$wordpress_file_upload_output .= call_user_func_array("wfu_add_div", $section_array);
 	}
 	if ( strpos($params["placements"], "selectbutton") === false ) {
-		$section_array = array( );
+		$section_array = array( $params["fitmode"] );
 		array_push($section_array, wfu_prepare_uploadform_block($params, $additional_params, 0));
 		$wordpress_file_upload_output .= call_user_func_array("wfu_add_div", $section_array);
 	}

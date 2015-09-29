@@ -10,6 +10,7 @@ DEFINE("WFU_UPLOADBUTTON", __('Upload File', 'wordpress-file-upload'));
 DEFINE("WFU_SINGLEBUTTON", "false");
 DEFINE("WFU_UPLOADROLE", "all,guests");
 DEFINE("WFU_UPLOADPATH", 'uploads');
+DEFINE("WFU_FITMODE", 'fixed');
 DEFINE("WFU_CREATEPATH", "false");
 DEFINE("WFU_FORCEFILENAME", "false");
 DEFINE("WFU_UPLOADPATTERNS", "*.*");

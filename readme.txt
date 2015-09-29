@@ -1,7 +1,7 @@
 === Wordpress File Upload ===
 Contributors: nickboss
 Donate link: http://www.iptanus.com/support/wordpress-file-upload
-Tags: upload, upload file, file upload, upload files, form, upload form, field, fields, form field, form fields, multiple, multiple uploads, captcha, progress bar, ajax, directory, HTML5, filelist, gallery, image gallery, browser, file browser, shortcode
+Tags: ajax, captcha, filter, form, html5, notification, page, plugin, post, redirect, responsive, shortcode, sidebar, upload, widget
 Requires at least: 2.9.2
 Tested up to: 4.2.4
 Stable tag: "trunk"
@@ -24,20 +24,21 @@ Several filters and actions before and after file upload enable extension of its
 
 The characteristics of the plugin are:
 
-* It does not use flash and handles uploads using various technologies (HTML5, AJAX, classic HTML forms) depending on browser's capabilities, which detects automatically. As a result it can work in any browser, including mobiles phones (even old ones).
-* You can have more than one instances of the shortcode in the same page.
-* You can set additional fields (like checkboxes, text fields, email fields, dropdown lists etc) that the user must fill in along with the uploaded file.
-* It supports multilingual characters and localization.
-* Uploaded files can be added to Media or be attached to the current page.
-* It is highly customizable with many (more than 50) options.
+* It uses the latest HTML5 technology, however it will also work with old browsers and mobile phones.
+* It can be added in posts, pages or sidebars (as a widget).
+* It supports additional form fields (like checkboxes, text fields, email fields, dropdown lists etc).
 * It produces notification messages and e-mails.
-* You can select from a list of subfolders.
+* It supports selection of destination folder from a list of subfolders.
 * Upload progress can be monitored with a progress bar.
 * It supports redirection to another url after successful upload.
-* It supports filters and actions before and after file upload, so that programmers can extend the plugin and make it cooperate with other plugins.
-* It contains a visual editor for customizing the plugin easily and without any knowledge of shortcodes or programming
+* There can be more than one instances of the shortcode in the same page or post.
+* Uploaded files can be added to Media or be attached to the current page.
+* It is highly customizable with many (more than 50) options.
+* It supports filters and actions before and after file upload.
+* It contains a visual editor for customizing the plugin easily without any knowledge of shortcodes or programming
 * It supports logging of upload events or management of files, which can be viewed by admins through the Dashboard.
 * It includes a file browser in the Dashboard, from where admins can view the uploaded files and manage them.
+* It supports multilingual characters and localization.
 
 The plugin is translated in the following languages:
 
@@ -124,10 +125,23 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 3. A screenshot of the plugin showing the successful upload message.
 4. A screenshot of the plugin with additional form fields.
 5. A screenshot of the plugin with subfolder selection.
-6. A screenshot of the shortcode composer.
-7. A screenshot of the file browser.
+6. A screenshot of the plugin in a sidebar.
+7. A screenshot of the shortcode composer.
+8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.4.0 =
+* added fitmode attribute to make the plugin responsive
+* added widget "Wordpress File Upload Form", so that the uploader can be installed in a sidebar
+* changes to Shortcode Composer so that it can edit plugin instances existing in sidebars as widgets
+* changes to Uploader Instances in plugin's area in Dashboard to show also instances existing inside sidebars
+* added the ability to define dimensions (width and height) for the whole plugin
+* dimensioning of plugin's elements improved when fitmode is set to "responsive"
+* filter and non-object warnings of front-end file browser, appearing when DEBUG mode is ON, removed
+* bug fixed to front-end file browser to hide Shortcode Composer button for non-admin users
+* logic changed to front-end file browser to allow users to download files uploaded by other users
+* code changed to front-end file browser to show a message when a user attempts to delete a file that was not uploaded by him/her
 
 = 3.3.1 =
 * bug corrected that was breaking plugin operation for php versions prior to 5.3
@@ -493,6 +507,9 @@ Initial version.
 
 == Upgrade Notice ==
 
+= 3.4.0 =
+Important upgrade to introduce some new features and fix some bugs.
+
 = 3.3.1 =
 Important upgrade to correct a bug of the previous version and introduce a new feature.
 
@@ -697,6 +714,7 @@ A detailed list of attributes, together with instructions is shown below:
 * **uploadid:** This is the ID of every instance of the plugin inside the same page. Valid values are 1,2,3... Please use a different value for every instance.
 * **singlebutton:** If this attribute is set to "true", only Upload Button will be shown and file will be automatically uploaded when selected. Default value is "false".
 * **uploadpath:** This is the path of the upload directory. The path must be relative to wp-content folder of your Wordpress website. For instance, if your upload directory is "wp-content/uploads/myuploaddir", then uploadpath must have the value "uploads/myuploaddir". The default value is "uploads", meaning that the files will be uploaded to wp-content/uploads dir. If you put the variable "%username%" inside the uploadpath string, then this variable will be replaced by the username of the user currently logged in. If you want to upload files outside wp-content folder, then put a double dot (..) at the beginning of your uploadpath value.
+* **fitmode:** This attribute define how the plugin's elements will fit inside the page. If "fixed" is set then the plugin's elements will always keep their positions unchanged. If "responsive" is set then the plugin's elements positions will adjust to fit inside container page/post. Default value is "fixed".
 
 *Filters*
 

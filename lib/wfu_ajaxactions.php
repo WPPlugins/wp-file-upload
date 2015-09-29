@@ -151,7 +151,7 @@ function wfu_ajax_action_callback() {
 
 function wfu_ajax_action_save_shortcode() {
 	if ( !current_user_can( 'manage_options' ) ) die();
-	if ( !isset($_POST['shortcode']) || !isset($_POST['shortcode_original']) || !isset($_POST['post_id']) || !isset($_POST['post_hash']) || !isset($_POST['shortcode_position']) || !isset($_POST['shortcode_tag']) ) die();
+	if ( !isset($_POST['shortcode']) || !isset($_POST['shortcode_original']) || !isset($_POST['post_id']) || !isset($_POST['post_hash']) || !isset($_POST['shortcode_position']) || !isset($_POST['shortcode_tag']) || !isset($_POST['widget_id']) ) die();
 
 	//sanitize parameters
 	$shortcode = wfu_sanitize_code($_POST['shortcode']);
@@ -160,8 +160,9 @@ function wfu_ajax_action_save_shortcode() {
 	$post_hash = wfu_sanitize_code($_POST['post_hash']);
 	$shortcode_position = wfu_sanitize_int($_POST['shortcode_position']);
 	$shortcode_tag = wfu_sanitize_tag($_POST['shortcode_tag']);
+	$widget_id = sanitize_text_field($_POST['widget_id']);
 	
-	if ( $_POST['post_id'] == "" ) {
+	if ( $post_id == "" && $widget_id == "" ) {
 		die();
 	}
 	else {
@@ -169,15 +170,26 @@ function wfu_ajax_action_save_shortcode() {
 		$data['post_hash'] = $post_hash;
 		$data['shortcode'] = wfu_plugin_decode_string($shortcode_original);
 		$data['position'] = $shortcode_position;
-		if ( !wfu_check_edit_shortcode($data) ) die("wfu_save_shortcode:fail:post_modified");
+		if ( $post_id != "" && !wfu_check_edit_shortcode($data) ) die("wfu_save_shortcode:fail:post_modified");
 		else {
-			$new_shortcode = "[".$shortcode_tag." ".wfu_plugin_decode_string($shortcode)."]";
-			if ( wfu_replace_shortcode($data, $new_shortcode) ) {
-				$post = get_post($post_id);
-				$hash = hash('md5', $post->post_content);
+			if ( $widget_id == "" ) {
+				$new_shortcode = "[".$shortcode_tag." ".wfu_plugin_decode_string($shortcode)."]";
+				if ( wfu_replace_shortcode($data, $new_shortcode) ) {
+					$post = get_post($post_id);
+					$hash = hash('md5', $post->post_content);
+					die("wfu_save_shortcode:success:".$hash);
+				}
+				else die("wfu_save_shortcode:fail:post_update_failed");
+			}
+			else {
+				$widget_obj = wfu_get_widget_obj_from_id($widget_id);
+				if ( $widget_obj === false ) die("wfu_save_shortcode:fail:post_update_failed");
+				$widget_sidebar = is_active_widget(false, $widget_id, "wordpress_file_upload_widget");
+				if ( !$widget_sidebar ) die("wfu_save_shortcode:fail:post_update_failed");
+				$widget_obj->update_external(wfu_plugin_decode_string($shortcode));
+				$hash = $data['post_hash'];
 				die("wfu_save_shortcode:success:".$hash);
 			}
-			else die("wfu_save_shortcode:fail:post_update_failed");
 		}
 	}
 }
@@ -194,11 +206,15 @@ function wfu_ajax_action_check_page_contents() {
 }
 
 function wfu_ajax_action_edit_shortcode() {
+	global $wp_registered_widgets;
+	global $wp_registered_sidebars;
+	
 	if ( !current_user_can( 'manage_options' ) ) die();
-	if ( !isset($_POST['upload_id']) || !isset($_POST['post_id']) || !isset($_POST['post_hash']) || !isset($_POST['shortcode_tag']) ) die();
+	if ( !isset($_POST['upload_id']) || !isset($_POST['post_id']) || !isset($_POST['post_hash']) || !isset($_POST['shortcode_tag']) || !isset($_POST['widget_id']) ) die();
 	
 	//sanitize parameters
 	$upload_id = sanitize_text_field($_POST['upload_id']);
+	$widget_id = sanitize_text_field($_POST['widget_id']);
 	$post_id = wfu_sanitize_int($_POST['post_id']);
 	$post_hash = wfu_sanitize_code($_POST['post_hash']);
 	$shortcode_tag = wfu_sanitize_tag($_POST['shortcode_tag']);
@@ -206,32 +222,46 @@ function wfu_ajax_action_edit_shortcode() {
 	$data['post_id'] = $post_id;
 	$data['post_hash'] = $post_hash;
 	if ( wfu_check_edit_shortcode($data) ) {
-		$post = get_post($data['post_id']);
-		//get default value for uploadid
-		$defs = wfu_attribute_definitions();
-		$default = "";
-		foreach ( $defs as $key => $def ) {
-			if ( $def['attribute'] == 'uploadid' ) {
-				$default = $def['value'];
-				break;
+		if ( $widget_id == "" ) {
+			$post = get_post($data['post_id']);
+			//get default value for uploadid
+			$defs = wfu_attribute_definitions();
+			$default = "";
+			foreach ( $defs as $key => $def ) {
+				if ( $def['attribute'] == 'uploadid' ) {
+					$default = $def['value'];
+					break;
+				}
 			}
-		}
-		//get page shortcodes
-		$wfu_shortcodes = wfu_get_content_shortcodes($post, $shortcode_tag);
-		//find the shortcodes' uploadid and the correct one
-		$validkey = -1;
-		foreach ( $wfu_shortcodes as $key => $data ) {
-			$shortcode = trim(substr($data['shortcode'], strlen('['.$shortcode_tag), -1));
-			$shortcode_attrs = wfu_shortcode_string_to_array($shortcode);
-			if ( array_key_exists('uploadid', $shortcode_attrs) ) $uploadid = $shortcode_attrs['uploadid'];
-			else $uploadid = $default;
-			if ( $uploadid == $upload_id ) {
-				$validkey = $key;
-				break;
+			//get page shortcodes
+			$wfu_shortcodes = wfu_get_content_shortcodes($post, $shortcode_tag);
+			//find the shortcodes' uploadid and the correct one
+			$validkey = -1;
+			foreach ( $wfu_shortcodes as $key => $data ) {
+				$shortcode = trim(substr($data['shortcode'], strlen('['.$shortcode_tag), -1));
+				$shortcode_attrs = wfu_shortcode_string_to_array($shortcode);
+				if ( array_key_exists('uploadid', $shortcode_attrs) ) $uploadid = $shortcode_attrs['uploadid'];
+				else $uploadid = $default;
+				if ( $uploadid == $upload_id ) {
+					$validkey = $key;
+					break;
+				}
 			}
+			if ( $validkey == -1 ) die();
+			$data_enc = wfu_safe_store_shortcode_data(wfu_encode_array_to_string($wfu_shortcodes[$validkey]));
 		}
-		if ( $validkey == -1 ) die();
-		$data_enc = wfu_safe_store_shortcode_data(wfu_encode_array_to_string($wfu_shortcodes[$validkey]));
+		else {
+			$widget_obj = wfu_get_widget_obj_from_id($widget_id);
+			if ( $widget_obj === false ) die();
+			$widget_sidebar = is_active_widget(false, $widget_id, "wordpress_file_upload_widget");
+			if ( !$widget_sidebar ) die();
+			if ( isset($wp_registered_sidebars[$widget_sidebar]) && isset($wp_registered_sidebars[$widget_sidebar]['name']) ) $widget_sidebar = $wp_registered_sidebars[$widget_sidebar]['name'];
+			$data['shortcode'] = $widget_obj->shortcode();
+			$data['position'] = 0;
+			$data['widgetid'] = $widget_id;
+			$data['sidebar'] = $widget_sidebar;
+			$data_enc = wfu_safe_store_shortcode_data(wfu_encode_array_to_string($data));
+		}
 		$url = site_url().'/wp-admin/options-general.php?page=wordpress_file_upload&tag='.$shortcode_tag.'&action=edit_shortcode&data='.$data_enc;
 		die("wfu_edit_shortcode:success:".wfu_plugin_encode_string($url));
 	}
@@ -299,7 +329,7 @@ function wfu_ajax_action_download_file_invoker() {
 	if ( $filepath === false ) die();
 	$filepath = wfu_path_rel2abs(wfu_flatten_path($filepath));
 
-	//check if user is allowed to perform this action on this file
+	//for back-end browser check if user is allowed to perform this action on this file
 	if ( !wfu_current_user_owes_file($filepath) ) die();
 	
 	//generate download unique id to monitor this download

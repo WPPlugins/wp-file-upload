@@ -7,10 +7,12 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
  
 	$components = wfu_component_definitions();
 	if ( $shortcode_tag == 'wordpress_file_upload' ) {
+		$plugin_title = "Uploader";
 		$cats = wfu_category_definitions();
 		$defs = wfu_attribute_definitions();
 	}
 	else {
+		$plugin_title = "Browser";
 		$cats = wfu_browser_category_definitions();
 		$defs = wfu_browser_attribute_definitions();
 	}
@@ -24,6 +26,8 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		$posttype = "";
 		$posthash = "";
 		$shortcode_position = -1;
+		$widgetid = "";
+		$sidebar = "";
 		$autosave = true;
 	}
 	else {
@@ -31,9 +35,12 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		$shortcode_full = $data['shortcode'];
 		$postid = $data['post_id'];
 		$postname = get_the_title($postid);
-		$posttype = get_post_type($postid);
+		$posttype_obj = get_post_type_object(get_post_type($postid));
+		$posttype = ( $posttype_obj ? $posttype_obj->labels->singular_name : "" );
 		$posthash = $data['post_hash'];
 		$shortcode_position = $data['position'];
+		$widgetid = ( isset($data['widgetid']) ? $data['widgetid'] : "" );
+		$sidebar = ( isset($data['sidebar']) ? $data['sidebar'] : "" );
 		$autosave = false;
 	}
 	
@@ -117,7 +124,8 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
 	if ( current_user_can( 'manage_options' ) ) $echo_str .= "\n\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=manage_mainmenu" class="button" title="go back">Go to Main Menu</a>';
 	$echo_str .= "\n\t".'</div>';
-	$echo_str .= "\n\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">Shortcode Composer for '.( $data == "" ? 'Test' : $posttype.' "'.$postname.'" ('.$postid.') Position '.$data['position'] ).' with ID '.$shortcode_id.'</h2>';
+	if ( $widgetid == "" ) $echo_str .= "\n\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">'.( $data == "" ? 'Test' : $posttype.' <strong>'.$postname.'</strong>' ).': Shortcode Composer for '.$plugin_title.' <strong>ID '.$shortcode_id.'</strong></h2>';
+	else $echo_str .= "\n\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">Sidebar <strong>'.$sidebar.'</strong>: Shortcode Composer for Uploader <strong>ID '.$shortcode_id.'</strong></h2>';
 	$echo_str .= "\n\t".'<div style="margin-top:10px; display:inline-block;">';
 	if ( $data != "") $echo_str .= "\n\t\t".'<input id="wfu_update_shortcode" type="button" value="Update" class="button-primary" disabled="disabled" onclick="wfu_save_shortcode()" /><span id="wfu_update_shortcode_wait" class="spinner" style="float:right; display:none;"></span>';
 	$echo_str .= "\n\t\t".'<input id="wfu_shortcode_original_enc" type="hidden" value="'.wfu_plugin_encode_string($shortcode_full).'" />';
@@ -125,6 +133,7 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 	$echo_str .= "\n\t\t".'<input id="wfu_shortcode_postid" type="hidden" value="'.$postid.'" />';
 	$echo_str .= "\n\t\t".'<input id="wfu_shortcode_posthash" type="hidden" value="'.$posthash.'" />';
 	$echo_str .= "\n\t\t".'<input id="wfu_shortcode_position" type="hidden" value="'.$shortcode_position.'" />';
+	$echo_str .= "\n\t\t".'<input id="wfu_shortcode_widgetid" type="hidden" value="'.$widgetid.'" />';
 	$echo_str .= "\n\t".'</div>';
 	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
 	$echo_str .= "\n\t\t".'<div class="wfu_shortcode_container">';
@@ -132,6 +141,8 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 	$echo_str .= "\n\t\t\t".'<span id="wfu_save_label" class="wfu_save_label">saved</span>';
 	$echo_str .= "\n\t\t\t".'<textarea id="wfu_shortcode" class="wfu_shortcode" rows="5">['.$shortcode_tag.']</textarea>';
 	$echo_str .= "\n\t\t\t".'<div id="wfu_attribute_defaults" style="display:none;">';
+	// remove hidden attributes from defs array
+	foreach ( $defs as $key => $def ) if ( $def['type'] == "hidden" ) unset($defs[$key]);
 	foreach ( $defs as $def )
 		$echo_str .= "\n\t\t\t\t".'<input id="wfu_attribute_default_'.$def['attribute'].'" type="hidden" value="'.$def['default'].'" />';
 	$echo_str .= "\n\t\t\t".'</div>';

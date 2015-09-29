@@ -253,6 +253,11 @@ function wfu_array_sort($array, $on, $order=SORT_ASC) {
     return $new_array;
 }
 
+function wfu_echo_array($arr) {
+	if ( !is_array($arr) ) return;
+	echo '<pre>'.print_r($arr, true).'</pre>';
+}
+
 //********************* Plugin Options Functions *******************************************************************************************
 
 function wfu_get_server_environment() {
@@ -1257,6 +1262,20 @@ function wfu_get_filtered_recs($filter) {
 	return $out;
 }
 
+//********************* Widget Functions ****************************************************************************************
+
+function wfu_get_widget_obj_from_id($widgetid) {
+	global $wp_registered_widgets;
+
+	if ( !isset($wp_registered_widgets[$widgetid]) ) return false;
+	if ( !isset($wp_registered_widgets[$widgetid]['callback']) ) return false;
+	if ( !isset($wp_registered_widgets[$widgetid]['callback'][0]) ) return false;
+	$obj = $wp_registered_widgets[$widgetid]['callback'][0];
+	if ( !($obj instanceof WP_Widget) ) return false;
+	
+	return $obj;	
+}
+
 //********************* Shortcode Options Functions ****************************************************************************************
 
 function wfu_shortcode_attribute_definitions_adjusted($shortcode_atts) {
@@ -1393,6 +1412,9 @@ function wfu_add_div() {
 	$items_count = func_num_args();
 	if ( $items_count == 0 ) return "";
 	$items_raw = func_get_args();
+	//get fit mode
+	$fitmode = $items_raw[0];
+	unset($items_raw[0]);
 	$items = array( );
 	foreach ( $items_raw as $item_raw ) {
 		if ( is_array($item_raw) ) array_push($items, $item_raw);
@@ -1400,29 +1422,38 @@ function wfu_add_div() {
 	$items_count = count($items);
 	if ( $items_count == 0 ) return "";
 	$div = "";
-	$div .= "\n\t".'<div class="file_div_clean">';  
-	$div .= "\n\t\t".'<table class="file_table_clean">';
-	$div .= "\n\t\t\t".'<tbody>';
-	$div .= "\n\t\t\t\t".'<tr>';  
+	if ( $fitmode == "fixed" ) {
+		$div .= "\n\t".'<div class="file_div_clean">';  
+		$div .= "\n\t\t".'<table class="file_table_clean">';
+		$div .= "\n\t\t\t".'<tbody>';
+		$div .= "\n\t\t\t\t".'<tr>';  
+	}
 	for ( $i = 0; $i < $items_count; $i++ ) {
-		$div .= "\n\t\t\t\t\t".'<td class="file_td_clean"';  
-		if ( $i < $items_count - 1 ) $div .= ' style="padding: 0 4px 0 0"';
-		$div .= '>';
-		$div .= "\n\t\t\t\t\t\t".'<div id="'.$items[$i]["title"].'" class="file_div_clean"';  
-		if ( $items[$i]["hidden"] ) $div .= ' style="display: none"';
-		$div .= '>';
-		$item_lines_count = count($items[$i]) - 2;
+		$style = "";
+		if ( $fitmode == "fixed" ) {
+			$div .= "\n\t\t\t\t\t".'<td class="file_td_clean"';  
+			if ( $i < $items_count - 1 ) $div .= ' style="padding: 0 4px 0 0"';
+			$div .= '>';
+		}
+		if ( $items[$i]["width"] != "" ) $style .= 'width: '.$items[$i]["width"].'; ';
+		if ( $items[$i]["hidden"] ) $style .= 'display: none; "';
+		if ( $style != "" ) $style = ' style="'.$style.'"';
+		$div .= "\n\t\t\t\t\t\t".'<div id="'.$items[$i]["title"].'" class="file_div_clean'.( $fitmode == "responsive" ? '_responsive' : '' ).'"'.$style.'>';  
+		$item_lines_count = count($items[$i]) - 3;
 		for ( $k = 1; $k <= $item_lines_count; $k++ ) {
 			if ( $items[$i]["line".$k] != "" ) $div .= "\n\t\t\t\t\t\t\t".$items[$i]["line".$k];
 		}
 		$div .= "\n\t\t\t\t\t\t\t".'<div class="file_space_clean"></div>';  
 		$div .= "\n\t\t\t\t\t\t".'</div>';  
-		$div .= "\n\t\t\t\t\t".'</td>';  
+		if ( $fitmode == "fixed" ) $div .= "\n\t\t\t\t\t".'</td>';  
 	}
-	$div .= "\n\t\t\t\t".'</tr>';  
-	$div .= "\n\t\t\t".'</tbody>';
-	$div .= "\n\t\t".'</table>';
-	$div .= "\n\t".'</div>';  
+	if ( $fitmode == "responsive" ) $div .= "\n\t".'<br />';
+	else {
+		$div .= "\n\t\t\t\t".'</tr>';  
+		$div .= "\n\t\t\t".'</tbody>';
+		$div .= "\n\t\t".'</table>';
+		$div .= "\n\t".'</div>';  
+	}
 	return $div;
 }
 

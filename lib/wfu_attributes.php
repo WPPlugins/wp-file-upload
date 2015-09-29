@@ -6,7 +6,7 @@ function wfu_component_definitions() {
 			"id"				=> "title",
 			"name"				=> "Title",
 			"mode"				=> "free",
-			"dimensions"		=> null,
+			"dimensions"		=> array("plugin/Plugin", "title/Title"),
 			"multiplacements"	=> false,
 			"help"				=> "A title text for the plugin"
 		),
@@ -38,7 +38,7 @@ function wfu_component_definitions() {
 			"id"				=> "subfolders",
 			"name"				=> "Subfolders",
 			"mode"				=> "free",
-			"dimensions"		=> array("uploadfolder_label/Upload Folder Label", "subfolders_label/Subfolders Label", "subfolders_select/Subfolders List"),
+			"dimensions"		=> array("uploadfolder_label/Upload Folder Label", "subfolders/Subfolders", "subfolders_label/Subfolders Label", "subfolders_select/Subfolders List"),
 			"multiplacements"	=> false,
 			"help"				=> "Allows the user to select the upload folder from a dropdown list."
 		),
@@ -699,6 +699,20 @@ function wfu_formfield_definitions() {
 function wfu_attribute_definitions() {
 	$defs = array(
 		array(
+			"name"		=> "Widget ID",
+			"attribute"	=> "widgetid",
+			"type"		=> "hidden",
+			"listitems"	=> null,
+			"value"		=> "",
+			"mode"		=> "free",
+			"category"	=> "",
+			"subcategory"	=> "Basic ",
+			"parent"	=> "",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> ""
+		),
+		array(
 			"name"		=> "Plugin ID",
 			"attribute"	=> "uploadid",
 			"type"		=> "integer",
@@ -739,6 +753,20 @@ function wfu_attribute_definitions() {
 			"dependencies"	=> null,
 			"variables"	=> array("%userid%", "%username%", "%blogid%", "%pageid%", "%pagetitle%", "%userdataXXX%"),
 			"help"		=> "This is the folder where the files will be uploaded. The path is relative to wp-contents folder of your Wordpress website. The path can be dynamic by including variables such as %username% or %blogid%. Please check Documentation on how to use variables inside uploadpath."
+		),
+		array(
+			"name"		=> "Plugin Fit Mode",
+			"attribute"	=> "fitmode",
+			"type"		=> "radio",
+			"listitems"	=> array("fixed", "responsive"),
+			"value"		=> WFU_FITMODE,
+			"mode"		=> "free",
+			"category"	=> "general",
+			"subcategory"	=> "Basic Functionalities",
+			"parent"	=> "",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "This defines how the plugin's elements will fit inside the page/post. If it is set to fixed, then the plugin's element positions will remain fixed no matter the width of the container page/post. If it is set to responsive, then the plugin's elements will wrap to fit the width of the container page/post."
 		),
 		array(
 			"name"		=> "Upload Roles",

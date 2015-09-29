@@ -33,6 +33,8 @@ function wfu_prepare_subfolders_block($params, $additional_params, $occurrence_i
 		$linebr = '<br />';
 		$subfolders_item["title"] = 'wordpress_file_upload_subfolders_'.$sid;
 		$subfolders_item["hidden"] = false;
+		$subfolders_item["width"] = "";
+		if ( $params["fitmode"] == "responsive" ) $subfolders_item["width"] = $widths["subfolders"];
 	}
 	$i = 1;
 	if ( $params["showtargetfolder"] == "true" ) {
@@ -92,8 +94,14 @@ function wfu_prepare_title_block($params, $additional_params, $occurrence_index)
 	if ( $params["uploadtitle"] ) {
 		$title_item["title"] = 'wordpress_file_upload_title_'.$sid;
 		$title_item["hidden"] = false;
+		$title_item["width"] = "";
 		$styles = "";
-		if ( $widths["title"] != "" ) $styles .= 'width: '.$widths["title"].'; ';
+		//for responsive plugin adjust container and container's parent widths if a % width has been defined
+		if ( $params["fitmode"] == "responsive" && strlen($widths["title"]) > 1 && substr($widths["title"], -1, 1) == "%" ) {
+			$title_item["width"] = $widths["title"];
+			$styles .= 'width: 100%; ';
+		}
+		elseif ( $widths["title"] != "" ) $styles .= 'width: '.$widths["title"].'; ';
 		if ( $heights["title"] != "" ) $styles .= 'height: '.$heights["title"].'; ';
 		if ( $styles != "" ) $styles = ' style="'.$styles.'"';
 		$title_item["line1"] = '<span class="file_title_clean"'.$styles.'>'.$params["uploadtitle"].'</span>';
@@ -110,8 +118,14 @@ function wfu_prepare_textbox_block($params, $additional_params, $occurrence_inde
 	$textfile = 'fileName_'.$sid;
 	$textbox_item["title"] = 'wordpress_file_upload_textbox_'.$sid;
 	$textbox_item["hidden"] = false;
+	$textbox_item["width"] = "";
 	$styles = "";
-	if ( $widths["filename"] != "" ) $styles .= 'width: '.$widths["filename"].'; ';
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $params["fitmode"] == "responsive" && strlen($widths["filename"]) > 1 && substr($widths["filename"], -1, 1) == "%" ) {
+		$textbox_item["width"] = $widths["filename"];
+		$styles .= 'width: 100%; ';
+	}
+	elseif ( $widths["filename"] != "" ) $styles .= 'width: '.$widths["filename"].'; ';
 	if ( $heights["filename"] != "" ) $styles .= 'height: '.$heights["filename"].'; ';
 	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
 	$textbox_item["line1"] = '<input type="text" id="'.$textfile.'" class="file_input_textbox"'.$styles.' readonly="readonly"/>';
@@ -136,9 +150,15 @@ function wfu_prepare_uploadform_block($params, $additional_params, $occurrence_i
 	// selectbutton block is mandatory because it contains the upload form element, so in case it is not included in the placements
 	// attribute then we set its visibility to hidden
 	$uploadform_item["hidden"] = ( strpos($params["placements"], "selectbutton") === false );
+	$uploadform_item["width"] = "";
 	$styles_form = "";
 	$styles = "";
-	if ( $widths["selectbutton"] != "" ) $styles .= 'width: '.$widths["selectbutton"].'; ';
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $params["fitmode"] == "responsive" && strlen($widths["selectbutton"]) > 1 && substr($widths["selectbutton"], -1, 1) == "%" ) {
+		$uploadform_item["width"] = $widths["selectbutton"];
+		$styles .= 'width: 100%; ';
+	}
+	elseif ( $widths["selectbutton"] != "" ) $styles .= 'width: '.$widths["selectbutton"].'; ';
 	if ( $heights["selectbutton"] != "" ) $styles .= 'height: '.$heights["selectbutton"].'; ';
 	if ( $styles != "" ) $styles_form = ' style="'.$styles.'"';
 	$i = 1;
@@ -172,8 +192,14 @@ function wfu_prepare_submit_block($params, $additional_params, $occurrence_index
 
 	$submit_item["title"] = 'wordpress_file_upload_submit_'.$sid;
 	$submit_item["hidden"] = false;
+	$submit_item["width"] = "";
 	$styles = "";
-	if ( $widths["uploadbutton"] != "" ) $styles .= 'width: '.$widths["uploadbutton"].'; ';
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $params["fitmode"] == "responsive" && strlen($widths["uploadbutton"]) > 1 && substr($widths["uploadbutton"], -1, 1) == "%" ) {
+		$submit_item["width"] = $widths["uploadbutton"];
+		$styles .= 'width: 100%; ';
+	}
+	elseif ( $widths["uploadbutton"] != "" ) $styles .= 'width: '.$widths["uploadbutton"].'; ';
 	if ( $heights["uploadbutton"] != "" ) $styles .= 'height: '.$heights["uploadbutton"].'; ';
 	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
 	if ( $params["testmode"] == "true" ) $submit_item["line1"] = '<input align="center" type="button" id="'.$upload.'" name="'.$upload.'" value="'.$default.'" class="file_input_submit" onclick="alert(\''.WFU_NOTIFY_TESTMODE.'\');"'.$styles.' />';
@@ -193,16 +219,28 @@ function wfu_prepare_progressbar_block($params, $additional_params, $occurrence_
 
 	$progressbar_item["title"] = 'wordpress_file_upload_progressbar_'.$sid;
 	$progressbar_item["hidden"] = ( $params["testmode"] != "true" );
+	$progressbar_item["width"] = "";
 	$styles = "";
-	if ( $widths["progressbar"] != "" ) $styles .= 'width: '.$widths["progressbar"].'; ';
-	if ( $heights["progressbar"] != "" ) $styles .= 'height: '.$heights["progressbar"].'; ';
+	$styles2 = "";
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $params["fitmode"] == "responsive" && strlen($widths["progressbar"]) > 1 && substr($widths["progressbar"], -1, 1) == "%" ) {
+		$progressbar_item["width"] = $widths["progressbar"];
+		$styles .= 'width: 100%; ';
+	}
+	elseif ( $widths["progressbar"] != "" ) $styles .= 'width: '.$widths["progressbar"].'; ';
+	if ( $widths["progressbar"] != "" ) $styles2 .= 'width: auto; ';
+	if ( $heights["progressbar"] != "" ) $styles2 .= 'height: '.$heights["progressbar"].'; ';
 	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	$progressbar_item["line1"] = '<div id="'.$progress_bar.'" class="file_progress_bar"'.$styles.'>';
-	$progressbar_item["line2"] = "\t".'<div id="'.$progress_bar.'_inner" class="file_progress_inner">';
-	$progressbar_item["line3"] = "\t\t".'<span id="'.$progress_bar.'_animation" class="file_progress_noanimation">&nbsp;</span>';
-	$progressbar_item["line4"] = "\t\t".'<img id="'.$progress_bar.'_imagesafe" class="file_progress_imagesafe" src="'.WFU_IMAGE_SIMPLE_PROGBAR.'" style="display:none;" />';
-	$progressbar_item["line5"] = "\t".'</div>';
-	$progressbar_item["line6"] = '</div>';
+	if ( $styles2 != "" ) $styles2 = ' style="'.$styles2.'"';
+	$i = 1;
+	$progressbar_item["line".$i++] = '<div id="'.$progress_bar.'" class="file_div_clean'.( $params["fitmode"] == "responsive" ? '_responsive' : '' ).'"'.$styles.'>';
+	$progressbar_item["line".$i++] = "\t".'<div id="'.$progress_bar.'" class="file_progress_bar"'.$styles2.'>';
+	$progressbar_item["line".$i++] = "\t\t".'<div id="'.$progress_bar.'_inner" class="file_progress_inner">';
+	$progressbar_item["line".$i++] = "\t\t\t".'<span id="'.$progress_bar.'_animation" class="file_progress_noanimation">&nbsp;</span>';
+	$progressbar_item["line".$i++] = "\t\t\t".'<img id="'.$progress_bar.'_imagesafe" class="file_progress_imagesafe" src="'.WFU_IMAGE_SIMPLE_PROGBAR.'" style="display:none;" />';
+	$progressbar_item["line".$i++] = "\t\t".'</div>';
+	$progressbar_item["line".$i++] = "\t".'</div>';
+	$progressbar_item["line".$i++] = '</div>';
 
 	return $progressbar_item;
 }
@@ -212,14 +250,21 @@ function wfu_prepare_message_block($params, $additional_params, $occurrence_inde
 	$sid = $params["uploadid"];
 	$widths = $additional_params['widths'];
 	$heights = $additional_params['heights'];
+	$container_width = "";
 	$styles = "";
-	if ( $widths["message"] != "" ) $styles .= 'width: '.$widths["message"].'; ';
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $params["fitmode"] == "responsive" && strlen($widths["message"]) > 1 && substr($widths["message"], -1, 1) == "%" ) {
+		$container_width = $widths["message"];
+		$styles .= 'width: 100%; ';
+	}
+	elseif ( $widths["message"] != "" ) $styles .= 'width: '.$widths["message"].'; ';
 	if ( $heights["message"] != "" ) $styles .= 'height: '.$heights["message"].'; ';
 	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
 	$message_block = wfu_prepare_message_block_skeleton($sid, $styles, ( $params["testmode"] == "true" ));
 	$message_item = $message_block["msgblock"];
 	$message_item["title"] = 'wordpress_file_upload_message_'.$sid;
 	$message_item["hidden"] = ( $params["testmode"] != "true" );
+	$message_item["width"] = $container_width;
 
 	return $message_item;
 }
@@ -238,8 +283,14 @@ function wfu_prepare_userdata_block($params, $additional_params, $occurrence_ind
 
 	$userdata_item["title"] = 'wordpress_file_upload_userdata_'.$sid;
 	$userdata_item["hidden"] = false;
+	$userdata_item["width"] = "";
 	$styles1 = "";
-	if ( $widths["userdata"] != "" ) $styles1 .= 'width: '.$widths["userdata"].'; ';
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $params["fitmode"] == "responsive" && strlen($widths["userdata"]) > 1 && substr($widths["userdata"], -1, 1) == "%" ) {
+		$userdata_item["width"] = $widths["userdata"];
+		$styles1 .= 'width: 100%; ';
+	}
+	elseif ( $widths["userdata"] != "" ) $styles1 .= 'width: '.$widths["userdata"].'; ';
 	if ( $heights["userdata"] != "" ) $styles1 .= 'height: '.$heights["userdata"].'; ';
 	if ( $styles1 != "" ) $styles1 = ' style="'.$styles1.'"';
 	$styles2 = "";
