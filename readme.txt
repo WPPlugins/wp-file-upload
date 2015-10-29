@@ -131,6 +131,9 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 
 == Changelog ==
 
+= 3.4.1 =
+* wfu_file_extension_restricted modified to reject files that contain .php.js or similar extensions 
+
 = 3.4.0 =
 * added fitmode attribute to make the plugin responsive
 * added widget "Wordpress File Upload Form", so that the uploader can be installed in a sidebar
@@ -506,6 +509,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.4.1 =
+Important upgrade to introduce a serious bug.
 
 = 3.4.0 =
 Important upgrade to introduce some new features and fix some bugs.

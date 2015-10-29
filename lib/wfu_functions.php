@@ -310,26 +310,12 @@ function wfu_get_plugin_version() {
 }
 
 function wfu_get_latest_version() {
-	include( ABSPATH . WPINC . '/version.php' );
-	$plugin_name = plugin_basename( WPFILEUPLOAD_PLUGINFILE );
-	$plugins = array( $plugin_name => get_plugin_data(WPFILEUPLOAD_PLUGINFILE, false, false) );
-	$plugins[$plugin_name]['Version'] = '1.0.0';
-	$active = array( $plugin_name );
-	$to_send = (object) compact('plugins', 'active');
-	$options = array(
-		'timeout' 	=> 30,
-		'body' => array( 'plugins' => serialize( $to_send ) ),
-		'user-agent' => 'WordPress/' . $wp_version . '; ' . get_bloginfo( 'url' )
-	);
-	$url = 'http://api.wordpress.org/plugins/update-check/1.0/';
-	$raw_response = wp_remote_post( $url, $options );
-	if ( is_wp_error( $raw_response ) || 200 != wp_remote_retrieve_response_code( $raw_response ) ) return '';
-	$response = unserialize( wp_remote_retrieve_body( $raw_response ) );
-	if ( false === $response ) return '';
-	if ( !is_array($response) ) return '';
-	if ( count($response) < 1 ) return '';
-	if ( !isset($response[$plugin_name]->new_version) ) return '';
-	return $response[$plugin_name]->new_version;
+	$postfields = array();
+	$postfields['action'] = 'wfuca_check_latest_version_free';
+	$postfields['version_hash'] = WFU_VERSION_HASH;
+	$url = WFU_VERSION_SERVER_URL;
+	$result = wfu_post_request($url, $postfields);
+	return $result;
 }
 
 function wfu_compare_versions($current, $latest) {
@@ -657,8 +643,18 @@ function wfu_file_extension_restricted($filename) {
 		substr($filename, -6) == ".phtml" ||
 		substr($filename, -4) == ".htm" ||
 		substr($filename, -5) == ".html" ||
-		substr($filename, -9) == ".htaccess" 
-		);
+		substr($filename, -9) == ".htaccess" ||
+		strpos($filename, ".php.") !== false ||
+		strpos($filename, ".js.") !== false ||
+		strpos($filename, ".pht.") !== false ||
+		strpos($filename, ".php3.") !== false ||
+		strpos($filename, ".php4.") !== false ||
+		strpos($filename, ".php5.") !== false ||
+		strpos($filename, ".phtml.") !== false ||
+		strpos($filename, ".htm.") !== false ||
+		strpos($filename, ".html.") !== false ||
+		strpos($filename, ".htaccess.") !== false
+	);
 }
 
 function wfu_human_filesize($size, $unit = "") {
