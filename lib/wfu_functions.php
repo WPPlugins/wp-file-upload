@@ -94,7 +94,7 @@ function wfu_sanitize_int($code) {
 }
 
 function wfu_sanitize_tag($code) {
-	return preg_replace("/[^A-Za-z_]/", "", $code);
+	return preg_replace("/[^A-Za-z0-9_]/", "", $code);
 }
 
 function wfu_slash( $value ) {
@@ -113,6 +113,20 @@ function wfu_slash( $value ) {
 	}
 
 	return $value;
+}
+
+function wfu_generate_global_short_token($timeout) {
+	$token = wfu_create_random_string(16);
+	$expire = time() + (int)$timeout;
+	update_option('wfu_gst_'.$token, $expire);
+	return $token;
+}
+
+function wfu_verify_global_short_token($token) {
+	$timeout = get_option('wfu_gst_'.$token);
+	if ( $timeout === false ) return false;
+	delete_option('wfu_gst_'.$token);
+	return ( $timeout > time() );
 }
 
 //********************* Array Functions ****************************************************************************************************
@@ -283,6 +297,7 @@ function wfu_encode_plugin_options($plugin_options) {
 	$encoded_options .= 'relaxcss='.$plugin_options['relaxcss'].';';
 	$encoded_options .= 'captcha_sitekey='.wfu_plugin_encode_string($plugin_options['captcha_sitekey']).';';
 	$encoded_options .= 'captcha_secretkey='.wfu_plugin_encode_string($plugin_options['captcha_secretkey']).';';
+	$encoded_options .= 'dropbox_accesstoken='.wfu_plugin_encode_string($plugin_options['dropbox_accesstoken']).';';
 	$encoded_options .= 'browser_permissions='.wfu_encode_array_to_string($plugin_options['browser_permissions']);
 	return $encoded_options;
 }
@@ -293,7 +308,7 @@ function wfu_decode_plugin_options($encoded_options) {
 	foreach ($decoded_array as $decoded_item) {
 		if ( trim($decoded_item) != "" ) {
 			list($item_key, $item_value) = explode("=", $decoded_item, 2);
-			if ( $item_key == 'shortcode' || $item_key == 'basedir' || $item_key == 'captcha_sitekey' || $item_key == 'captcha_secretkey' )
+			if ( $item_key == 'shortcode' || $item_key == 'basedir' || $item_key == 'captcha_sitekey' || $item_key == 'captcha_secretkey' || $item_key == 'dropbox_accesstoken' )
 				$plugin_options[$item_key] = wfu_plugin_decode_string($item_value);
 			elseif ( $item_key == 'browser_permissions' )
 				$plugin_options[$item_key] = wfu_decode_array_from_string($item_value);
@@ -448,7 +463,6 @@ function wfu_getTree($dir) {
 	}
 	return $tree;
 }
-
 function wfu_parse_folderlist($subfoldertree) {
 	$ret['path'] = array();
 	$ret['label'] = array();
@@ -775,7 +789,7 @@ function wfu_log_action($action, $filepath, $userid, $uploadid, $pageid, $blogid
 			// if new log record has been created, also create user data records
 			if ( $userdata != null && $uploadid != '' ) {
 				foreach ( $userdata as $userdata_key => $userdata_field ) {
-					$existing = $wpdb->get_row('SELECT * FROM '.$table_name2.' WHERE uploadid = \''.$uploadid.'\' AND property = \''.$userdata_key.'\'');
+					$existing = $wpdb->get_row('SELECT * FROM '.$table_name2.' WHERE uploadid = \''.$uploadid.'\' AND property = \''.$userdata_field['label'].'\' AND date_to = 0');
 					if ($existing == null)
 						$wpdb->insert($table_name2,
 							array(
@@ -1006,6 +1020,7 @@ function wfu_revert_log_action($idlog) {
 function wfu_get_username_by_id($id) {
 	$user = get_user_by('id', $id);
 	if ( $user == false && $id > 0 ) $username = 'unknown';
+	elseif ( $user == false && $id == -999 ) $username = 'system';
 	elseif ( $user == false ) $username = 'guest';
 	else $username = $user->user_login;
 	return $username;
@@ -1258,6 +1273,80 @@ function wfu_get_filtered_recs($filter) {
 	return $out;
 }
 
+function wfu_get_uncached_option($option, $default = false) {
+	$GLOBALS['wp_object_cache']->delete( 'your_option_name', 'options' );
+	return get_option($option, $default);
+}
+
+function wfu_get_option($option, $default) {
+	global $wpdb;
+	$table_name1 = $wpdb->prefix . "options";
+	$val = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM $table_name1 WHERE option_name = %s", $option));
+	if ( $val === null && $default !== false ) $val = $default;
+	elseif ( is_array($default) ) $val = wfu_decode_array_from_string($val);
+	return $val;
+}
+
+function wfu_update_option($option, $value) {
+	global $wpdb;
+	$table_name1 = $wpdb->prefix . "options";
+	if ( is_array($value) ) $value = wfu_encode_array_to_string($value);
+	$wpdb->query($wpdb->prepare("INSERT INTO $table_name1 (option_name, option_value) VALUES (%s, %s) ON DUPLICATE KEY UPDATE option_value = VALUES(option_value)", $option, $value));
+}
+
+function wfu_export_uploaded_files($params) {
+	global $wpdb;
+	$table_name1 = $wpdb->prefix . "wfu_log";
+	$table_name2 = $wpdb->prefix . "wfu_userdata";
+	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
+
+	$contents = "";
+	$header = "Name,Path,Upload User,Upload Time,Size,Page ID,Blog ID,Shortcode ID,Upload ID,User Data";
+	$contents = $header;
+	$filerecs = $wpdb->get_results('SELECT * FROM '.$table_name1.' WHERE action <> \'other\' AND date_to = 0');
+	foreach( $filerecs as $filerec ) {
+		$obsolete = true;
+		//calculate full file path
+		$filepath = wfu_path_rel2abs($filerec->filepath);
+		if ( file_exists($filepath) ) {
+			if ( $plugin_options['hashfiles'] == '1' ) {
+				$filehash = md5_file($filepath);
+				if ( $filehash == $filerec->filehash ) $obsolete = false;
+			}
+			else {
+				$filesize = filesize($filepath);
+				if ( $filesize == $filerec->filesize ) $obsolete = false;
+			}
+		}
+		//export file data if file is not obsolete
+		if ( !$obsolete ) {
+			$username = wfu_get_username_by_id($filerec->uploaduserid);
+			$filerec->userdata = $wpdb->get_results('SELECT * FROM '.$table_name2.' WHERE uploadid = \''.$filerec->uploadid.'\' AND date_to = 0');
+			$line = wfu_basename($filerec->filepath);
+			$line .= ",".wfu_basedir($filerec->filepath);
+			$line .= ",".$username;
+			$line .= ",".( $filerec->uploadtime == null ? "" : date("Y-m-d H:i:s", $filerec->uploadtime) );
+			$line .= ",".$filerec->filesize;
+			$line .= ",".( $filerec->pageid == null ? "" : $filerec->pageid );
+			$line .= ",".( $filerec->blogid == null ? "" : $filerec->blogid );
+			$line .= ",".( $filerec->sid == null ? "" : $filerec->sid );
+			$line .= ",".$filerec->uploadid;
+			$line2 = "";
+			foreach ( $filerec->userdata as $userdata ) {
+				if ( $line2 != "" ) $line2 .= ";";
+				$line2 .= $userdata->property.":".str_replace(array("\n", "\r", "\r\n"), " ", $userdata->propvalue);
+			}
+			$line .= ",".$line2;
+			$contents .= "\n".$line;
+		}
+	}
+	//create file
+	$path = tempnam(sys_get_temp_dir(), 'wfu');
+	file_put_contents($path, $contents);
+	
+	return $path;
+}
+
 //********************* Widget Functions ****************************************************************************************
 
 function wfu_get_widget_obj_from_id($widgetid) {
@@ -1451,6 +1540,39 @@ function wfu_add_div() {
 		$div .= "\n\t".'</div>';  
 	}
 	return $div;
+}
+
+function wfu_add_loading_overlay($dlp, $code) {
+	$echo_str = $dlp.'<div id="wfu_'.$code.'_overlay" style="margin:0; padding: 0; width:100%; height:100%; position:absolute; left:0; top:0; border:none; background:none; display:none;">';
+	$echo_str .= $dlp."\t".'<div style="margin:0; padding: 0; width:100%; height:100%; position:absolute; left:0; top:0; border:none; background-color:rgba(255,255,255,0.8); z-index:1;""></div>';
+	$echo_str .= $dlp."\t".'<table style="margin:0; padding: 0; table-layout:fixed; width:100%; height:100%; position:absolute; left:0; top:0; border:none; background:none; z-index:2;"><tbody><tr><td align="center" style="border:none;">';
+	$echo_str .= $dlp."\t\t".'<img src="'.WFU_IMAGE_OVERLAY_LOADING.'" /><br /><span>loading...</span>';
+	$echo_str .= $dlp."\t".'</td></tr></tbody></table>';
+	$echo_str .= $dlp.'</div>';
+	
+	return $echo_str;
+}
+
+function wfu_add_pagination_header($dlp, $code, $curpage, $pages, $nonce = false) {
+	if ($nonce === false) $nonce = wp_create_nonce( 'wfu-'.$code.'-page' );
+	$echo_str = $dlp.'<div style="width: 100%; text-align:right;">';
+	$echo_str .= $dlp."\t".'<label id="wfu_'.$code.'_first_disabled" style="margin:0 4px; font-weight:bold; opacity:0.5; cursor:default; display:'.( $curpage == 1 ? 'inline' : 'none' ).';">&#60;&#60;</label>';
+	$echo_str .= $dlp."\t".'<label id="wfu_'.$code.'_prev_disabled" style="margin:0 4px; font-weight:bold; opacity:0.5; cursor:default; display:'.( $curpage == 1 ? 'inline' : 'none' ).';">&#60;</label>';
+	$echo_str .= $dlp."\t".'<a id="wfu_'.$code.'_first" href="javascript:wfu_goto_'.$code.'_page(\''.$nonce.'\', \'first\');" style="margin:0 4px; font-weight:bold; display:'.( $curpage == 1 ? 'none' : 'inline' ).';">&#60;&#60;</a>';
+	$echo_str .= $dlp."\t".'<a id="wfu_'.$code.'_prev" href="javascript:wfu_goto_'.$code.'_page(\''.$nonce.'\', \'prev\');" style="margin:0 4px; font-weight:bold; display:'.( $curpage == 1 ? 'none' : 'inline' ).';">&#60;</a>';
+	$echo_str .= $dlp."\t".'<label style="margin:0 0 0 4px; cursor:default;">Page</label>';
+	$echo_str .= $dlp."\t".'<select id="wfu_'.$code.'_pages" style="margin:0 4px;" onchange="wfu_goto_'.$code.'_page(\''.$nonce.'\', \'sel\');">';
+	for ( $i = 1; $i <= $pages; $i++ )
+		$echo_str .= $dlp."\t\t".'<option value="'.$i.'"'.( $i == 1 ? ' selected="selected"' : '' ).'>'.$i.'</option>';
+	$echo_str .= $dlp."\t".'</select>';
+	$echo_str .= $dlp."\t".'<label style="margin:0 4px 0 0; cursor:default;">of '.$pages.'</label>';
+	$echo_str .= $dlp."\t".'<label id="wfu_'.$code.'_next_disabled" style="margin:0 4px; font-weight:bold; opacity:0.5; cursor:default; display:'.( $curpage == $pages ? 'inline' : 'none' ).';">&#62;</label>';
+	$echo_str .= $dlp."\t".'<label id="wfu_'.$code.'_last_disabled" style="margin:0 4px; font-weight:bold; opacity:0.5; cursor:default; display:'.( $curpage == $pages ? 'inline' : 'none' ).';">&#62;&#62;</label>';
+	$echo_str .= $dlp."\t".'<a id="wfu_'.$code.'_next" href="javascript:wfu_goto_'.$code.'_page(\''.$nonce.'\', \'next\');" style="margin:0 4px; font-weight:bold; display:'.( $curpage == $pages ? 'none' : 'inline' ).';">&#62;</a>';
+	$echo_str .= $dlp."\t".'<a id="wfu_'.$code.'_last" href="javascript:wfu_goto_'.$code.'_page(\''.$nonce.'\', \'last\');" style="margin:0 4px; font-weight:bold; display:'.( $curpage == $pages ? 'none' : 'inline' ).';">&#62;&#62;</a>';
+	$echo_str .= $dlp.'</div>';
+	
+	return $echo_str;
 }
 
 //********************* Email Functions ****************************************************************************************************

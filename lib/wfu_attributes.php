@@ -1398,20 +1398,6 @@ function wfu_attribute_definitions() {
 			"variables"	=> null,
 			"help"		=> "If enabled, then user can send additional information together with uploaded files (e.g. name, email etc), defined in userdatalabel attribute."
 		),
-/*		array(
-			"name"		=> "Additional Data Fields",
-			"attribute"	=> "userdatalabel",
-			"type"		=> "userfields",
-			"listitems"	=> null,
-			"value"		=> WFU_USERDATALABEL,
-			"mode"		=> "free",
-			"category"	=> "userdata",
-			"subcategory"	=> "Additional Data Fields",
-			"parent"	=> "userdata",
-			"dependencies"	=> null,
-			"variables"	=> null,
-			"help"		=> "It defines the labels of the additional data fields and whether they are required or not."
-		),*/
 		array(
 			"name"		=> "Additional Data Fields",
 			"attribute"	=> "userdatalabel",

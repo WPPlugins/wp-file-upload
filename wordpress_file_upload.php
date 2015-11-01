@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.4.1
+Version: 3.5.0
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -34,8 +34,11 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 //wfu_tb_log_version v3.0 changes:
 //  uploadtime field added
 //  blogid field added
-$wfu_tb_log_version = "3.0";
+//wfu_tb_log_version v4.0 changes:
+//  filedata field added
+$wfu_tb_log_version = "4.0";
 $wfu_tb_userdata_version = "1.0";
+$wfu_tb_dbxqueue_version = "1.0";
 
 /* do not load plugin if this is the login page */
 $uri = $_SERVER['REQUEST_URI'];
@@ -46,7 +49,7 @@ DEFINE("WPFILEUPLOAD_DIR", '/'.substr(WP_PLUGIN_DIR, strlen(ABSPATH)) .'/'.dirna
 DEFINE("ABSWPFILEUPLOAD_DIR", ( substr(ABSPATH, -1) == "/" ? substr(ABSPATH, 0, -1) : ABSPATH ).WPFILEUPLOAD_DIR);
 $_SESSION['wfu_ABSPATH'] = ABSPATH;
 add_shortcode("wordpress_file_upload", "wordpress_file_upload_handler");
-load_plugin_textdomain('wordpress-file-upload', false, dirname(plugin_basename (__FILE__)).'/languages');
+load_plugin_textdomain('wp-file-upload', false, dirname(plugin_basename (__FILE__)).'/languages');
 /* load styles and scripts for front pages */
 if ( !is_admin() ) {
 	add_action( 'wp_enqueue_scripts', 'wfu_enqueue_frontpage_scripts' );
@@ -70,6 +73,7 @@ add_action('wp_ajax_nopriv_wfu_ajax_action_download_file_invoker', 'wfu_ajax_act
 add_action('wp_ajax_wfu_ajax_action_download_file_monitor', 'wfu_ajax_action_download_file_monitor');
 add_action('wp_ajax_nopriv_wfu_ajax_action_download_file_monitor', 'wfu_ajax_action_download_file_monitor');
 add_action('wp_ajax_wfu_ajax_action_edit_shortcode', 'wfu_ajax_action_edit_shortcode');
+add_action('wp_ajax_wfu_ajax_action_get_historylog_page', 'wfu_ajax_action_get_historylog_page');
 wfu_include_lib();
 //widget
 add_action( 'widgets_init', 'register_wfu_widget' );
@@ -82,6 +86,9 @@ function wfu_enqueue_frontpage_scripts() {
 	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
 	$relaxcss = false;
 	if ( isset($plugin_options['relaxcss']) ) $relaxcss = ( $plugin_options['relaxcss'] == '1' );
+	//apply wfu_before_frontpage_scripts to get additional settings 
+	$changable_data = array();
+	$ret_data = apply_filters('wfu_before_frontpage_scripts', $changable_data);
 
 	if ( $relaxcss ) {
 		wp_enqueue_style('wordpress-file-upload-style', WPFILEUPLOAD_DIR.'css/wordpress_file_upload_style_relaxed.css',false,'1.0','all');
@@ -91,7 +98,8 @@ function wfu_enqueue_frontpage_scripts() {
 		wp_enqueue_style('wordpress-file-upload-style', WPFILEUPLOAD_DIR.'css/wordpress_file_upload_style.css',false,'1.0','all');
 		wp_enqueue_style('wordpress-file-upload-style-safe', WPFILEUPLOAD_DIR.'css/wordpress_file_upload_style_safe.css',false,'1.0','all');
 	}
-	wp_enqueue_style('jquery-ui-css', '//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css');
+	if ( !isset($ret_data["correct_NextGenGallery_incompatibility"]) || $ret_data["correct_NextGenGallery_incompatibility"] != "true" )
+		wp_enqueue_style('jquery-ui-css', '//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css');
 	wp_enqueue_style('jquery-ui-timepicker-addon-css', WPFILEUPLOAD_DIR.'vendor/datetimepicker/jquery-ui-timepicker-addon.min.css',false,'1.0','all');
 	wp_enqueue_script('json_class', WPFILEUPLOAD_DIR.'js/json2.js');
 	wp_enqueue_script('wordpress_file_upload_script', WPFILEUPLOAD_DIR.'js/wordpress_file_upload_functions.js');
@@ -104,7 +112,7 @@ function wfu_include_lib() {
 	if ( $handle = opendir(plugin_dir_path( __FILE__ )."lib/") ) {
 		$blacklist = array('.', '..');
 		while ( false !== ($file = readdir($handle)) )
-			if ( !in_array($file, $blacklist) )
+			if ( !in_array($file, $blacklist) && substr($file, 0, 1) != "_" )
 				include_once plugin_dir_path( __FILE__ )."lib/".$file;
 		closedir($handle);
 	}
@@ -274,7 +282,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 		$section_array = array( $params["fitmode"] );
 		foreach ( $items_in_section as $item_in_section ) {
 			$item_in_section = strtolower(trim($item_in_section));
-			if ( $components_indexed[$item_in_section]['multiplacements'] || $components_indexed[$item_in_section]['occurrencies'] == 0 ) {
+			if ( isset($components_indexed[$item_in_section]) && ( $components_indexed[$item_in_section]['multiplacements'] || $components_indexed[$item_in_section]['occurrencies'] == 0 ) ) {
 				$components_indexed[$item_in_section]['occurrencies'] ++;
 				$occurrence_index = ( $components_indexed[$item_in_section]['multiplacements'] ? $components_indexed[$item_in_section]['occurrencies'] : 0 );
 				if ( $item_in_section == "title" ) array_push($section_array, wfu_prepare_title_block($params, $additional_params, $occurrence_index));

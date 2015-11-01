@@ -323,14 +323,22 @@ function wfu_ajax_action_download_file_invoker() {
 		die();
 	}
 	
-//	$filepath = wfu_plugin_decode_string($file_code);
 	$file_code = wfu_sanitize_code($file_code);
-	$filepath = wfu_get_filepath_from_safe($file_code);
-	if ( $filepath === false ) die();
-	$filepath = wfu_path_rel2abs(wfu_flatten_path($filepath));
-
-	//for back-end browser check if user is allowed to perform this action on this file
-	if ( !wfu_current_user_owes_file($filepath) ) die();
+	//if file_code is exportdata, then export of data has been requested and
+	//we need to create a file with export data and recreate file_code
+	if ( $file_code == "exportdata" && current_user_can( 'manage_options' ) ) {
+		$filepath = wfu_export_uploaded_files(null);
+		if ( $filepath === false ) die();
+		$file_code = "exportdata".wfu_safe_store_filepath($filepath);
+	}
+	//else get the file path from the safe
+	else {
+		$filepath = wfu_get_filepath_from_safe($file_code);
+		if ( $filepath === false ) die();
+		$filepath = wfu_path_rel2abs(wfu_flatten_path($filepath));
+		//for back-end browser check if user is allowed to perform this action on this file
+		if ( !wfu_current_user_owes_file($filepath) ) die();
+	}
 	
 	//generate download unique id to monitor this download
 	$download_id = wfu_create_random_string(16);
@@ -392,6 +400,17 @@ function wfu_ajax_action_download_file_monitor() {
 	}
 }
 
+function wfu_ajax_action_get_historylog_page() {
+	if ( !isset($_POST['token']) || !isset($_POST['page']) ) die();
+	check_ajax_referer( 'wfu-historylog-page', 'token' );
+	if ( !current_user_can( 'manage_options' ) ) die();
+	if ( WFU_HISTORYLOG_TABLE_MAXROWS <= 0 ) die();
+	
+	$page = wfu_sanitize_int($_POST['page']);
+	$rows = wfu_view_log($page, true);
+	
+	die('wfu_historylog_page_success:'.wfu_plugin_encode_string($rows));
+}
 
 function wfu_ajax_action_notify_wpfilebase() {
 	$params_index = (isset($_POST['params_index']) ? $_POST['params_index'] : (isset($_GET['params_index']) ? $_GET['params_index'] : ''));

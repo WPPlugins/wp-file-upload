@@ -1,6 +1,5 @@
 <?php
 function wfu_manage_settings($message = '') {
-	global $wp_roles;
 	if ( !current_user_can( 'manage_options' ) ) return wfu_shortcode_composer();
 
 	$siteurl = site_url();
@@ -62,7 +61,7 @@ function wfu_manage_settings($message = '') {
 	$echo_str .= "\n\t\t\t\t".'</tbody>';
 	$echo_str .= "\n\t\t\t".'</table>';
 	$echo_str .= "\n\t\t\t".'<p class="submit">';
-	$echo_str .= "\n\t\t\t\t".'<input type="submit" class="button-primary" name="submit" value="Update" />';
+	$echo_str .= "\n\t\t\t\t".'<input type="submit" class="button-primary" name="submitform" value="Update" />';
 	$echo_str .= "\n\t\t\t".'</p>';
 	$echo_str .= "\n\t\t".'</form>';
 	$echo_str .= "\n\t".'</div>';
@@ -70,6 +69,7 @@ function wfu_manage_settings($message = '') {
 	
 	echo $echo_str;
 }
+
 
 function wfu_update_settings() {
 	if ( !current_user_can( 'manage_options' ) ) return;
@@ -80,8 +80,8 @@ function wfu_update_settings() {
 //	$enabled = ( isset($_POST['wfu_enabled']) ? ( $_POST['wfu_enabled'] == "on" ? 1 : 0 ) : 0 ); 
 	$hashfiles = ( isset($_POST['wfu_hashfiles']) ? ( $_POST['wfu_hashfiles'] == "on" ? 1 : 0 ) : 0 ); 
 	$relaxcss = ( isset($_POST['wfu_relaxcss']) ? ( $_POST['wfu_relaxcss'] == "on" ? 1 : 0 ) : 0 ); 
-	if ( isset($_POST['wfu_basedir']) && isset($_POST['wfu_postmethod']) && isset($_POST['submit']) ) {
-		if ( $_POST['submit'] == "Update" ) {
+	if ( isset($_POST['wfu_basedir']) && isset($_POST['wfu_postmethod']) && isset($_POST['submitform']) ) {
+		if ( $_POST['submitform'] == "Update" ) {
 			$new_plugin_options['version'] = '1.0';
 			$new_plugin_options['shortcode'] = $plugin_options['shortcode'];
 			$new_plugin_options['hashfiles'] = $hashfiles;

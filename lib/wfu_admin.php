@@ -33,6 +33,7 @@ function wordpress_file_upload_install() {
 	global $wpdb;
 	global $wfu_tb_log_version;
 	global $wfu_tb_userdata_version;
+	global $wfu_tb_dbxqueue_version;
 	require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 
 	$table_name1 = $wpdb->prefix . "wfu_log";
@@ -55,6 +56,7 @@ function wordpress_file_upload_install() {
 			date_to DATETIME,
 			action VARCHAR(20) NOT NULL,
 			linkedto mediumint(9),
+			filedata TEXT,
 			PRIMARY KEY  (idlog))
 			DEFAULT CHARACTER SET = utf8
 			DEFAULT COLLATE = utf8_general_ci;";
@@ -79,14 +81,32 @@ function wordpress_file_upload_install() {
 		dbDelta($sql);
 		update_option("wordpress_file_upload_table_userdata_version", $wfu_tb_userdata_version);
 	}
+
+	$table_name3 = $wpdb->prefix . "wfu_dbxqueue";
+	$installed_ver = get_option( "wordpress_file_upload_table_dbxqueue_version" );
+	if( $installed_ver != $wfu_tb_dbxqueue_version ) {
+		$sql = "CREATE TABLE " . $table_name3 . " ( 
+			iddbxqueue mediumint(9) NOT NULL AUTO_INCREMENT,
+			fileid mediumint(9) NOT NULL,
+			priority mediumint(9) NOT NULL,
+			status mediumint(9) NOT NULL,
+			jobid VARCHAR(10) NOT NULL,
+			start_time bigint,
+			PRIMARY KEY  (iddbxqueue))
+			DEFAULT CHARACTER SET = utf8
+			DEFAULT COLLATE = utf8_general_ci;";
+		dbDelta($sql);
+		update_option("wordpress_file_upload_table_dbxqueue_version", $wfu_tb_dbxqueue_version);
+	}
 }
 
 function wordpress_file_upload_update_db_check() {
 	global $wfu_tb_log_version;
 	global $wfu_tb_userdata_version;
+	global $wfu_tb_dbxqueue_version;
 //	update_option("wordpress_file_upload_table_log_version", "0");
 //	update_option("wordpress_file_upload_table_userdata_version", "0");
-	if ( get_option('wordpress_file_upload_table_log_version') != $wfu_tb_log_version || get_option('wordpress_file_upload_table_userdata_version') != $wfu_tb_userdata_version ) {
+	if ( get_option('wordpress_file_upload_table_log_version') != $wfu_tb_log_version || get_option('wordpress_file_upload_table_userdata_version') != $wfu_tb_userdata_version || get_option('wordpress_file_upload_table_dbxqueue_version') != $wfu_tb_dbxqueue_version ) {
 		wordpress_file_upload_install();
 	}
 }
@@ -338,11 +358,44 @@ function wfu_maintenance_actions($message = '') {
 	}
 	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
 	$echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=manage_mainmenu" class="button" title="go back">Go to Main Menu</a>';
+	//maintenance actions
 	$echo_str .= "\n\t\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">Maintenance Actions</h2>';
-	$echo_str .= "\n\t\t".'<div style="margin-left:20px;">';
-	$echo_str .= "\n\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=sync_db" class="button" style="margin-top:10px;" title="Update database to reflect current status of files">Sync Database</a><label style="margin-left:10px;">Update database to reflect current status of files.</label>';
-	$echo_str .= "\n\t\t\t".'<br /><a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=clean_log_ask" class="button" style="margin-top:10px;" title="Clean all database log">Clean Log</a><label style="margin-left:10px;">Clean-up all database log, including file information and user data (files will not be affected).</label>';
-	$echo_str .= "\n\t\t".'</div>';
+	$echo_str .= "\n\t\t".'<table class="form-table">';
+	$echo_str .= "\n\t\t\t".'<tbody>';
+	$echo_str .= "\n\t\t\t\t".'<tr>';
+	$echo_str .= "\n\t\t\t\t\t".'<th scope="row">';
+	$echo_str .= "\n\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=sync_db" class="button" title="Update database to reflect current status of files">Sync Database</a>';
+	$echo_str .= "\n\t\t\t\t\t".'</th>';
+	$echo_str .= "\n\t\t\t\t\t".'<td>';
+	$echo_str .= "\n\t\t\t\t\t\t".'<label>Update database to reflect current status of files.</label>';
+	$echo_str .= "\n\t\t\t\t\t".'</td>';
+	$echo_str .= "\n\t\t\t\t".'</tr>';
+	$echo_str .= "\n\t\t\t\t".'<tr>';
+	$echo_str .= "\n\t\t\t\t\t".'<th scope="row">';
+	$echo_str .= "\n\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=clean_log_ask" class="button" title="Clean all database log">Clean Log</a>';
+	$echo_str .= "\n\t\t\t\t\t".'</th>';
+	$echo_str .= "\n\t\t\t\t\t".'<td>';
+	$echo_str .= "\n\t\t\t\t\t\t".'<label>Clean-up all database log, including file information and user data (files will not be affected).</label>';
+	$echo_str .= "\n\t\t\t\t\t".'</td>';
+	$echo_str .= "\n\t\t\t\t".'</tr>';
+	$echo_str .= "\n\t\t\t".'</tbody>';
+	$echo_str .= "\n\t\t".'</table>';
+	$echo_str .= "\n\t".'</div>';
+	//export actions
+	$echo_str .= "\n\t\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">Export Actions</h2>';
+	$echo_str .= "\n\t\t".'<table class="form-table">';
+	$echo_str .= "\n\t\t\t".'<tbody>';
+	$echo_str .= "\n\t\t\t\t".'<tr>';
+	$echo_str .= "\n\t\t\t\t\t".'<th scope="row">';
+	$echo_str .= "\n\t\t\t\t\t\t".'<a href="javascript:wfu_download_file(\'exportdata\', 1, \''.wp_create_nonce('wfu_download_file_invoker').'\');" class="button" title="Export uploaded file data">Export Uploaded File Data</a>';
+	$echo_str .= "\n\t\t\t\t\t".'</th>';
+	$echo_str .= "\n\t\t\t\t\t".'<td>';
+	$echo_str .= "\n\t\t\t\t\t\t".'<label>Export uploaded valid file data, together with any userdata fields, to a comma-separated text file.</label>';
+	$echo_str .= "\n\t\t\t\t\t\t".'<div id="wfu_file_download_container_1" style="display: none;"></div>';
+	$echo_str .= "\n\t\t\t\t\t".'</td>';
+	$echo_str .= "\n\t\t\t\t".'</tr>';
+	$echo_str .= "\n\t\t\t".'</tbody>';
+	$echo_str .= "\n\t\t".'</table>';
 	$echo_str .= "\n\t".'</div>';
 	$echo_str .= "\n".'</div>';
 	

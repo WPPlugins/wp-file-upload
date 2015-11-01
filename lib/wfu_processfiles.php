@@ -16,6 +16,7 @@ function wfu_process_files($params, $method) {
 		$user_email = $user->user_email;
 		$is_admin = current_user_can('manage_options');
 	}
+	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
 	$unique_id = sanitize_text_field($_POST['uniqueuploadid_'.$sid]);
 	// determine if this routine is only for checking the file
 	$only_check = ( isset($_POST['only_check']) ? ( $_POST['only_check'] == "1" ) : false );
@@ -137,6 +138,7 @@ function wfu_process_files($params, $method) {
 		$file_output['message_type'] = "";
 		$file_output['admin_messages'] = "";
 		$file_output['uploaded_file_props'] = "";
+		$fileid = -1;
 
 		// determine if file data have been saved to session variables, due to a previous pass of this file
 		$file_map = "filedata_".$unique_id."_".$single_file_index;
@@ -518,7 +520,7 @@ function wfu_process_files($params, $method) {
 			/* Apply wfu_after_file_upload filter after failed upload, in order to allow the user to perform any post-upload actions.
 			   If additional data are required, such as user_id or userdata values or filepath, they can be retrieved by implementing
 			   the previous filters wfu_before_file_check and wfu_before_file_upload, corresponding them to the unique file id.
-			   This actions allows to define custom javascript code to run after each file finishes (either suceeded or failed).
+			   This actions allows to define custom javascript code to run after each file finishes (either succeeded or failed).
 			   For backward compatibility, the wfu_after_file_upload action that was implemented in previous version of the plugin
 			   still remains. */
 			$changable_data['ret_value'] = null;
@@ -535,7 +537,7 @@ function wfu_process_files($params, $method) {
 
 		if ( $file_finished_successfully && !$ignore_server_actions ) {
 			/* log file upload action if file has finished uploading successfully */
-			wfu_log_action('upload', $target_path, $user->ID, $unique_id, $params['pageid'], $params['blogid'], $sid, $userdata_fields);
+			$fileid = wfu_log_action('upload', $target_path, $user->ID, $unique_id, $params['pageid'], $params['blogid'], $sid, $userdata_fields);
 			/* Apply wfu_after_file_upload filter after failed upload, in order to allow the user to perform any post-upload actions.
 			   If additional data are required, such as user_id or userdata values or filepath, they can be retrieved by implementing
 			   the previous filters wfu_before_file_check and wfu_before_file_upload, corresponding them to the unique file id.

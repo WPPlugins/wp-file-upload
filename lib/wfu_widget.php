@@ -5,8 +5,8 @@ class WFU_Widget extends WP_Widget {
 	function __construct() {
 		parent::__construct(
 			'wordpress_file_upload_widget', // Base ID
-			__( 'Wordpress File Upload Form', 'wordpress-file-upload' ), // Name
-			array( 'description' => __( 'Wordpress File Upload plugin uploader for sidebars', 'wordpress-file-upload' ) ) // Args
+			WFU_WIDGET_PLUGINFORM_TITLE, // Name
+			array( 'description' => WFU_WIDGET_PLUGINFORM_DESCRIPTION ) // Args
 		);
 	}
 
@@ -35,7 +35,7 @@ class WFU_Widget extends WP_Widget {
 	 * @param array $instance Previously saved values from database.
 	 */
 	public function form( $instance ) {
-		$title = ! empty( $instance['title'] ) ? $instance['title'] : __( 'New title', 'text_domain' );
+		$title = ! empty( $instance['title'] ) ? $instance['title'] : WFU_WIDGET_SIDEBAR_DEFAULTTITLE;
 		$shortcode_attrs = ! empty( $instance['shortcode_attrs'] ) ? $instance['shortcode_attrs'] : '';
 		$shortcode_id = ! empty( $instance['shortcode_id'] ) ? $instance['shortcode_id'] : '';
 		if ( $shortcode_id == '' ) {
@@ -95,7 +95,7 @@ class WFU_Widget extends WP_Widget {
 	public function update_external($shortcode_attrs) {
 		$all_instances = $this->get_settings();
 		$instance = $all_instances[$this->number];
-		$_POST['widget-'.$this->id_base][$this->number]['title'] = ! empty( $instance['title'] ) ? $instance['title'] : __( 'New title', 'text_domain' );
+		$_POST['widget-'.$this->id_base][$this->number]['title'] = ! empty( $instance['title'] ) ? $instance['title'] : WFU_WIDGET_SIDEBAR_DEFAULTTITLE;
 		$_POST['widget-'.$this->id_base][$this->number]['shortcode_attrs'] = $shortcode_attrs;
 		$_POST['widget-'.$this->id_base][$this->number]['shortcode_id'] = ! empty( $instance['shortcode_id'] ) ? $instance['shortcode_id'] : '';
 		if ( $_POST['widget-'.$this->id_base][$this->number]['shortcode_id'] == '' ) {
