@@ -1,6 +1,6 @@
 <?php
 function wfu_manage_settings($message = '') {
-	if ( !current_user_can( 'manage_options' ) ) return wfu_shortcode_composer();
+	if ( !current_user_can( 'manage_options' ) ) return;
 
 	$siteurl = site_url();
 	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
@@ -8,8 +8,7 @@ function wfu_manage_settings($message = '') {
 	$echo_str = '<div class="wrap">';
 	$echo_str .= "\n\t".'<h2>Wordpress File Upload Control Panel</h2>';
 	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
-	$echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=manage_mainmenu" class="button" title="go back">Go to Main Menu</a>';
-	$echo_str .= "\n\t\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">Settings</h2>';
+	$echo_str .= wfu_generate_dashboard_menu("\n\t\t", "Settings");
 	$echo_str .= "\n\t\t".'<form enctype="multipart/form-data" name="editsettings" id="editsettings" method="post" action="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=edit_settings" class="validate">';
 	$nonce = wp_nonce_field('wfu_edit_admin_settings', '_wpnonce', false, false);
 	$nonce_ref = wp_referer_field(false);

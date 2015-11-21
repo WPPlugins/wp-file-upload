@@ -17,16 +17,14 @@ function wfu_view_log($page = 1, $only_table_rows = false) {
 		$echo_str .= "\n".'<div class="wrap">';
 		$echo_str .= "\n\t".'<h2>Wordpress File Upload Control Panel</h2>';
 		$echo_str .= "\n\t".'<div style="margin-top:20px;">';
-		$echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=manage_mainmenu" class="button" title="go back">Go to Main Menu</a>';
-		$echo_str .= "\n\t".'</div>';
-		$echo_str .= "\n\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">History Log</h2>';
-		$echo_str .= "\n\t".'<div>';
+		$echo_str .= wfu_generate_dashboard_menu("\n\t\t", "View Log");
+		$echo_str .= "\n\t".'<div style="position:relative;">';
 		$echo_str .= wfu_add_loading_overlay("\n\t\t", "historylog");
 		if ( WFU_HISTORYLOG_TABLE_MAXROWS > 0 ) {
 			$pages = ceil($files_total / WFU_HISTORYLOG_TABLE_MAXROWS);
 			$echo_str .= wfu_add_pagination_header("\n\t\t", "historylog", 1, $pages);
 		}
-		$echo_str .= "\n\t\t".'<table id="wfu_historylog_table" class="widefat">';
+		$echo_str .= "\n\t\t".'<table id="wfu_historylog_table" class="wp-list-table widefat fixed striped">';
 		$echo_str .= "\n\t\t\t".'<thead>';
 		$echo_str .= "\n\t\t\t\t".'<tr>';
 		$echo_str .= "\n\t\t\t\t\t".'<th scope="col" width="5%" style="text-align:center;">';

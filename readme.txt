@@ -43,7 +43,7 @@ The characteristics of the plugin are:
 The plugin is translated in the following languages:
 
 * German
-* French, kindly provided by Thomas Bastide of http://www.omicronn.fr/
+* French, kindly provided by Thomas Bastide of http://www.omicronn.fr/ and improved by other contributors
 * Serbian, kindly provided by Andrijana Nikolic of http://webhostinggeeks.com/
 * Polish
 * Greek
@@ -131,6 +131,14 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.6.0 =
+* French translation improved
+* correction of minor bug at wfu_functions.php
+* code improvements in upload algorithm
+* wp_check_filetype_and_ext check moved after completion of file
+* added wfu_after_file_complete filter that runs right after is fully uploaded
+* improved appearance of plugin's area in Dashboard
 
 = 3.5.0 =
 * textdomain changed to wp-file-upload to support the translation feature of wordpress.org
@@ -523,6 +531,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.6.0 =
+Upgrade to introduce some new features and fix some minor bugs.
 
 = 3.5.0 =
 Important upgrade to introduce some new features and fix some bugs.

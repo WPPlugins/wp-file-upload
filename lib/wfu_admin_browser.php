@@ -62,9 +62,7 @@ function wfu_browse_files($basedir_code) {
 	$echo_str = "\n".'<div class="wrap">';
 	$echo_str .= "\n\t".'<h2>Wordpress File Upload Control Panel</h2>';
 	$echo_str .= "\n\t".'<div style="margin-top:20px;">';
-	$echo_str .= "\n\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=manage_mainmenu" class="button" title="go back">Go to Main Menu</a>';
-	$echo_str .= "\n\t".'</div>';
-	$echo_str .= "\n\t".'<h2 style="margin-bottom: 10px; margin-top: 20px;">File Browser</h2>';
+	$echo_str .= wfu_generate_dashboard_menu("\n\t\t", "File Browser");
 	$echo_str .= "\n\t".'<div>';
 	$echo_str .= "\n\t\t".'<span><strong>Location:</strong> </span>';
 	foreach ( $route as $item ) {
@@ -78,7 +76,7 @@ function wfu_browse_files($basedir_code) {
 //	$dir_code = wfu_safe_store_filepath(wfu_path_abs2rel($basedir).'[['.$sort.']]');
 //	$echo_str .= "\n\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&amp;action=create_dir&dir='.$dir_code.'" class="button" title="create folder" style="margin-top:6px">Create folder</a>';
 	$echo_str .= "\n\t".'<div style="margin-top:10px;">';
-	$echo_str .= "\n\t\t".'<table class="widefat">';
+	$echo_str .= "\n\t\t".'<table class="wp-list-table widefat fixed striped">';
 	$echo_str .= "\n\t\t\t".'<thead>';
 	$echo_str .= "\n\t\t\t\t".'<tr>';
 	$echo_str .= "\n\t\t\t\t\t".'<th scope="col" width="30%" style="text-align:left;">';
@@ -233,6 +231,7 @@ function wfu_browse_files($basedir_code) {
 	$echo_str .= "\n\t\t\t".'</tbody>';
 	$echo_str .= "\n\t\t".'</table>';
 	$echo_str .= "\n\t\t".'<iframe id="wfu_download_frame" style="display: none;"></iframe>';
+	$echo_str .= "\n\t".'</div>';
 	$echo_str .= "\n\t".'</div>';
 	$echo_str .= "\n".'</div>';
 

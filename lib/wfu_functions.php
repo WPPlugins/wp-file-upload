@@ -1521,7 +1521,7 @@ function wfu_add_div() {
 			$div .= '>';
 		}
 		if ( $items[$i]["width"] != "" ) $style .= 'width: '.$items[$i]["width"].'; ';
-		if ( $items[$i]["hidden"] ) $style .= 'display: none; "';
+		if ( $items[$i]["hidden"] ) $style .= 'display: none; ';
 		if ( $style != "" ) $style = ' style="'.$style.'"';
 		$div .= "\n\t\t\t\t\t\t".'<div id="'.$items[$i]["title"].'" class="file_div_clean'.( $fitmode == "responsive" ? '_responsive' : '' ).'"'.$style.'>';  
 		$item_lines_count = count($items[$i]) - 3;

@@ -169,10 +169,12 @@ function wfu_process_files($params, $method) {
 			   any filename or userdata modifications or reject the upload of the file by setting error_message item
 			   of $ret_data array to a non-empty value */
 			$filter_error_message = '';
+			$filter_admin_message = '';
 			if ( $file_unique_id != '' && !$filedata_previously_defined ) {
 				$changable_data['file_path'] = $target_path;
 				$changable_data['user_data'] = $userdata_fields;
 				$changable_data['error_message'] = $filter_error_message;
+				$changable_data['admin_message'] = $filter_admin_message;
 				$additional_data['shortcode_id'] = $sid;
 				$additional_data['file_unique_id'] = $file_unique_id;
 				// correct file size in case of checking of file
@@ -185,6 +187,7 @@ function wfu_process_files($params, $method) {
 				$only_filename = wfu_basename($target_path);
 				$userdata_fields = $ret_data['user_data'];
 				$filter_error_message = $ret_data['error_message'];
+				$filter_admin_message = $ret_data['admin_message'];
 				// if this is a file check, which means that a second pass of the file will follow, then we do not want to
 				// apply the filters again, so we store the changable data to session variables for this specific file
 				if ( $only_check ) {
@@ -204,6 +207,8 @@ function wfu_process_files($params, $method) {
 				//errorabort flag designates that file will be aborted and no resuming will be attempted
 				$file_output['message_type'] = "errorabort";
 				$file_output['message'] = wfu_join_strings("<br />", $file_output['message'], $filter_error_message);
+				if ( $filter_admin_message != '' )
+					$file_output['admin_messages'] = wfu_join_strings("<br />", $file_output['admin_messages'], $filter_admin_message);
 			}
 			else {
 
@@ -234,14 +239,10 @@ function wfu_process_files($params, $method) {
 					}
 				}
 
-				/* File name control, reject files with .php, .js (and other) extensions for security reasons */
-				//first perform WP inherent file extension control to find real file extention
-				$check = wp_check_filetype_and_ext( $fileprops['tmp_name'], $only_filename, false );
-				if ( $check['proper_filename'] !== false ) {
-					$only_filename = $check['proper_filename'];
-					//reconstruct target_path
-					$target_path = wfu_basedir($target_path).$only_filename;					
-				}
+				/* File name control, reject files with .php, .js (and other) extensions for security reasons.
+				   This is the first pass of extension control, which only checks the filename.
+				   A second pass is performed after the file has completely uploaded, using WP inherent file
+				   extension control, which provides better security. */
 				if ( !wfu_file_extension_restricted(strtolower($only_filename)) )
 					foreach ($allowed_patterns as $allowed_pattern) {
 						if ( wfu_upload_plugin_wildcard_match( $allowed_pattern, $only_filename) ) {
@@ -473,6 +474,55 @@ function wfu_process_files($params, $method) {
 		$file_finished_unsuccessfully = ( substr($file_output['message_type'], 0, 5) == "error" );
 
 
+		/* perform custom actions after file is completely uploaded in order to determine if file is valid ir not */
+		if ( $file_finished_successfully && !$ignore_server_actions ) {
+			/* Here the second pass of file extension control is performed after the file has completely
+			   uploaded, using WP inherent functions that determine the real extension from analyzing the
+			   data and not from the filename extension. If this check reveals an extension which is not
+			   permitted then the file will be rejected and erased. If the real extension is different
+			   than the original one but it is permitted, then the file will remain as it is but a warning
+			   message will notify the user that the extension of the file does not match its contents. */
+			$check = wp_check_filetype_and_ext( $target_path, $only_filename, false );
+			if ( $check['proper_filename'] !== false ) {
+				$proper_filename = $check['proper_filename'];
+				if ( wfu_file_extension_restricted(strtolower($only_filename)) ) {
+					$file_finished_successfully = false;
+					$file_finished_unsuccessfully = true;
+					unlink($target_path);
+					$file_output['message_type'] = "errorabort";
+					$file_output['message'] = wfu_join_strings("<br />", $file_output['message'], WFU_ERROR_FILE_REJECT);
+					$file_output['admin_messages'] = wfu_join_strings("<br />", $file_output['admin_messages'], WFU_ERROR_ADMIN_FILE_WRONGEXT.$check['proper_filename']);
+				}
+				else {
+					$file_output['message_type'] = "warning";
+					$file_output['message'] = wfu_join_strings("<br />", $file_output['message'], WFU_WARNING_FILE_SUSPICIOUS);
+					$file_output['admin_messages'] = wfu_join_strings("<br />", $file_output['admin_messages'], WFU_WARNING_ADMIN_FILE_SUSPICIOUS.$check['proper_filename']);
+				}
+			}
+			// run any wfu_after_file_complete filters to make any last file checks and accept or reject it
+			if ( $file_finished_successfully ) {
+				$filter_error_message = '';
+				$filter_admin_message = '';
+				$changable_data['error_message'] = $filter_error_message;
+				$changable_data['admin_message'] = $filter_admin_message;
+				$additional_data['file_unique_id'] = $file_unique_id;
+				$additional_data['file_path'] = $target_path;
+				$additional_data['shortcode_id'] = $sid;
+				$ret_data = apply_filters('wfu_after_file_complete', $changable_data, $additional_data);
+				$filter_error_message = $ret_data['error_message'];
+				$filter_admin_message = $ret_data['admin_message'];
+				if ( $filter_error_message != '' ) {
+					$file_finished_successfully = false;
+					$file_finished_unsuccessfully = true;
+					unlink($target_path);
+					$file_output['message_type'] = "errorabort";
+					$file_output['message'] = wfu_join_strings("<br />", $file_output['message'], $filter_error_message);
+					if ( $filter_admin_message != '' )
+						$file_output['admin_messages'] = wfu_join_strings("<br />", $file_output['admin_messages'], $filter_admin_message);
+				}
+			}			
+		}
+	
 		/* adjust message details and colors according to file result */
 		/* FileResult: A */
 		$search = array ('/%username%/', '/%useremail%/', '/%filename%/', '/%filepath%/');	 
@@ -532,7 +582,7 @@ function wfu_process_files($params, $method) {
 			$additional_data['admin_messages'] = $file_output['admin_messages'];
 			$ret_data = apply_filters('wfu_after_file_upload', $changable_data, $additional_data);
 			$params_output_array["general"]['js_script'] = $ret_data['js_script'];
-			do_action('wfu_after_file_upload', $file_unique_id, $file_output['message_type'], $file_output['message'], $file_output['admin_messages']);
+//			do_action('wfu_after_file_upload', $file_unique_id, $file_output['message_type'], $file_output['message'], $file_output['admin_messages']);
 		}
 
 		if ( $file_finished_successfully && !$ignore_server_actions ) {
@@ -553,7 +603,7 @@ function wfu_process_files($params, $method) {
 			$additional_data['admin_messages'] = $file_output['admin_messages'];
 			$ret_data = apply_filters('wfu_after_file_upload', $changable_data, $additional_data);
 			$params_output_array["general"]['js_script'] = $ret_data['js_script'];
-			do_action('wfu_after_file_upload', $file_unique_id, $file_output['message_type'], $file_output['message'], $file_output['admin_messages']);
+//			do_action('wfu_after_file_upload', $file_unique_id, $file_output['message_type'], $file_output['message'], $file_output['admin_messages']);
 		}
 
 		/* add file to Media or attach file to current post if any of these options is activated and the file has finished uploading successfully */

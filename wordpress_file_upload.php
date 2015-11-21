@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.5.0
+Version: 3.6.0
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -342,29 +342,39 @@ function wordpress_file_upload_function($incomingfromhandler) {
 		return $wordpress_file_upload_output."\n";
 	}
 
-//	The section below is executed when using classic upload methods
-	if ( isset( $_POST[$adminerrorcodes] ) ) {
-		$code = $_POST[$adminerrorcodes];
-		if ( $code == "" ) $params['adminerrors'] = "";
-		elseif ( $code == "1" || $code == "2" || $code == "3" ) $params['adminerrors'] = constant('WFU_ERROR_REDIRECTION_ERRORCODE'.$code);
-		else $params['adminerrors'] = WFU_ERROR_REDIRECTION_ERRORCODE0;
-	}
+//  The following code is executed in case of non-ajax uploads to process the files.
+//  Consecutive checks are performed in order to verify and approve the upload of files
+	$wfu_checkpass = true;
 	
-	$unique_id = ( isset($_POST['uniqueuploadid_'.$sid]) ? sanitize_text_field($_POST['uniqueuploadid_'.$sid]) : "" );
-	if ( strlen($unique_id) == 10 ) {
+//  First we test that WP nonce passes the check
+	$wfu_checkpass = ( $wfu_checkpass && isset($_REQUEST["wfu_uploader_nonce"]) && wp_verify_nonce( $_REQUEST["wfu_uploader_nonce"], "wfu-uploader-nonce" ) !== false );
 
+	$unique_id = ( isset($_POST['uniqueuploadid_'.$sid]) ? sanitize_text_field($_POST['uniqueuploadid_'.$sid]) : "" );
+//  Check that upload_id is valid
+	$wfu_checkpass = ( $wfu_checkpass && strlen($unique_id) == 10 );
+
+
+	if ( $wfu_checkpass ) {
+		//process any error messages due to redirection to non-ajax upload
+		if ( isset( $_POST[$adminerrorcodes] ) ) {
+			$code = $_POST[$adminerrorcodes];
+			if ( $code == "" ) $params['adminerrors'] = "";
+			elseif ( $code == "1" || $code == "2" || $code == "3" ) $params['adminerrors'] = constant('WFU_ERROR_REDIRECTION_ERRORCODE'.$code);
+			else $params['adminerrors'] = WFU_ERROR_REDIRECTION_ERRORCODE0;
+		}
+	
 		$params['subdir_selection_index'] = -1;
 		if ( isset( $_POST[$hiddeninput] ) ) $params['subdir_selection_index'] = sanitize_text_field($_POST[$hiddeninput]);
 
 		$wfu_process_file_array = wfu_process_files($params, 'no_ajax');
 		$safe_output = $wfu_process_file_array["general"]['safe_output'];
 		unset($wfu_process_file_array["general"]['safe_output']);
+		//javascript code generated from individual wfu_after_upload_filters is not executed in non-ajax uploads
 		unset($wfu_process_file_array["general"]['js_script']);
 
 		$wfu_process_file_array_str = wfu_encode_array_to_string($wfu_process_file_array);
 		$ProcessUploadComplete_functiondef = 'function(){wfu_ProcessUploadComplete('.$sid.', 1, "'.$wfu_process_file_array_str.'", "no-ajax", "", "", "'.$safe_output.'", ["false", "", "false"]);}';
 		$wordpress_file_upload_output .= '<script type="text/javascript">window.onload='.$ProcessUploadComplete_functiondef.'</script>';
-
 	}
 	
 	$wordpress_file_upload_output .= wfu_post_plugin_actions($params);

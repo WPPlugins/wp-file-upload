@@ -66,13 +66,15 @@ function wfu_ajax_action_callback() {
 	if ( !isset($_REQUEST['session_token']) ) die();
 	$session_token = sanitize_text_field( $_REQUEST["session_token"] );
 	if ( $session_token == "" ) die();
+	check_ajax_referer( 'wfu-uploader-nonce', 'wfu_uploader_nonce' );
 
 /* This section is executed when forceclassic is enabled or when redirection to the classic uploader was performed */
-	if ( isset($_REQUEST['sid']) && isset($_REQUEST['start_time']) ) {
+	if ( isset($_REQUEST['sid']) && isset($_REQUEST['start_time']) && isset($_REQUEST['unique_id']) ) {
 		//this request came from classic non-HTML5 uploader
 		$sid = sanitize_text_field( $_REQUEST["sid"] );
 		if ( $sid == "" ) die();
 		$start_time = sanitize_text_field( $_REQUEST["start_time"] );
+		$unique_id = wfu_sanitize_code($_REQUEST['unique_id']);
 		
 		$_SESSION['wfu_check_refresh_'.$sid] = 'form button pressed';
 		$_SESSION['wfu_start_time_'.$sid] = $start_time;
