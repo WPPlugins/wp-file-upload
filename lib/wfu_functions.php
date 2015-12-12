@@ -377,7 +377,8 @@ function wfu_basedir($path) {
 
 function wfu_path_abs2rel($path) {
 	$abspath_notrailing_slash = substr(ABSPATH, 0, -1);
-	return ( substr($path, 0, 6) == 'ftp://' || substr($path, 0, 7) == 'ftps://' || substr($path, 0, 7) == 'sftp://' ? $path : str_replace($abspath_notrailing_slash, "", $path) );
+//	return ( substr($path, 0, 6) == 'ftp://' || substr($path, 0, 7) == 'ftps://' || substr($path, 0, 7) == 'sftp://' ? $path : str_replace($abspath_notrailing_slash, "", $path) );
+	return ( substr($path, 0, 6) == 'ftp://' || substr($path, 0, 7) == 'ftps://' || substr($path, 0, 7) == 'sftp://' ? $path : substr($path, strlen($abspath_notrailing_slash)) );
 }
 
 function wfu_path_rel2abs($path) {
@@ -1767,17 +1768,17 @@ function wfu_inject_js_code($code){
 
 //********************* Browser Functions ****************************************************************************************************
 
-function wfu_safe_store_browser_actions($action_list) {
+function wfu_safe_store_browser_params($params) {
 	$code = wfu_create_random_string(16);
-	$_SESSION['wfu_browser_actions_safe_storage'][$code] = $action_list;
+	$_SESSION['wfu_browser_actions_safe_storage'][$code] = $params;
 	return $code;
 }
 
-function wfu_get_browser_actions_from_safe($code) {
+function wfu_get_browser_params_from_safe($code) {
 	//sanitize $code
 	$code = wfu_sanitize_code($code);
 	if ( $code == "" ) return false;
-	//return actions from session variable, if exists
+	//return params from session variable, if exists
 	if ( !isset($_SESSION['wfu_browser_actions_safe_storage'][$code]) ) return false;
 	return $_SESSION['wfu_browser_actions_safe_storage'][$code];
 }

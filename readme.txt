@@ -132,6 +132,11 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 
 == Changelog ==
 
+= 3.6.1 =
+* Iptanus Services server for getting version info and other utilities is now secure (https)
+* fixed bug with wfu_path_abs2rel function when ABSPATH is just a slash
+* additional fixes and new features in Professional version
+
 = 3.6.0 =
 * French translation improved
 * correction of minor bug at wfu_functions.php
@@ -531,6 +536,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.6.1 =
+Upgrade to introduce some new features and fix some minor bugs.
 
 = 3.6.0 =
 Upgrade to introduce some new features and fix some minor bugs.

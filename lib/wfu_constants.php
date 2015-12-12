@@ -248,9 +248,9 @@ DEFINE("WFU_HEADERMESSAGECOLORS_STATE11", "#666666,#EEEEEE,#333333");
 //other plugin values
 DEFINE("WFU_RESPONSE_URL", $siteurl.WPFILEUPLOAD_DIR."wfu_response.php");
 DEFINE("WFU_AJAX_URL", $siteurl."/wp-admin/admin-ajax.php");
-DEFINE("WFU_SERVICES_SERVER_URL", 'http://services.iptanus.com');
+DEFINE("WFU_SERVICES_SERVER_URL", 'https://services2.iptanus.com');
 DEFINE("WFU_VERSION_SERVER_URL", WFU_SERVICES_SERVER_URL.'/wp-admin/admin-ajax.php');
-DEFINE("WFU_VERSION_HASH", 'QwtV833qMWJuGbdy7CcNAm4AXxxLEqT6xSKLtVHDpfrydb6gaExZ7LcU9HCYPmU6');
+DEFINE("WFU_VERSION_HASH", '9npWpXMhAQ5e6AGJ5zqbaPxLk9ePD3eSu3WKeN9p89E9wmgL2PHtrqXPzBVpStzh');
 DEFINE("WFU_DOWNLOADER_URL", $siteurl.WPFILEUPLOAD_DIR."wfu_file_downloader.php");
 DEFINE("WFU_PRO_VERSION_URL", 'http://www.iptanus.com/product/wordpress-file-upload-pro/');
 //define images
