@@ -3,7 +3,7 @@ Contributors: nickboss
 Donate link: http://www.iptanus.com/support/wordpress-file-upload
 Tags: ajax, captcha, filter, form, html5, notification, page, plugin, post, redirect, responsive, shortcode, sidebar, upload, widget
 Requires at least: 2.9.2
-Tested up to: 4.3.1
+Tested up to: 4.4.1
 Stable tag: "trunk"
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -131,6 +131,11 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.7.0 =
+* significant code modifications to make the plugin pluggable, invisible to users
+* addition of before and after upload filters
+* correction of small bug in Shortcode Composer of File Viewer
 
 = 3.6.1 =
 * Iptanus Services server for getting version info and other utilities is now secure (https)
@@ -536,6 +541,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.7.0 =
+Upgrade to introduce some new features and fix some minor bugs.
 
 = 3.6.1 =
 Upgrade to introduce some new features and fix some minor bugs.

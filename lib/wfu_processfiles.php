@@ -171,15 +171,27 @@ function wfu_process_files($params, $method) {
 			$filter_error_message = '';
 			$filter_admin_message = '';
 			if ( $file_unique_id != '' && !$filedata_previously_defined ) {
+				/* store file data and upload result to filemap session array 
+				   for use by after_upload filters */
+				if ( !isset($_SESSION["filedata_".$unique_id]) ) $_SESSION["filedata_".$unique_id] = array();
+				$real_file_index = $single_file_index;
+				if ( $single_file_index == -1 ) $real_file_index = $i;
+				// get correct file size
+				if ( $only_check ) $filesize = $fileprops['size'];
+				else $filesize = filesize($fileprops['tmp_name']);
+				$_SESSION["filedata_".$unique_id][$real_file_index] = array(
+					"file_unique_id"	=> $file_unique_id,
+					"original_filename"	=> $only_filename,
+					"filesize" 			=> $filesize,
+				);
+				// prepare parameters for wfu_before_file_check filter
 				$changable_data['file_path'] = $target_path;
 				$changable_data['user_data'] = $userdata_fields;
 				$changable_data['error_message'] = $filter_error_message;
 				$changable_data['admin_message'] = $filter_admin_message;
 				$additional_data['shortcode_id'] = $sid;
 				$additional_data['file_unique_id'] = $file_unique_id;
-				// correct file size in case of checking of file
-				if ( $only_check ) $additional_data['file_size'] = $fileprops['size'];
-				else $additional_data['file_size'] = filesize($fileprops['tmp_name']);
+				$additional_data['file_size'] = $filesize;
 				$additional_data['user_id'] = $user->ID;
 				$additional_data['page_id'] = $params["pageid"];
 				$ret_data = apply_filters('wfu_before_file_check', $changable_data, $additional_data);
@@ -499,7 +511,7 @@ function wfu_process_files($params, $method) {
 					$file_output['admin_messages'] = wfu_join_strings("<br />", $file_output['admin_messages'], WFU_WARNING_ADMIN_FILE_SUSPICIOUS.$check['proper_filename']);
 				}
 			}
-			// run any wfu_after_file_complete filters to make any last file checks and accept or reject it
+			// run any wfu_after_file_loaded filters to make any last file checks and accept or reject it
 			if ( $file_finished_successfully ) {
 				$filter_error_message = '';
 				$filter_admin_message = '';
@@ -508,6 +520,10 @@ function wfu_process_files($params, $method) {
 				$additional_data['file_unique_id'] = $file_unique_id;
 				$additional_data['file_path'] = $target_path;
 				$additional_data['shortcode_id'] = $sid;
+				$ret_data = apply_filters('wfu_after_file_loaded', $changable_data, $additional_data);
+				//this is a call to wfu_after_file_complete filters, which is
+				//the old name of wfu_after_file_loaded filters, for maintaining
+				//backward compatibility
 				$ret_data = apply_filters('wfu_after_file_complete', $changable_data, $additional_data);
 				$filter_error_message = $ret_data['error_message'];
 				$filter_admin_message = $ret_data['admin_message'];
@@ -610,6 +626,18 @@ function wfu_process_files($params, $method) {
 		if ( ( $params["medialink"] == "true" || $params["postlink"] == "true" ) && $file_finished_successfully && !$ignore_server_actions ) {
 			$pageid = ( $params["postlink"] == "true" ? $params['pageid'] : 0 );
 			wfu_process_media_insert($target_path, $pageid);
+		}
+
+		/* store final file data and upload result to filemap session array for
+		   use by after_upload filters */
+		$real_file_index = $single_file_index;
+		if ( $single_file_index == -1 ) $real_file_index = $i;
+		if ( ( $file_finished_successfully || $file_finished_unsuccessfully ) && isset($_SESSION["filedata_".$unique_id][$real_file_index]) && !$ignore_server_actions ) {
+			$_SESSION["filedata_".$unique_id][$real_file_index]["filepath"] = $target_path;
+			$_SESSION["filedata_".$unique_id][$real_file_index]["user_data"] = $userdata_fields;
+			$_SESSION["filedata_".$unique_id][$real_file_index]["upload_result"] = $file_output['message_type'];
+			$_SESSION["filedata_".$unique_id][$real_file_index]["message"] = $file_output['message'];
+			$_SESSION["filedata_".$unique_id][$real_file_index]["admin_messages"] = $file_output['admin_messages'];
 		}
 	}
 

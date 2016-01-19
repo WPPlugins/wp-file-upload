@@ -90,7 +90,7 @@ function wfu_sanitize_code($code) {
 }
 
 function wfu_sanitize_int($code) {
-	return preg_replace("/[^0-9]/", "", $code);
+	return preg_replace("/[^0-9+\-]/", "", $code);
 }
 
 function wfu_sanitize_tag($code) {

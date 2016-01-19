@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.6.1
+Version: 3.7.0
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -61,6 +61,8 @@ add_action('plugins_loaded', 'wordpress_file_upload_update_db_check');
 //ajax actions
 add_action('wp_ajax_wfu_ajax_action', 'wfu_ajax_action_callback');
 add_action('wp_ajax_nopriv_wfu_ajax_action', 'wfu_ajax_action_callback');
+add_action('wp_ajax_wfu_ajax_action_ask_server', 'wfu_ajax_action_ask_server');
+add_action('wp_ajax_nopriv_wfu_ajax_action_ask_server', 'wfu_ajax_action_ask_server');
 add_action('wp_ajax_wfu_ajax_action_send_email_notification', 'wfu_ajax_action_send_email_notification');
 add_action('wp_ajax_nopriv_wfu_ajax_action_send_email_notification', 'wfu_ajax_action_send_email_notification');
 add_action('wp_ajax_wfu_ajax_action_notify_wpfilebase', 'wfu_ajax_action_notify_wpfilebase');
@@ -77,6 +79,9 @@ add_action('wp_ajax_wfu_ajax_action_get_historylog_page', 'wfu_ajax_action_get_h
 wfu_include_lib();
 //widget
 add_action( 'widgets_init', 'register_wfu_widget' );
+//register internal filter that is executed before upload for classic uploader
+add_filter("_wfu_before_upload", "wfu_classic_before_upload_handler", 10, 2);
+
 
 function register_wfu_widget() {
     register_widget( 'WFU_Widget' );
@@ -247,6 +252,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 		$ajax_params['params_index'] = $params_index;
 		$ajax_params['debugmode'] = $params["debugmode"];
 		$ajax_params['is_admin'] = ( $plugin_upload_user_role == 'administrator' ? "true" : "false" );
+		$ajax_params["has_filters"] = ( has_filter("wfu_before_upload") ? "true" : "false" );
 		$ajax_params["error_header"] = $params["errormessage"];
 		$ajax_params["fail_colors"] = $params["failmessagecolors"];
 
@@ -311,7 +317,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 
 	/* Pass constants to javascript and run plugin post-load actions */
 	$consts = wfu_set_javascript_constants();
-	$handler = 'function() { wfu_Initialize_Consts("'.$consts.'"); wfu_plugin_load_action('.$sid.'); }';
+	$handler = 'function() { wfu_Initialize_Consts("'.$consts.'"); wfu_Load_Code_Connectors('.$sid.'); wfu_plugin_load_action('.$sid.'); }';
 	$wordpress_file_upload_output .= "\n\t".'<script type="text/javascript">if(window.addEventListener) { window.addEventListener("load", '.$handler.', false); } else if(window.attachEvent) { window.attachEvent("onload", '.$handler.'); } else { window["onload"] = '.$handler.'; }</script>';
 	$wordpress_file_upload_output .= '</div>';
 //	$wordpress_file_upload_output .= '<div>';
@@ -371,9 +377,13 @@ function wordpress_file_upload_function($incomingfromhandler) {
 		unset($wfu_process_file_array["general"]['safe_output']);
 		//javascript code generated from individual wfu_after_upload_filters is not executed in non-ajax uploads
 		unset($wfu_process_file_array["general"]['js_script']);
+		$js_script_enc = "";
+		//execute after upload filters
+		$ret = wfu_execute_after_upload_filters($sid, $unique_id);
+		if ( $ret["js_script"] != "" ) $js_script_enc = wfu_plugin_encode_string($ret["js_script"]);
 
 		$wfu_process_file_array_str = wfu_encode_array_to_string($wfu_process_file_array);
-		$ProcessUploadComplete_functiondef = 'function(){wfu_ProcessUploadComplete('.$sid.', 1, "'.$wfu_process_file_array_str.'", "no-ajax", "", "", "'.$safe_output.'", ["false", "", "false"]);}';
+		$ProcessUploadComplete_functiondef = 'function(){wfu_ProcessUploadComplete('.$sid.', 1, "'.$wfu_process_file_array_str.'", "no-ajax", "", "", "'.$safe_output.'", ["false", "", "false"], "fileupload", "'.$js_script_enc.'");}';
 		$wordpress_file_upload_output .= '<script type="text/javascript">window.onload='.$ProcessUploadComplete_functiondef.'</script>';
 	}
 	
@@ -416,6 +426,38 @@ function wfu_get_subfolders_paths($params) {
 	}
 
 	return $subfolder_paths;
+}
+
+function wfu_classic_before_upload_handler($ret, $attr) {
+	//run only if start_time exists in $_REQUEST parameters
+	if ( !isset($_REQUEST['start_time']) ) return $ret;
+	if ( $ret["status"] == "die" ) return $ret;
+	$start_time = sanitize_text_field( $_REQUEST["start_time"] );
+	$sid = $attr["sid"];
+	if ( $sid == "" ) {
+		$ret["status"] = "die";
+		return $ret;
+	}
+	if ( $ret["status"] != "error" ) {
+		$ret["status"] = "success";
+		$_SESSION['wfu_check_refresh_'.$sid] = 'form button pressed';
+		$_SESSION['wfu_start_time_'.$sid] = $start_time;
+	}
+	return $ret;
+}
+
+function wfu_execute_after_upload_filters($sid, $unique_id) {
+	//apply internal filters from extensions
+	$ret = array( "echo" => "" );
+	$files = array();
+	if ( isset($_SESSION["filedata_".$unique_id]) ) $files = $_SESSION["filedata_".$unique_id];
+	$attr = array( "sid" => $sid, "unique_id" => $unique_id, "files" => $files );
+	$ret = apply_filters("_wfu_after_upload", $ret, $attr);
+	//then apply any custom filters created by admin
+	$echo_str = "";
+	$ret = array( "js_script" => "" );
+	$ret = apply_filters("wfu_after_upload", $ret, $attr);
+	return $ret;
 }
 
 ?>

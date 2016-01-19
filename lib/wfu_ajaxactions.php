@@ -1,6 +1,5 @@
 <?php
 
-
 function wfu_ajax_action_send_email_notification() {
 	$user = wp_get_current_user();
 	if ( 0 == $user->ID ) $is_admin = false;
@@ -62,27 +61,70 @@ function wfu_ajax_action_send_email_notification() {
 	die("wfu_fileupload_success::".$sout.":".wfu_encode_array_to_string($params_output_array)); 
 }
 
+function wfu_ajax_action_ask_server() {
+	if ( !isset($_REQUEST['session_token']) || !isset($_REQUEST['sid']) || !isset($_REQUEST['unique_id']) ) die();
+	$session_token = sanitize_text_field( $_REQUEST["session_token"] );
+	$sid = sanitize_text_field( $_REQUEST["sid"] );
+	$unique_id = wfu_sanitize_code($_REQUEST['unique_id']);
+	if ( $session_token == "" ) die();
+	//check referrer using Wordpress nonces and server sessions to avoid CSRF attacks
+	check_ajax_referer( 'wfu-uploader-nonce', 'wfu_uploader_nonce' );
+	if ( $_SESSION["wfu_token_".$sid] != $session_token ) die();
+	
+	//prepare parameters for before-upload filters
+	$ret = array( "status" => "", "echo" => "" );
+	//retrieve file names and sizes from request parameters
+	$filenames_raw = ( isset($_REQUEST['filenames']) ? $_REQUEST['filenames'] : "" );
+	$filenames = array();
+	if ( trim($filenames_raw) != "" ) $filenames = explode(";", $filenames_raw);
+	foreach ( $filenames as $ind => $filename ) $filenames[$ind] = esc_attr(wfu_plugin_decode_string(trim($filename)));
+	$filesizes_raw = ( isset($_REQUEST['filesizes']) ? $_REQUEST['filesizes'] : "" );
+	$filesizes = array();
+	if ( trim($filesizes_raw) != "" ) $filesizes = explode(";", $filesizes_raw);
+	foreach ( $filesizes as $ind => $filesize ) $filesizes[$ind] = wfu_sanitize_int($filesize);
+	$files = array();
+	foreach ( $filenames as $ind => $filename ) {
+		$filesize = "";
+		if ( isset($filesizes[$ind]) ) $filesize = $filesizes[$ind];
+		array_push($files, array( "filename" => $filename, "filesize" => $filesize ));
+	}
+	$attr = array( "sid" => $sid, "unique_id" => $unique_id, "files" => $files );
+	//execute before upload filters
+	$echo_str = "";
+	//first execute any custom filters created by admin
+	if ( has_filter("wfu_before_upload") ) {
+		$changable_data = array( "error_message" => "", "js_script" => "" );
+		$changable_data = apply_filters("wfu_before_upload", $changable_data, $attr);
+		if ( $changable_data["error_message"] == "" ) $ret["status"] = "success";
+		else {
+			$ret["status"] = "error";
+			$echo_str .= "CBUV[".$changable_data["error_message"]."]";
+		}
+		if ( $changable_data["js_script"] != "" ) $echo_str .= "CBUVJS[".$changable_data["js_script"]."]";
+	}
+	//then execute internal filters of extensions
+	$ret = apply_filters("_wfu_before_upload", $ret, $attr);
+	$echo_str .= $ret["echo"];
+	//in case that no filters were executed, because $ret["status"] is
+	//empty, then this call to wfu_ajax_action_ask_server was erroneous
+	if ( $ret["status"] == "" )	$ret["status"] = "die";
+	//create an internal flag stored in session regarding the status of this
+	//upload, that will be used to verify or not the upload
+	if ( $ret["status"] == "success" ) $_SESSION["wfu_uploadstatus_".$attr["unique_id"]] = 1;
+	else $_SESSION["wfu_uploadstatus_".$attr["unique_id"]] = 0;
+	
+	if ( $ret["status"] == "success" || $ret["status"] == "error" )
+		echo "wfu_askserver_".$ret["status"].":".$echo_str;
+	
+	die();
+}
+
 function wfu_ajax_action_callback() {
 	if ( !isset($_REQUEST['session_token']) ) die();
 	$session_token = sanitize_text_field( $_REQUEST["session_token"] );
 	if ( $session_token == "" ) die();
 	check_ajax_referer( 'wfu-uploader-nonce', 'wfu_uploader_nonce' );
 
-/* This section is executed when forceclassic is enabled or when redirection to the classic uploader was performed */
-	if ( isset($_REQUEST['sid']) && isset($_REQUEST['start_time']) && isset($_REQUEST['unique_id']) ) {
-		//this request came from classic non-HTML5 uploader
-		$sid = sanitize_text_field( $_REQUEST["sid"] );
-		if ( $sid == "" ) die();
-		$start_time = sanitize_text_field( $_REQUEST["start_time"] );
-		$unique_id = wfu_sanitize_code($_REQUEST['unique_id']);
-		
-		$_SESSION['wfu_check_refresh_'.$sid] = 'form button pressed';
-		$_SESSION['wfu_start_time_'.$sid] = $start_time;
-
-		die("wfu_response_success:");
-	}
-	
-/* This section is executed when normal HTML5 upload is performed */
 	if ( !isset($_REQUEST['params_index']) ) die();
 	
 	$params_index = sanitize_text_field( $_REQUEST["params_index"] );
@@ -121,14 +163,27 @@ function wfu_ajax_action_callback() {
 	$unique_id = ( isset($_POST['uniqueuploadid_'.$sid]) ? sanitize_text_field($_POST['uniqueuploadid_'.$sid]) : "" );
 	if ( strlen($unique_id) != 10 ) die('force_errorabort_code');
 	
+	//if before upload actions have been executed and they have rejected the 
+	//upload, but for some reason (hack attempt) the upload continued, then
+	//terminate it
+	if ( isset($_SESSION["wfu_uploadstatus_".$unique_id]) && $_SESSION["wfu_uploadstatus_".$unique_id] == 0 ) die('force_errorabort_code');
+	
 	//if upload has finished then perform post upload actions
 	if ( isset($_POST["upload_finished"]) && $_POST["upload_finished"] === "1" ) {
-		die("success");
+		//execute after upload filters
+		$ret = wfu_execute_after_upload_filters($sid, $unique_id);
+		if ( $ret["js_script"] != "" ) $echo_str = "CBUVJS[".$ret["js_script"]."]";
+		die($echo_str);
 	}
 	
 	$params_str = get_option('wfu_params_'.$arr['unique_id']);
 	$params = wfu_decode_array_from_string($params_str);
 
+	//apply filters to determine if the upload will continue or stop
+	$ret = array( "status" => "", "echo" => "" );
+	$attr = array( "sid" => $sid, "unique_id" => $unique_id, "params" => $params );
+	$ret = apply_filters("_wfu_pre_upload_check", $ret, $attr);
+	if ( $ret["status"] == "die" ) die($ret["echo"]);
 
 	//if this is the first pass of an upload attempt then perform pre-upload actions
 	if ( !isset($_SESSION['wfu_upload_first_pass_'.$unique_id]) || $_SESSION['wfu_upload_first_pass_'.$unique_id] != 'true' ) {

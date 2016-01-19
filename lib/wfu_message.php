@@ -30,7 +30,9 @@ function wfu_prepare_message_block_skeleton($sid, $styles, $test) {
 	$header_styles["State10"]['message'] = WFU_UPLOAD_STATE10;
 	$header_styles["State11"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE11);
 	$header_styles["State11"]['message'] = WFU_UPLOAD_STATE11;
-	$ExposedStateIndex = array("0", "1", "2", "3", "4", "5", "5_singlefile", "6", "7", "7_singlefile", "8", "11");
+	$header_styles["State12"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE12);
+	$header_styles["State12"]['message'] = WFU_UPLOAD_STATE12;
+	$ExposedStateIndex = array("0", "1", "2", "3", "4", "5", "5_singlefile", "6", "7", "7_singlefile", "8", "11", "12");
 
 	/* set general variables */
 	$messageblock_main = 'wfu_messageblock_'.$sid;
