@@ -10,7 +10,7 @@ function wfu_view_log($page = 1, $only_table_rows = false) {
 	if ( !current_user_can( 'manage_options' ) ) return;
 	//get log data from database
 	$files_total = $wpdb->get_var('SELECT COUNT(idlog) FROM '.$table_name1);
-	$filerecs = $wpdb->get_results('SELECT * FROM '.$table_name1.' ORDER BY date_from DESC'.( WFU_HISTORYLOG_TABLE_MAXROWS > 0 ? ' LIMIT '.WFU_HISTORYLOG_TABLE_MAXROWS.' OFFSET '.(($page - 1) * (int)WFU_HISTORYLOG_TABLE_MAXROWS) : '' ));
+	$filerecs = $wpdb->get_results('SELECT * FROM '.$table_name1.' ORDER BY date_from DESC'.( WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS") > 0 ? ' LIMIT '.WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS").' OFFSET '.(($page - 1) * (int)WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS")) : '' ));
 
 	$echo_str = "";
 	if ( !$only_table_rows ) {
@@ -20,8 +20,8 @@ function wfu_view_log($page = 1, $only_table_rows = false) {
 		$echo_str .= wfu_generate_dashboard_menu("\n\t\t", "View Log");
 		$echo_str .= "\n\t".'<div style="position:relative;">';
 		$echo_str .= wfu_add_loading_overlay("\n\t\t", "historylog");
-		if ( WFU_HISTORYLOG_TABLE_MAXROWS > 0 ) {
-			$pages = ceil($files_total / WFU_HISTORYLOG_TABLE_MAXROWS);
+		if ( WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS") > 0 ) {
+			$pages = ceil($files_total / WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS"));
 			$echo_str .= wfu_add_pagination_header("\n\t\t", "historylog", 1, $pages);
 		}
 		$echo_str .= "\n\t\t".'<table id="wfu_historylog_table" class="wp-list-table widefat fixed striped">';
@@ -54,7 +54,7 @@ function wfu_view_log($page = 1, $only_table_rows = false) {
 	$deletedfiles = array();
 	$filecodes = array();
 	$time0 = strtotime("0000-00-00 00:00:00");
-	$i = ($page - 1) * (int)WFU_HISTORYLOG_TABLE_MAXROWS;
+	$i = ($page - 1) * (int)WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS");
 	foreach ( $filerecs as $filerec ) {
 		$remarks = '';
 		$filepath = ABSPATH;

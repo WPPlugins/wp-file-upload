@@ -56,7 +56,7 @@ function wfu_ajax_action_send_email_notification() {
 	}
 
 	/* construct safe output */
-	$sout = "0;".WFU_DEFAULTMESSAGECOLORS.";0";
+	$sout = "0;".WFU_VAR("WFU_DEFAULTMESSAGECOLORS").";0";
 
 	die("wfu_fileupload_success::".$sout.":".wfu_encode_array_to_string($params_output_array)); 
 }
@@ -461,7 +461,7 @@ function wfu_ajax_action_get_historylog_page() {
 	if ( !isset($_POST['token']) || !isset($_POST['page']) ) die();
 	check_ajax_referer( 'wfu-historylog-page', 'token' );
 	if ( !current_user_can( 'manage_options' ) ) die();
-	if ( WFU_HISTORYLOG_TABLE_MAXROWS <= 0 ) die();
+	if ( WFU_VAR("WFU_HISTORYLOG_TABLE_MAXROWS") <= 0 ) die();
 	
 	$page = wfu_sanitize_int($_POST['page']);
 	$rows = wfu_view_log($page, true);

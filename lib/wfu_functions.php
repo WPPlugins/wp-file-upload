@@ -319,6 +319,11 @@ function wfu_decode_plugin_options($encoded_options) {
 	return $plugin_options;
 }
 
+function WFU_VAR($varname) {
+	if ( !isset($GLOBALS["WFU_GLOBALS"][$varname]) ) return false;
+	return $GLOBALS["WFU_GLOBALS"][$varname][3];
+}
+
 function wfu_get_plugin_version() {
 	$plugin_data = get_plugin_data(WPFILEUPLOAD_PLUGINFILE);
 	return $plugin_data['Version'];

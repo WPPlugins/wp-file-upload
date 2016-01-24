@@ -11,7 +11,7 @@ function wfu_browse_files($basedir_code) {
 	//first decode basedir_code
 	$basedir = wfu_get_filepath_from_safe($basedir_code);
 	//clean session array holding dir and file paths if it is too big
-	if ( isset($_SESSION['wfu_filepath_safe_storage']) && count($_SESSION['wfu_filepath_safe_storage']) > WFU_PHP_ARRAY_MAXLEN ) $_SESSION['wfu_filepath_safe_storage'] = array();
+	if ( isset($_SESSION['wfu_filepath_safe_storage']) && count($_SESSION['wfu_filepath_safe_storage']) > WFU_VAR("WFU_PHP_ARRAY_MAXLEN") ) $_SESSION['wfu_filepath_safe_storage'] = array();
 	
 	//extract sort info from basedir
 	$sort = "";

@@ -2,35 +2,35 @@
 
 function wfu_prepare_message_block_skeleton($sid, $styles, $test) {
 	/* Prepare header styles for all upload states */
-	$header_styles["State0"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE0);
+	$header_styles["State0"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE0"));
 	$header_styles["State0"]['message'] = WFU_UPLOAD_STATE0;
-	$header_styles["State1"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE1);
+	$header_styles["State1"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE1"));
 	$header_styles["State1"]['message'] = WFU_UPLOAD_STATE1;
-	$header_styles["State2"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE2);
+	$header_styles["State2"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE2"));
 	$header_styles["State2"]['message'] = WFU_UPLOAD_STATE2;
-	$header_styles["State3"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE3);
+	$header_styles["State3"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE3"));
 	$header_styles["State3"]['message'] = WFU_UPLOAD_STATE3;
-	$header_styles["State4"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE4);
+	$header_styles["State4"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE4"));
 	$header_styles["State4"]['message'] = WFU_UPLOAD_STATE4;
-	$header_styles["State5"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE5);
+	$header_styles["State5"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE5"));
 	$header_styles["State5"]['message'] = WFU_UPLOAD_STATE5;
-	$header_styles["State5_singlefile"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE5);
+	$header_styles["State5_singlefile"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE5"));
 	$header_styles["State5_singlefile"]['message'] = WFU_UPLOAD_STATE5_SINGLEFILE;
-	$header_styles["State6"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE6);
+	$header_styles["State6"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE6"));
 	$header_styles["State6"]['message'] = WFU_UPLOAD_STATE6;
-	$header_styles["State7"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE7);
+	$header_styles["State7"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE7"));
 	$header_styles["State7"]['message'] = WFU_UPLOAD_STATE7;
-	$header_styles["State7_singlefile"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE7);
+	$header_styles["State7_singlefile"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE7"));
 	$header_styles["State7_singlefile"]['message'] = WFU_UPLOAD_STATE7_SINGLEFILE;
-	$header_styles["State8"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE8);
+	$header_styles["State8"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE8"));
 	$header_styles["State8"]['message'] = WFU_UPLOAD_STATE8;
-	$header_styles["State9"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE9);
+	$header_styles["State9"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE9"));
 	$header_styles["State9"]['message'] = WFU_UPLOAD_STATE9;
-	$header_styles["State10"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE10);
+	$header_styles["State10"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE10"));
 	$header_styles["State10"]['message'] = WFU_UPLOAD_STATE10;
-	$header_styles["State11"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE11);
+	$header_styles["State11"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE11"));
 	$header_styles["State11"]['message'] = WFU_UPLOAD_STATE11;
-	$header_styles["State12"] = wfu_prepare_message_colors(WFU_HEADERMESSAGECOLORS_STATE12);
+	$header_styles["State12"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE12"));
 	$header_styles["State12"]['message'] = WFU_UPLOAD_STATE12;
 	$ExposedStateIndex = array("0", "1", "2", "3", "4", "5", "5_singlefile", "6", "7", "7_singlefile", "8", "11", "12");
 
@@ -67,7 +67,7 @@ function wfu_prepare_message_block_skeleton($sid, $styles, $test) {
 	$file_count = ( $test ? 2 : 1);
 	for ($ii = 1; $ii <= $file_count; $ii++) {
 		if ( $test ) {
-			$file_props = wfu_prepare_message_colors(WFU_TESTMESSAGECOLORS);
+			$file_props = wfu_prepare_message_colors(WFU_VAR("WFU_TESTMESSAGECOLORS"));
 			$file_id = $ii;
 			$filenumber_display = "";
 			$fileheader_color = $file_props['color'];

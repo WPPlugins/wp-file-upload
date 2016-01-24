@@ -25,7 +25,7 @@ function wfu_process_files($params, $method) {
 	$success_count = 0;
 	$warning_count = 0;
 	$error_count = 0;
-	$default_colors = wfu_prepare_message_colors(WFU_DEFAULTMESSAGECOLORS);
+	$default_colors = wfu_prepare_message_colors(WFU_VAR("WFU_DEFAULTMESSAGECOLORS"));
 	$notify_only_filename_list = "";
 	$notify_target_path_list = "";
 	$notify_attachment_list = "";
@@ -727,7 +727,7 @@ function wfu_process_files($params, $method) {
 	else $params_output_array["general"]['state'] = 8;
 
 	/* construct safe output */
-	$sout = $params_output_array["general"]['state'].";".WFU_DEFAULTMESSAGECOLORS.";".$files_count;
+	$sout = $params_output_array["general"]['state'].";".WFU_VAR("WFU_DEFAULTMESSAGECOLORS").";".$files_count;
 	for ($i = 0; $i < $files_count; $i++) {
 		$sout .= ";".wfu_plugin_encode_string($file_output['message_type']);
 		$sout .= ",".wfu_plugin_encode_string($file_output['header']);

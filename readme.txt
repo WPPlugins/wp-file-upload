@@ -132,6 +132,9 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 
 == Changelog ==
 
+= 3.7.1 =
+* internal code modifications and slight bug corrections
+
 = 3.7.0 =
 * significant code modifications to make the plugin pluggable, invisible to users
 * addition of before and after upload filters
@@ -541,6 +544,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.7.1 =
+Upgrade to fix some minor bugs.
 
 = 3.7.0 =
 Upgrade to introduce some new features and fix some minor bugs.
