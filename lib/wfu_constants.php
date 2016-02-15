@@ -52,6 +52,7 @@ DEFINE("WFU_ERROR_FILE_PARTIAL", __("Upload failed! The uploaded file was only p
 DEFINE("WFU_ERROR_FILE_NOTHING", __("Upload failed! No file was uploaded.", "wp-file-upload"));
 DEFINE("WFU_ERROR_FILE_WRITE", __("Upload failed! Failed to write file to disk.", "wp-file-upload"));
 DEFINE("WFU_ERROR_FILE_MOVE", __("Upload failed! Error occured while moving temporary file. Please contact administrator.", "wp-file-upload"));
+DEFINE("WFU_ERROR_FILE_CANCELLED", __("Upload cancelled!", "wp-file-upload"));
 DEFINE("WFU_ERROR_UPLOAD_STOPPED", __("Upload failed! A PHP extension stopped the file upload. PHP does not provide a way to ascertain which extension caused the file upload to stop; examining the list of loaded extensions with phpinfo() may help.", "wp-file-upload"));
 DEFINE("WFU_ERROR_UPLOAD_FAILED_WHILE", __("Upload failed! Error occured while attemting to upload the file.", "wp-file-upload"));
 DEFINE("WFU_ERROR_UPLOAD_FAILED", __("Upload failed!", "wp-file-upload"));
@@ -158,6 +159,8 @@ DEFINE("WFU_MESSAGE_CAPTCHA_REFRESHING", __("refreshing...", "wp-file-upload"));
 DEFINE("WFU_MESSAGE_CAPTCHA_OK", __("correct captcha", "wp-file-upload"));
 DEFINE("WFU_CONFIRMBOX_CAPTION", __("click to continue the upload", "wp-file-upload"));
 DEFINE("WFU_BROWSER_DELETEFILE_PROMPT", __("Are you sure you want to delete this file?", "wp-file-upload"));
+DEFINE("WFU_CANCEL_UPLOAD_PROMPT", __("Are you sure that you want to cancel the upload?", "wp-file-upload"));
+DEFINE("WFU_FILE_CANCEL_HINT", __("cancel upload of this file", "wp-file-upload"));
 DEFINE("WFU_UPLOAD_STATE0", __("Upload in progress", "wp-file-upload"));
 DEFINE("WFU_UPLOAD_STATE1", __("Upload in progress with warnings!", "wp-file-upload"));
 DEFINE("WFU_UPLOAD_STATE2", __("Upload in progress but some files already failed!", "wp-file-upload"));
@@ -285,6 +288,7 @@ DEFINE("WFU_IMAGE_ADMIN_SUBFOLDER_LOADING", $siteurl.WPFILEUPLOAD_DIR.'images/re
 DEFINE("WFU_IMAGE_SIMPLE_PROGBAR", $siteurl.WPFILEUPLOAD_DIR.'images/progbar.gif');
 DEFINE("WFU_IMAGE_OVERLAY_EDITOR", $siteurl.WPFILEUPLOAD_DIR.'images/pencil.svg');
 DEFINE("WFU_IMAGE_OVERLAY_LOADING", $siteurl.WPFILEUPLOAD_DIR.'images/loading_icon.gif');
+DEFINE("WFU_IMAGE_FILE_CANCEL", $siteurl.WPFILEUPLOAD_DIR.'images/cancel_16.png');
 DEFINE("WFU_IMAGE_VERSION_COMPARISON", $siteurl.WPFILEUPLOAD_DIR.'images/Version Comparison.png');
 
 function wfu_set_javascript_constants() {
@@ -299,6 +303,8 @@ function wfu_set_javascript_constants() {
 		"adminmessage_unknown" => WFU_FAILMESSAGE_DETAILS,
 		"message_timelimit" => WFU_ERROR_FILE_PHP_TIME,
 		"message_admin_timelimit" => WFU_ERROR_ADMIN_FILE_PHP_TIME,
+		"cancel_upload_prompt" => WFU_CANCEL_UPLOAD_PROMPT,
+		"file_cancelled" => WFU_ERROR_FILE_CANCELLED,
 		"jsonparse_filemessage" => WFU_ERROR_JSONPARSE_FILEMESSAGE,
 		"jsonparse_message" => WFU_ERROR_JSONPARSE_MESSAGE,
 		"jsonparse_adminmessage" => WFU_ERROR_JSONPARSE_ADMINMESSAGE,
@@ -309,7 +315,7 @@ function wfu_set_javascript_constants() {
 		"fail_colors" => WFU_VAR("WFU_FAILMESSAGECOLORS"),
 		"max_time_limit" => WFU_MAX_TIME_LIMIT,
 		"response_url" => WFU_RESPONSE_URL,
-		"ajax_url" => WFU_AJAX_URL,
+		"ajax_url" => wfu_ajaxurl(),
 		"wfu_pageexit_prompt" => WFU_PAGEEXIT_PROMPT,
 		"wfu_subdir_typedir" => WFU_SUBDIR_TYPEDIR
 	);

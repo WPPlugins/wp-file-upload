@@ -625,7 +625,7 @@ function wfu_process_files($params, $method) {
 		/* add file to Media or attach file to current post if any of these options is activated and the file has finished uploading successfully */
 		if ( ( $params["medialink"] == "true" || $params["postlink"] == "true" ) && $file_finished_successfully && !$ignore_server_actions ) {
 			$pageid = ( $params["postlink"] == "true" ? $params['pageid'] : 0 );
-			wfu_process_media_insert($target_path, $pageid);
+			wfu_process_media_insert($target_path, $userdata_fields, $pageid);
 		}
 
 		/* store final file data and upload result to filemap session array for

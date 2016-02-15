@@ -1203,6 +1203,20 @@ function wfu_attribute_definitions() {
 			"help"		=> "This is the message that will be shown while file is uploading."
 		),
 		array(
+			"name"		=> "Required Fields Suffix",
+			"attribute"	=> "requiredlabel",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_USERDATA_REQUIREDLABEL,
+			"mode"		=> "free",
+			"category"	=> "labels",
+			"subcategory"	=> "Other Labels",
+			"parent"	=> "",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "This is the keyword that shows up next to user field labels in order to denote that they are required."
+		),
+		array(
 			"name"		=> "Notify by Email",
 			"attribute"	=> "notify",
 			"type"		=> "onoff",

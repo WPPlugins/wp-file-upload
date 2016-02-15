@@ -663,4 +663,19 @@ function wfu_delete_shortcode($data) {
 	return $res;
 }
 
+function wfu_media_editor_properties() {
+	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
+	if ( $plugin_options["mediacustom"] != "1" ) return;
+	
+	$post = get_post();
+	$meta = wp_get_attachment_metadata( $post->ID );
+	
+	$echo_str = "";
+	if ( isset($meta["WFU User Data"]) && is_array($meta["WFU User Data"]) ) {
+		foreach ( $meta["WFU User Data"] as $label => $value )
+			$echo_str .= '<div class="misc-pub-section misc-pub-userdata">'.$label.': <strong>'.$value.'</strong></div>';
+	}
+	echo $echo_str;
+}
+
 ?>

@@ -128,7 +128,7 @@ function wfu_prepare_textbox_block($params, $additional_params, $occurrence_inde
 	elseif ( $widths["filename"] != "" ) $styles .= 'width: '.$widths["filename"].'; ';
 	if ( $heights["filename"] != "" ) $styles .= 'height: '.$heights["filename"].'; ';
 	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	$textbox_item["line1"] = '<input type="text" id="'.$textfile.'" class="file_input_textbox"'.$styles.' readonly="readonly"/>';
+	$textbox_item["line1"] = '<input type="text" id="'.$textfile.'" class="file_input_textbox"'.$styles.' readonly="readonly" />';
 
 	return $textbox_item;
 }
@@ -303,7 +303,7 @@ function wfu_prepare_userdata_block($params, $additional_params, $occurrence_ind
 	if ( $heights["userdata_value"] != "" ) $styles3 .= 'height: '.$heights["userdata_value"].'; ';
 	if ( $styles3 != "" ) $styles3 = ' style="'.$styles3.'"';
 	$i = 1;
-	$label_template = '<label id="userdata_[sid]_label_[key]" for="userdata_[sid]_field_[key]" class="file_userdata_label"'.$styles2.'>[label]</label>';
+	$label_template = '<label id="userdata_[sid]_label_[key]" for="userdata_[sid]_field_[key]" class="file_userdata_label"'.$styles2.'>[label]</label><style>#userdata_[sid]_label_[key]:after { content: \'[labelafter]\'; }</style>';
 	$hint_template = '<div id="userdata_[sid]_hint_[key]" class="file_userdata_hint" style="display:none;" onclick="document.getElementById(\'userdata_[sid]_field_[key]\').focus();">empty</div>';
 	foreach ($params["userdata_fields"] as $userdata_key => $userdata_field) {
 		//show only fields belonging to $occurrence_index
@@ -321,18 +321,18 @@ function wfu_prepare_userdata_block($params, $additional_params, $occurrence_ind
 			elseif ( $userdata_field["labelposition"] == "bottom" ) $template = $template.'<br />'.$label_template;
 			elseif ( $userdata_field["labelposition"] != "none" ) $template = $label_template.$template;
 			//apply template data to templates
-			$template = wfu_userdata_apply_template($template, $userdata_field);
-			$hint_html = wfu_userdata_apply_template($hint_template, $userdata_field);
-			$init_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["init_code"], $userdata_field);
-			$value_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["value_code"], $userdata_field);
-			$lock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["lock_code"], $userdata_field);
-			$unlock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["unlock_code"], $userdata_field);
-			$reset_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["reset_code"], $userdata_field);
-			$empty_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["empty_code"], $userdata_field);
+			$template = wfu_userdata_apply_template($template, $userdata_field, $params);
+			$hint_html = wfu_userdata_apply_template($hint_template, $userdata_field, $params);
+			$init_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["init_code"], $userdata_field, $params);
+			$value_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["value_code"], $userdata_field, $params);
+			$lock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["lock_code"], $userdata_field, $params);
+			$unlock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["unlock_code"], $userdata_field, $params);
+			$reset_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["reset_code"], $userdata_field, $params);
+			$empty_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["empty_code"], $userdata_field, $params);
 			$validate_code = "";
-			if ( $userdata_field["validate"] ) $validate_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["validate_code"], $userdata_field);
+			if ( $userdata_field["validate"] ) $validate_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["validate_code"], $userdata_field, $params);
 			$typehook_code = "";
-			if ( $userdata_field["typehook"] ) $typehook_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["typehook_code"], $userdata_field);
+			if ( $userdata_field["typehook"] ) $typehook_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["typehook_code"], $userdata_field, $params);
 			//generate html code
 			$userdata_item["line".$i++] = '<div id="'.$userdata.'_'.$userdata_key.'" class="file_userdata_container"'.$styles1.'>';
 			$userdata_item["line".$i++] = "\t".$template;
@@ -352,8 +352,8 @@ function wfu_prepare_userdata_block($params, $additional_params, $occurrence_ind
 	return $userdata_item;
 }
 
-function wfu_userdata_apply_template($template, $params) {
-	return str_replace(array('[sid]', '[key]', '[label]', '[required]', '[default]', '[autocomplete]', '[hintposition]', '[format]', '[group]', '[data]'), array($params["sid"], $params['key'], $params["label"].( $params["required"] ? WFU_USERDATA_REQUIREDLABEL : "" ), ( $params["required"] ? '_required' : '' ), $params["default"], ( $params["donotautocomplete"] ? 'off' : 'on' ), $params["hintposition"], $params["format"], $params["group"], $params["data"]), $template);
+function wfu_userdata_apply_template($template, $params, $shortcode_params) {
+	return str_replace(array('[sid]', '[key]', '[label]', '[labelafter]', '[required]', '[default]', '[autocomplete]', '[hintposition]', '[format]', '[group]', '[data]'), array($params["sid"], $params['key'], $params["label"], ( $params["required"] ? $shortcode_params["requiredlabel"] : "" ), ( $params["required"] ? '_required' : '' ), $params["default"], ( $params["donotautocomplete"] ? 'off' : 'on' ), $params["hintposition"], $params["format"], $params["group"], $params["data"]), $template);
 }
 
 ?>

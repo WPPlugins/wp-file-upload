@@ -170,6 +170,7 @@ function wfu_ajax_action_callback() {
 	
 	//if upload has finished then perform post upload actions
 	if ( isset($_POST["upload_finished"]) && $_POST["upload_finished"] === "1" ) {
+		$echo_str = "";
 		//execute after upload filters
 		$ret = wfu_execute_after_upload_filters($sid, $unique_id);
 		if ( $ret["js_script"] != "" ) $echo_str = "CBUVJS[".$ret["js_script"]."]";
@@ -393,6 +394,23 @@ function wfu_ajax_action_download_file_invoker() {
 		$filepath = wfu_get_filepath_from_safe($file_code);
 		if ( $filepath === false ) die();
 		$filepath = wfu_path_rel2abs(wfu_flatten_path($filepath));
+		//for front-end browser apply wfu_browser_check_file_action filter to allow or restrict the download
+		if ( isset($_POST['browser']) ) {
+			$changable_data["error_message"] = "";
+			$filerec = wfu_get_file_rec($filepath, true);
+			$userdata = array();
+			foreach ( $filerec->userdata as $data )
+				array_push($userdata, array( "label" => $data->property, "value" => propvalue ));
+			$additional_data = array(
+				"file_action"	=> "download",
+				"filepath"		=> $filepath,
+				"uploaduser"	=> $filerec->uploaduserid,
+				"userdata"		=> $userdata
+			);
+			$changable_data = apply_filters("wfu_browser_check_file_action", $changable_data, $additional_data);
+			if ( $changable_data["error_message"] != "" )
+				die('wfu_ajax_action_download_file_invoker:not_allowed:'.$changable_data["error_message"]);
+		}
 		//for back-end browser check if user is allowed to perform this action on this file
 		if ( !wfu_current_user_owes_file($filepath) ) die();
 	}

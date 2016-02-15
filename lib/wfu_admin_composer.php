@@ -313,7 +313,7 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 		}
 		elseif ( $def['type'] == "date" ) {
 			$val = $def['value'];
-			$echo_str .= $dlp."\t\t".'<div class="wfu_date_container"><input id="wfu_attribute_'.$attr.'" type="text" value="'.$val.'" readonly style="padding-right:16px; background-color:white;" /><img class="wfu_datereset_button" src="'.WFU_IMAGE_ADMIN_SUBFOLDER_CANCEL.'" onclick="var f = document.getElementById(\'wfu_attribute_'.$attr.'\'); f.value = \'\'; wfu_update_date_value({target:f});" /></div><label style="font-size:smaller; margin-left:4px;">format: YYYY-MM-DD</label>';
+			$echo_str .= $dlp."\t\t".'<div class="wfu_date_container"><input id="wfu_attribute_'.$attr.'" type="text" value="'.$val.'" readonly style="padding-right:16px; background-color:white; width:auto;" /><img class="wfu_datereset_button" src="'.WFU_IMAGE_ADMIN_SUBFOLDER_CANCEL.'" onclick="var f = document.getElementById(\'wfu_attribute_'.$attr.'\'); f.value = \'\'; wfu_update_date_value({target:f});" /></div><label style="font-size:smaller; margin-left:4px;">format: YYYY-MM-DD</label>';
 			$echo_str .= wfu_inject_js_code('jQuery(function() {jQuery("#wfu_attribute_'.$attr.'").datepicker({dateFormat: "yy-mm-dd", onClose: function(date, picker) {wfu_update_date_value({target:this});}});});');
 		}
 		elseif ( $def['type'] == "radio" ) {
@@ -519,11 +519,12 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 					$postargs = array( 'post_type' => $def['listitems'], 'post_status' => "publish,private,draft", 'posts_per_page' => -1 );
 					$posts = get_posts($postargs);
 					$list = wfu_construct_post_list($posts);
+					$td_width = (int)(100 / count($def['listitems']));
 					foreach ( $def['listitems'] as $post_type ) {
 						$flatlist = wfu_flatten_post_list($list[$post_type]);
 						$postobj = get_post_type_object( $post_type );
-						$echo_str .= $dlp."\t\t".'<td><div class="wfu_postlist_header"><label>'.$postobj->label.'</label><div class="wfu_postlist_selectall"><input id="wfu_attribute_'.$attr.'_all_'.$post_type.'" type="checkbox" onchange="wfu_update_postlist_value(\''.$attr.'\');"'.( in_array('all', $selected) || in_array('all'.$post_type, $selected) ? ' checked="checked"' : '' ).( $only_current ? ' disabled="disabled"' : '' ).' /><label for="wfu_attribute_'.$attr.'_all_'.$post_type.'"> Select all</label></div></div>';
-						$echo_str .= $dlp."\t\t".'<select id="wfu_attribute_'.$attr.'_'.$post_type.'" multiple="multiple" size="'.min(count($flatlist), 10).'" onchange="wfu_update_postlist_value(\''.$attr.'\');"'.( $only_current || in_array('all', $selected) || in_array('all'.$post_type, $selected) ? ' disabled="disabled"' : '' ).'>';
+						$echo_str .= $dlp."\t\t".'<td style="width:'.$td_width.'%;"><div class="wfu_postlist_header"><label>'.$postobj->label.'</label><div class="wfu_postlist_selectall"><input id="wfu_attribute_'.$attr.'_all_'.$post_type.'" type="checkbox" onchange="wfu_update_postlist_value(\''.$attr.'\');"'.( in_array('all', $selected) || in_array('all'.$post_type, $selected) ? ' checked="checked"' : '' ).( $only_current ? ' disabled="disabled"' : '' ).' /><label for="wfu_attribute_'.$attr.'_all_'.$post_type.'"> Select all</label></div></div>';
+						$echo_str .= $dlp."\t\t".'<select id="wfu_attribute_'.$attr.'_'.$post_type.'" multiple="multiple" size="'.min(count($flatlist), 10).'" onchange="wfu_update_postlist_value(\''.$attr.'\');"'.( $only_current || in_array('all', $selected) || in_array('all'.$post_type, $selected) ? ' disabled="disabled"' : '' ).' style="width:100%; overflow:auto;">';
 						foreach ( $flatlist as $item )
 							$echo_str .= $dlp."\t\t\t".'<option value="'.$item['id'].'"'.( in_array($item['id'], $selected) ? ' selected="selected"' : '' ).'>'.str_repeat('&nbsp;', 4 * $item['level']).( $item['status'] == 1 ? '[Private]' : ( $item['status'] == 2 ? '[Draft]' : '' ) ).$item['title'].'</option>';
 						$echo_str .= $dlp."\t\t".'</select></td>';
@@ -574,9 +575,10 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 				$matchcriterion = $matches[2];
 				$matchvalue = $matches[3];
 			}
-			$echo_str .= $dlp."\t\t".'<div style="white-space:nowrap;">';
-			$echo_str .= $dlp."\t\t".'<label>Field </label><input id="wfu_attribute_'.$attr.'_matchfield" type="text" name="wfu_stringmatch_elements" value="'.$matchfield.'" />';
-			$echo_str .= $dlp."\t\t".'<select id="wfu_attribute_'.$attr.'_matchcriterion" value="'.$matchcriterion.'" onchange="wfu_update_stringmatch_value(\''.$attr.'\');">';
+//			$echo_str .= $dlp."\t\t".'<div style="white-space:nowrap;">';
+			$echo_str .= $dlp."\t\t".'<table class="wfu_stringmatch_container"><tbody><tr>';
+			$echo_str .= $dlp."\t\t".'<td style="width:40%; white-space:nowrap;"><label>Field </label><input id="wfu_attribute_'.$attr.'_matchfield" type="text" name="wfu_stringmatch_elements" value="'.$matchfield.'" style="width:auto;" /></td>';
+			$echo_str .= $dlp."\t\t".'<td style="width:30%;"><select id="wfu_attribute_'.$attr.'_matchcriterion" value="'.$matchcriterion.'" onchange="wfu_update_stringmatch_value(\''.$attr.'\');">';
 			$echo_str .= $dlp."\t\t\t".'<option value="equal to"'.( $matchcriterion == "equal to" ? 'selected="selected"' : '' ).'>equal to</option>';
 			$echo_str .= $dlp."\t\t\t".'<option value="starts with"'.( $matchcriterion == "starts with" ? 'selected="selected"' : '' ).'>starts with</option>';
 			$echo_str .= $dlp."\t\t\t".'<option value="ends with"'.( $matchcriterion == "ends with" ? 'selected="selected"' : '' ).'>ends with</option>';
@@ -585,54 +587,89 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 			$echo_str .= $dlp."\t\t\t".'<option value="does not start with"'.( $matchcriterion == "does not start with" ? 'selected="selected"' : '' ).'>does not start with</option>';
 			$echo_str .= $dlp."\t\t\t".'<option value="does not end with"'.( $matchcriterion == "does not end with" ? 'selected="selected"' : '' ).'>does not end with</option>';
 			$echo_str .= $dlp."\t\t\t".'<option value="does not contain"'.( $matchcriterion == "does not contain" ? 'selected="selected"' : '' ).'>does not contain</option>';
-			$echo_str .= $dlp."\t\t".'</select>';
-			$echo_str .= $dlp."\t\t".'<input id="wfu_attribute_'.$attr.'_matchvalue" type="text" name="wfu_stringmatch_elements" value="'.$matchvalue.'" />';
-			$echo_str .= $dlp."\t\t".'</div>';
+			$echo_str .= $dlp."\t\t".'</select></td>';
+			$echo_str .= $dlp."\t\t".'<td style="width:30%;"><input id="wfu_attribute_'.$attr.'_matchvalue" type="text" name="wfu_stringmatch_elements" value="'.$matchvalue.'" style="width:auto;" /></td>';
+			$echo_str .= $dlp."\t\t".'</tr></tbody></table>';
+//			$echo_str .= $dlp."\t\t".'</div>';
 		}
 		elseif ( $def['type'] == "columns" ) {
 			$selected = explode(",", $def['value']);
 			if ( count($selected) == 1 && $selected[0] == "" ) $selected = array();
 			$echo_str .= $dlp."\t".'<table class="wfu_columns_container"><tbody><tr>';
-			$echo_str .= $dlp."\t\t".'<td>';
-			$echo_str .= $dlp."\t\t\t".'<label class="wfu_columns_listtitle">Available Columns</label><br />';
-			$echo_str .= $dlp."\t\t\t".'<select id="wfu_attribute_'.$attr.'_sourcelist" multiple="multiple" size="'.min(count($def['listitems']), 10).'">';
+			$echo_str .= $dlp."\t\t\t".'<td style="width:45%;"><label class="wfu_columns_listtitle">Available Columns</label></td>';
+			$echo_str .= $dlp."\t\t\t".'<td style="width:55%"><label class="wfu_columns_listtitle">Displayed Columns</label></td></tr><tr>';
+			$echo_str .= $dlp."\t\t".'<td style="width:45%;">';
+			$echo_str .= $dlp."\t\t\t".'<table class="wfu_columns_container" style="table-layout:fixed; width:100%;"><tbody><tr>';
+			$echo_str .= $dlp."\t\t\t\t".'<td><select id="wfu_attribute_'.$attr.'_sourcelist" multiple="multiple" size="'.min(count($def['listitems']), 10).'" style="width:100%; overflow:auto;">';
+			$itemprops = array();
 			foreach ( $def['listitems'] as $item ) {
 				$item_required = ( substr($item, 0, 1) == "*" );
 				if ( $item_required ) $item = substr($item, 1);
-				$item_parts = explode("/", $item, 2);
-				if ( count($item_parts) == 1 ) {
-					$item_name = $item;
-					$item_label = $item.( $item_required ? ' (required)' : '' );
-				}
-				else {
-					$item_name = $item_parts[0];
-					$item_label = $item_parts[1];
-				}
-				$itemprops[$item_name] = array( 'label' => $item_label, 'required' => $item_required );
-				$echo_str .= $dlp."\t\t\t\t".'<option value="'.$item_name.'"'.( $item_required ? ' class="wfu_columns_item_required"' : '' ).' onclick="wfu_columns_itemclicked(this);">'.$item_label.'</option>';
+				$item_parts = explode("/", $item, 3);
+				$item_name = $item_parts[0];
+				$item_label = "";
+				$item_title = "";
+				if ( count($item_parts) > 1 ) $item_label = $item_parts[1];
+				if ( count($item_parts) == 3 ) $item_title = $item_parts[2];
+				$item_parts = explode(":", $item_name, 2);
+				$item_name = $item_parts[0];
+				if ( count($item_parts) == 1 ) $item_sort = "";
+				else $item_sort = $item_parts[1];
+				if ( $item_label == "" ) $item_label = $item_name;
+				if ( $item_title == "" ) $item_title = $item_label;
+				$itemprops[$item_name] = array( 'label' => $item_label, 'title' => $item_title, 'required' => $item_required, 'sortable' => ( $item_name == "custom" || $item_sort != "" ), 'sorttype' => $item_sort );
+				$val = $item_name.":".$item_sort."/".$item_title;
+				$echo_str .= $dlp."\t\t\t\t\t".'<option value="'.$val.'"'.( $item_required ? ' class="wfu_columns_item_required"' : '' ).' onclick="wfu_columns_itemclicked(this, \''.$attr.'\');">'.$item_label.'</option>';
 			}
-			$echo_str .= $dlp."\t\t\t".'</select>';
-			$echo_str .= $dlp."\t\t".'</td>';
 			foreach ( $itemprops as $item_name => $prop )
 				if ( $prop['required'] && !in_array($item_name, $selected) )
 					array_splice($selected, 0, 0, array( $item_name ));
-			$echo_str .= $dlp."\t\t".'<td align="center">';
-			$echo_str .= $dlp."\t\t\t".'<label class="wfu_columns_listtitle"></label><br />';
-			$echo_str .= $dlp."\t\t\t".'<button class="wfu_columns_addbutton" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'add\');">Add &gt;&gt;</button><br />';
-			$echo_str .= $dlp."\t\t\t".'<button class="wfu_columns_addbutton" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'del\');">&lt;&lt; Remove</button>';
-			$echo_str .= $dlp."\t\t".'</td>';
-			$echo_str .= $dlp."\t\t".'<td>';
-			$echo_str .= $dlp."\t\t\t".'<label class="wfu_columns_listtitle">Displayed Columns</label><br />';
-			$echo_str .= $dlp."\t\t\t".'<select id="wfu_attribute_'.$attr.'" multiple="multiple" size="'.min(count($def['listitems']), 10).'" onchange="wfu_update_columns(\''.$attr.'\');">';
-			foreach ( $selected as $item_name ) {
-				$echo_str .= $dlp."\t\t\t\t".'<option value="'.$item_name.'"'.( $itemprops[$item_name]['required'] ? ' class="wfu_columns_item_required"' : '' ).' onclick="wfu_columns_itemclicked(this);">'.$itemprops[$item_name]['label'].'</option>';
+			$selprops = array();
+			foreach ( $selected as $item ) {
+				$item_parts = explode("/", $item, 2);
+				$item_name = $item_parts[0];
+				if ( count($item_parts) == 1 ) $item_title = "";
+				else $item_title = $item_parts[1];
+				$item_parts = explode(":", $item_name, 2);
+				$item_name = $item_parts[0];
+				$flat_name = preg_replace("/^custom[0-9]+$/", "custom", $item_name);
+				if ( $item_name != "custom" && isset($itemprops[$flat_name]) ) {
+					$prop = $itemprops[$flat_name];
+					if ( count($item_parts) == 1 ) $item_sort = ( $flat_name == "custom" ? "+-s" : ( $prop['sortable'] ? "-+".$prop['sorttype'] : "" ) );
+					elseif ( $flat_name == "custom" ) $item_sort = "+".($item_parts[1] == "" ? "-s" : "+".$item_parts[1]);
+					else $item_sort = ( $prop['sortable'] ? "-".($item_parts[1] == "" ? "-" : "+").$prop['sorttype'] : "" );
+					if ( $item_title == "" ) $item_title = $prop['title'];
+					$selprops[$item_name] = array( 'label' => $prop['label'], 'title' => $item_title, 'required' => $prop['required'], 'sorttype' => $item_sort );
+				}
 			}
-			$echo_str .= $dlp."\t\t\t".'</select>';
+			$echo_str .= $dlp."\t\t\t\t".'</select></td>';
+			$echo_str .= $dlp."\t\t\t\t".'<td style="width:30px; padding:0 6px;"><button class="wfu_columns_addbutton" title="add column" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'add\');" style="width:100%;">&gt;&gt;</button></td>';
+			$echo_str .= $dlp."\t\t\t".'</tr></tbody></table>';
 			$echo_str .= $dlp."\t\t".'</td>';
-			$echo_str .= $dlp."\t\t".'<td align="center">';
-			$echo_str .= $dlp."\t\t\t".'<label class="wfu_columns_listtitle"></label><br />';
-			$echo_str .= $dlp."\t\t\t".'<button class="wfu_columns_addbutton" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'up\');">&#8593;</button><br />';
-			$echo_str .= $dlp."\t\t\t".'<button class="wfu_columns_addbutton" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'down\');">&#8595;</button>';
+			$echo_str .= $dlp."\t\t".'<td style="width:55%">';
+			$echo_str .= $dlp."\t\t\t".'<table class="wfu_columns_container" style="table-layout:fixed; width:100%;"><tbody><tr>';
+			$echo_str .= $dlp."\t\t\t\t".'<td><select id="wfu_attribute_'.$attr.'" multiple="multiple" size="'.min(count($def['listitems']), 10).'" onchange="wfu_update_columns(\''.$attr.'\');" style="width:100%; overflow:auto;">';
+			foreach ( $selprops as $item_name => $prop ) {
+				$val = $item_name.":".$prop['sorttype']."/".$prop['label']."/".$prop['title'];
+				$echo_str .= $dlp."\t\t\t\t\t".'<option value="'.$val.'"'.( $prop['required'] ? ' class="wfu_columns_item_required"' : '' ).' onclick="wfu_columns_itemclicked(this, \''.$attr.'\');">'.$prop['label'].( $prop['title'] != "" && $prop['title'] != $prop['label'] ? " (".$prop['title'].")" : "" ).'</option>';
+			}
+			$echo_str .= $dlp."\t\t\t\t".'</select></td>';
+			$echo_str .= $dlp."\t\t\t\t".'<td style="width:30px; padding:0 6px;">';
+			$echo_str .= $dlp."\t\t\t\t\t".'<button class="wfu_columns_addbutton" title="move up" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'up\');" style="width:100%;">&#8593;</button>';
+			$echo_str .= $dlp."\t\t\t\t\t".'<button class="wfu_columns_addbutton" title="remove" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'del\');" style="width:100%;">-</button>';
+			$echo_str .= $dlp."\t\t\t\t\t".'<button class="wfu_columns_addbutton" title="move down" onclick="wfu_columns_buttonaction(\''.$attr.'\', \'down\');" style="width:100%;">&#8595;</button>';
+			$echo_str .= $dlp."\t\t\t\t".'</td>';
+			$echo_str .= $dlp."\t\t\t".'</tr></tbody></table>';
+			$echo_str .= $dlp."\t\t\t".'<label class="wfu_columns_listtitle" style="margin-top:6px; display:block;">Column Properties</label>';
+			$echo_str .= $dlp."\t\t\t".'<table id="wfu_attribute_'.$attr.'_columnprops_container" class="wfu_columnprops_container wfu_columnprops_container_disabled"><tbody>';
+			$echo_str .= $dlp."\t\t\t\t".'<tr><td style="width:1%; padding-right:10px;"><label id="wfu_attribute_'.$attr.'_columnprops_title_label">Title</label></td>';
+			$echo_str .= $dlp."\t\t\t\t".'<td><input type="text" id="wfu_attribute_'.$attr.'_columnprops_title" name="wfu_columnprops_elements" value="" style="width:100%;" disabled="disabled" /></td></tr>';
+			$echo_str .= $dlp."\t\t\t\t".'<tr><td style="width:1%; padding-right:10px; white-space:nowrap;"><label id="wfu_attribute_'.$attr.'_columnprops_id_label">Field ID</label></td>';
+			$echo_str .= $dlp."\t\t\t\t".'<td><input type="number" id="wfu_attribute_'.$attr.'_columnprops_id" name="wfu_columnprops_elements" min="1" value="" style="width:100%;" disabled="disabled" /></td></tr>';
+			$echo_str .= $dlp."\t\t\t\t".'<tr><td colspan="2"><input type="checkbox" id="wfu_attribute_'.$attr.'_columnprops_sort" value="" onchange="wfu_columnprops_element_changed({target:this});" disabled="disabled" /><label id="wfu_attribute_'.$attr.'_columnprops_sort_label" for="wfu_attribute_'.$attr.'_columnprops_sort">Sortable</label></td></tr>';
+			$echo_str .= $dlp."\t\t\t\t".'<tr><td style="width:1%; padding-right:10px;"><label id="wfu_attribute_'.$attr.'_columnprops_sorttype_label" style="white-space:nowrap;">Sort As</label></td>';
+			$echo_str .= $dlp."\t\t\t\t".'<td><select id="wfu_attribute_'.$attr.'_columnprops_sorttype" value="" onchange="wfu_columnprops_element_changed({target:this});" disabled="disabled"><option value=""></option><option value="s">String</option><option value="n">Integer</option></select></td></tr>';
+			$echo_str .= $dlp."\t\t\t".'</tbody></table>';
 			$echo_str .= $dlp."\t\t".'</td>';
 			$echo_str .= $dlp."\t".'</tr></tbody></table>';
 			

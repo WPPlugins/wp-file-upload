@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.7.1
+Version: 3.7.2
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -80,6 +80,8 @@ add_action('wp_ajax_wfu_ajax_action_update_envar', 'wfu_ajax_action_update_envar
 wfu_include_lib();
 //widget
 add_action( 'widgets_init', 'register_wfu_widget' );
+//Media editor custom properties
+if ( is_admin() ) add_action( 'attachment_submitbox_misc_actions', 'wfu_media_editor_properties', 11 );
 //register internal filter that is executed before upload for classic uploader
 add_filter("_wfu_before_upload", "wfu_classic_before_upload_handler", 10, 2);
 

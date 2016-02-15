@@ -47,6 +47,7 @@ The plugin is translated in the following languages:
 * Serbian, kindly provided by Andrijana Nikolic of http://webhostinggeeks.com/
 * Polish
 * Greek
+* Dutch, kindly provided by Ruben Heynderycx
 
 Please note that old desktop browsers or mobile browsers may not support all of the above functionalities. In order to get full functionality use the latest versions browsers, supporting HTML5, AJAX and CSS3.
 
@@ -131,6 +132,15 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.7.2 =
+* added option to cancel upload
+* setting added so that upload does not fail when site_url and home_url are different
+* added attribute requiredlabel in uploader's shortcode that defines the required keyword
+* required keyword can now be styled separately from the user field label
+* add user fields in Media together with file
+* setting added so that userdata fields are shown in Media Library or not
+* added Dutch translation by Ruben Heynderycx
 
 = 3.7.1 =
 * internal code modifications and slight bug corrections
@@ -544,6 +554,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.7.2 =
+Upgrade to introduce some new features and fix some minor bugs.
 
 = 3.7.1 =
 Upgrade to fix some minor bugs.

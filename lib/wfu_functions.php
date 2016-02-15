@@ -288,23 +288,42 @@ function wfu_get_server_environment() {
 	return $php_env;
 }
 
+function wfu_ajaxurl() {
+	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
+	return ( $plugin_options['admindomain'] == 'siteurl' || $plugin_options['admindomain'] == '' ? site_url("wp-admin/admin-ajax.php") : ( $plugin_options['admindomain'] == 'adminurl' ? admin_url("admin-ajax.php") : home_url("wp-admin/admin-ajax.php") ) );
+}
+
 function wfu_encode_plugin_options($plugin_options) {
-	$encoded_options = 'version='.$plugin_options['version'].';';
-	$encoded_options .= 'shortcode='.wfu_plugin_encode_string($plugin_options['shortcode']).';';
-	$encoded_options .= 'hashfiles='.$plugin_options['hashfiles'].';';
-	$encoded_options .= 'basedir='.wfu_plugin_encode_string($plugin_options['basedir']).';';
-	$encoded_options .= 'postmethod='.$plugin_options['postmethod'].';';
-	$encoded_options .= 'relaxcss='.$plugin_options['relaxcss'].';';
-	$encoded_options .= 'captcha_sitekey='.wfu_plugin_encode_string($plugin_options['captcha_sitekey']).';';
-	$encoded_options .= 'captcha_secretkey='.wfu_plugin_encode_string($plugin_options['captcha_secretkey']).';';
-	$encoded_options .= 'dropbox_accesstoken='.wfu_plugin_encode_string($plugin_options['dropbox_accesstoken']).';';
-	$encoded_options .= 'browser_permissions='.wfu_encode_array_to_string($plugin_options['browser_permissions']);
+	$encoded_options = 'version='.( isset($plugin_options['version']) ? $plugin_options['version'] : "1.0" ).';';
+	$encoded_options .= 'shortcode='.( isset($plugin_options['shortcode']) ? wfu_plugin_encode_string($plugin_options['shortcode']) : "" ).';';
+	$encoded_options .= 'hashfiles='.( isset($plugin_options['hashfiles']) ? $plugin_options['hashfiles'] : "" ).';';
+	$encoded_options .= 'basedir='.( isset($plugin_options['basedir']) ? wfu_plugin_encode_string($plugin_options['basedir']) : "" ).';';
+	$encoded_options .= 'postmethod='.( isset($plugin_options['postmethod']) ? $plugin_options['postmethod'] : "" ).';';
+	$encoded_options .= 'relaxcss='.( isset($plugin_options['relaxcss']) ? $plugin_options['relaxcss'] : "" ).';';
+	$encoded_options .= 'admindomain='.( isset($plugin_options['admindomain']) ? $plugin_options['admindomain'] : "" ).';';
+	$encoded_options .= 'mediacustom='.( isset($plugin_options['mediacustom']) ? $plugin_options['mediacustom'] : "" ).';';
+	$encoded_options .= 'captcha_sitekey='.( isset($plugin_options['captcha_sitekey']) ? wfu_plugin_encode_string($plugin_options['captcha_sitekey']) : "" ).';';
+	$encoded_options .= 'captcha_secretkey='.( isset($plugin_options['captcha_secretkey']) ? wfu_plugin_encode_string($plugin_options['captcha_secretkey']) : "" ).';';
+	$encoded_options .= 'dropbox_accesstoken='.( isset($plugin_options['dropbox_accesstoken']) ? wfu_plugin_encode_string($plugin_options['dropbox_accesstoken']) : "" ).';';
+	$encoded_options .= 'browser_permissions='.( isset($plugin_options['browser_permissions']) ? wfu_encode_array_to_string($plugin_options['browser_permissions']) : "" );
 	return $encoded_options;
 }
 
 function wfu_decode_plugin_options($encoded_options) {
+	$plugin_options['version'] = "1.0";
+	$plugin_options['shortcode'] = "";
+	$plugin_options['hashfiles'] = "";
+	$plugin_options['basedir'] = "";
+	$plugin_options['postmethod'] = "";
+	$plugin_options['relaxcss'] = "";
+	$plugin_options['admindomain'] = "";
+	$plugin_options['mediacustom'] = "";
+	$plugin_options['captcha_sitekey'] = "";
+	$plugin_options['captcha_secretkey'] = "";
+	$plugin_options['dropbox_accesstoken'] = "";
+	$plugin_options['browser_permissions'] = "";
+
 	$decoded_array = explode(';', $encoded_options);
-	$plugin_options = array();
 	foreach ($decoded_array as $decoded_item) {
 		if ( trim($decoded_item) != "" ) {
 			list($item_key, $item_value) = explode("=", $decoded_item, 2);
@@ -1652,7 +1671,7 @@ function wfu_send_notification_email($user, $only_filename_list, $target_path_li
 //********************* Media Functions ****************************************************************************************************
 
 // function wfu_process_media_insert contribution from Aaron Olin with some corrections regarding the upload path
-function wfu_process_media_insert($file_path, $page_id){
+function wfu_process_media_insert($file_path, $userdata_fields, $page_id){
 	$wp_upload_dir = wp_upload_dir();
 	$filetype = wp_check_filetype( wfu_basename( $file_path ), null );
 
@@ -1669,6 +1688,9 @@ function wfu_process_media_insert($file_path, $page_id){
 	// If file is an image, process the default thumbnails for previews
 	require_once(ABSPATH . 'wp-admin/includes/image.php');
 	$attach_data = wp_generate_attachment_metadata( $attach_id, $file_path );
+	// Add userdata as attachment metadata
+	foreach ( $userdata_fields as $userdata_field )
+		$attach_data["WFU User Data"][$userdata_field["label"]] = $userdata_field["value"];
 	$update_attach = wp_update_attachment_metadata( $attach_id, $attach_data );
 
 	return $attach_id;	
