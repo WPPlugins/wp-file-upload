@@ -48,6 +48,7 @@ The plugin is translated in the following languages:
 * Polish
 * Greek
 * Dutch, kindly provided by Ruben Heynderycx
+* Chinese, kindly provided by Yingjun Li
 
 Please note that old desktop browsers or mobile browsers may not support all of the above functionalities. In order to get full functionality use the latest versions browsers, supporting HTML5, AJAX and CSS3.
 
@@ -132,6 +133,10 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.7.3 =
+* improved filename sanitization function
+* added Chinese translation by Yingjun Li
 
 = 3.7.2 =
 * added option to cancel upload
@@ -554,6 +559,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.7.3 =
+Upgrade to introduce some improvements and new languages.
 
 = 3.7.2 =
 Upgrade to introduce some new features and fix some minor bugs.

@@ -3,16 +3,12 @@
 //********************* String Functions ***************************************************************************************************
 
 function wfu_upload_plugin_clean($label) {
-	/**
-	 * Regular expressions to change some characters.
-	 */
-
-	$search = array ('@[eeeeEE]@i','@[aaaAA]@i','@[iiII]@i','@[uuuUU]@i','@[ooOO]@i',
-	'@[c]@i','@[^a-zA-Z0-9._]@');	 
-	$replace = array ('e','a','i','u','o','c','-');
-	$clean =  preg_replace($search, $replace, $label);
-	$clean = strtolower($clean); // Convert in lower case
-//	$label =  preg_replace('/[\\/\?%\*:\|\"<>]/', '-', $label);
+	$clean = sanitize_file_name($label);
+	if ( WFU_VAR("WFU_SANITIZE_FILENAME_MODE") != "loose" ) {
+		$search = array ( '@[^a-zA-Z0-9._]@' );	 
+		$replace = array ( '-' );
+		$clean =  preg_replace($search, $replace, remove_accents($clean));
+	}
 
 	return $clean;
 }
