@@ -30,8 +30,7 @@ function wfu_download_file() {
 		$filepath = wfu_flatten_path($filepath);
 		if ( substr($filepath, 0, 1) == "/" ) $filepath = substr($filepath, 1);
 		$filepath = ( substr($filepath, 0, 6) == 'ftp://' || substr($filepath, 0, 7) == 'ftps://' || substr($filepath, 0, 7) == 'sftp://' ? $filepath : $_SESSION['wfu_ABSPATH'].$filepath );
-		$path_parts = pathinfo($filepath);
-		$disposition_name = $path_parts["basename"];
+		$disposition_name = wfu_basename($filepath);
 		$delete_file = false;
 	}
 	//reject download of php files for security reasons

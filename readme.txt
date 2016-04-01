@@ -3,7 +3,7 @@ Contributors: nickboss
 Donate link: http://www.iptanus.com/support/wordpress-file-upload
 Tags: ajax, captcha, filter, form, html5, notification, page, plugin, post, redirect, responsive, shortcode, sidebar, upload, widget
 Requires at least: 2.9.2
-Tested up to: 4.4.1
+Tested up to: 4.4.2
 Stable tag: "trunk"
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +18,8 @@ Simply put the shortcode [wordpress_file_upload] to the contents of any WordPres
 
 You can add custom fields to submit additional data together with the uploaded file.
 
+You can use it to capture screenshots or video from your webcam and upload it to the website (for browsers that support this feature).
+
 The plugin includes a file browser to access and manage the uploaded files from the Dashboard (only for admins currently).
 
 Several filters and actions before and after file upload enable extension of its capabilities.
@@ -26,6 +28,7 @@ The characteristics of the plugin are:
 
 * It uses the latest HTML5 technology, however it will also work with old browsers and mobile phones.
 * It can be added in posts, pages or sidebars (as a widget).
+* It can capture and upload screenshots or video from the device's camera.
 * It supports additional form fields (like checkboxes, text fields, email fields, dropdown lists etc).
 * It produces notification messages and e-mails.
 * It supports selection of destination folder from a list of subfolders.
@@ -133,6 +136,16 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.8.0 =
+* added webcam option that enables webcam capture functionality
+* added webcammode atribute to define capture mode (screenshots, video or both)
+* added audiocapture attribute to define if audio will be captured together with video
+* added videowidth, videoheight, videoaspectratio and videoframerate attributes to constrain video dimensions and frame rate
+* added camerafacing attribute to define the camera source (front or back)
+* added maxrecordtime attribute to define the maximum record time of video
+* added uploadmediabutton, videoname and imagename attributes to define custom webcam-related labels
+* fixed bug that strips non-latin characters from filename when downloading files
 
 = 3.7.3 =
 * improved filename sanitization function
@@ -560,6 +573,9 @@ Initial version.
 
 == Upgrade Notice ==
 
+= 3.8.0 =
+Significant upgrade to introduce some new features and fix some bugs.
+
 = 3.7.3 =
 Upgrade to introduce some improvements and new languages.
 
@@ -784,4 +800,3 @@ Please visit the [support page](http://www.iptanus.com/support/wordpress-file-up
 
 The plugin requires to have Javascript enabled in your browser. For Internet Explorer you also need to have Active-X enabled.
 Please note that old desktop browsers or mobile browsers may not support all of the plugin's features. In order to get full functionality use the latest versions of browsers, supporting HTML5, AJAX and CSS3.
-

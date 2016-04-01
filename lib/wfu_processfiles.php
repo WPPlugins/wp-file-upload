@@ -120,6 +120,24 @@ function wfu_process_files($params, $method) {
 		}
 	}
 
+	/* if webcam uploads are enabled, then correct the filename */
+	if ( strpos($params["placements"], "webcam") !== false && $params["webcam"] == "true" ) {
+		$initial_file_name = $_FILES[$uploadedfile]['name'];
+		$dotfileext = wfu_fileext($initial_file_name, true);
+		$file_name = wfu_filename($initial_file_name);
+		if ( $file_name == "video" ) $file_name = $params["videoname"];
+		else $file_name = $params["imagename"];
+		$search = array ('/%userid%/', '/%username%/', '/%blogid%/', '/%pageid%/', '/%pagetitle%/');	
+		$replace = array ($user_id, $user_login, $params['blogid'], $params['pageid'], get_the_title($params['pageid']));
+		foreach ( $userdata_fields as $userdata_key => $userdata_field ) { 
+			$ind = 1 + $userdata_key;
+			array_push($search, '/%userdata'.$ind.'%/');  
+			array_push($replace, $userdata_field["value"]);
+		}   
+		$file_name = preg_replace($search, $replace, $file_name);
+		$_FILES[$uploadedfile]['name'] = $file_name.$dotfileext;
+	}	
+	
 	if ( $files_count == 1 ) {
 
 		foreach ( $_FILES[$uploadedfile] as $key => $prop )

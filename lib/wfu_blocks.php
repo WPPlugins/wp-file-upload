@@ -211,6 +211,70 @@ function wfu_prepare_submit_block($params, $additional_params, $occurrence_index
 }
 
 
+/* Prepare the webcam */
+function wfu_prepare_webcam_block($params, $additional_params, $occurrence_index) {
+	$sid = $params["uploadid"];
+	$widths = $additional_params['widths'];
+	$heights = $additional_params['heights'];
+	$webcam = 'webcam_'.$sid;
+
+	$webcam_item["title"] = 'wordpress_file_upload_webcam_'.$sid;
+	$webcam_item["hidden"] = false;
+	$webcam_item["width"] = "";
+	$styles = "";
+	if ( $widths["webcam"] != "" ) $styles .= 'width: '.$widths["webcam"].'; ';
+	if ( $heights["webcam"] != "" ) $styles .= 'height: '.$heights["webcam"].'; ';
+	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
+	$i = 1;
+	$webcam_item["line".$i++] = '<div id="'.$webcam.'" class="wfu_file_webcam"'.$styles.'>';
+	$webcam_item["line".$i++] = "\t".'<div id="'.$webcam.'_inner" class="wfu_file_webcam_inner">';
+	$webcam_item["line".$i++] = "\t\t".'<label id="'.$webcam.'_notsupported" class="wfu_webcam_notsupported_label" style="display:none;">'.WFU_ERROR_WEBCAM_NOTSUPPORTED.'</label>';
+	$webcam_item["line".$i++] = "\t\t".'<img id="'.$webcam.'_btns" src="'.WFU_IMAGE_MEDIA_BUTTONS.'" style="display:none;" />';
+	$webcam_item["line".$i++] = "\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_onoff" class="wfu_file_webcam_btn wfu_file_webcam_btn_onoff" onclick="wfu_webcam_onoff('.$sid.');" style="display:none;"><use xlink:href="#power-standby"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_TURNONOFF_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t".'<img id="'.$webcam.'_screenshot" style="display:none; position:absolute; width:100%; height:100%;" />';
+	$webcam_item["line".$i++] = "\t\t".'<canvas id="'.$webcam.'_canvas" style="display:none;"></canvas>';
+	$webcam_item["line".$i++] = "\t\t".'<video autoplay="true" id="'.$webcam.'_box" class="wfu_file_webcam_box">'.WFU_ERROR_WEBCAM_NOTSUPPORTED.'</video>';
+
+	$webcam_item["line".$i++] = "\t\t".'<div class="wfu_file_webcam_nav_container">';
+	$webcam_item["line".$i++] = "\t\t\t".'<div id="'.$webcam.'_nav" class="wfu_file_webcam_nav wfu_rec_ready" style="display:none;">';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<input id="'.$webcam.'_btns_converted" type="hidden" value="" />';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_video" class="wfu_file_webcam_btn wfu_file_webcam_btn_video" onclick="wfu_webcam_golive('.$sid.');"><use xlink:href="#video"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_GOLIVE_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_record" class="wfu_file_webcam_btn wfu_file_webcam_btn_record" onclick="wfu_webcam_start_rec('.$sid.');"><use xlink:href="#media-record"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_RECVIDEO_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_stop" class="wfu_file_webcam_btn wfu_file_webcam_btn_stop" onclick="wfu_webcam_stop_rec('.$sid.');"><use xlink:href="#media-stop"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_STOPREC_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_play" class="wfu_file_webcam_btn wfu_file_webcam_btn_play" onclick="wfu_webcam_play('.$sid.');"><use xlink:href="#media-play"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_PLAY_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_pause" class="wfu_file_webcam_btn wfu_file_webcam_btn_pause" onclick="wfu_webcam_pause('.$sid.');"><use xlink:href="#media-pause"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_PAUSE_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<div id="'.$webcam.'_btn_pos" class="wfu_file_webcam_btn_pos">';
+	$webcam_item["line".$i++] = "\t\t\t\t\t".'<svg viewBox="0 0 8 8" class="wfu_file_webcam_btn_bar" preserveAspectRatio="none"><use xlink:href="#minus"></use></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t\t".'<svg viewBox="1 1 6 6" id="'.$webcam.'_btn_pointer" class="wfu_file_webcam_btn_pointer" preserveAspectRatio="none"><use xlink:href="#media-stop" transform="rotate(0)"></use></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'</div>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_back" class="wfu_file_webcam_btn wfu_file_webcam_btn_back" onclick="wfu_webcam_back('.$sid.');"><use xlink:href="#media-skip-backward"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_GOBACK_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_fwd" class="wfu_file_webcam_btn wfu_file_webcam_btn_fwd" onclick="wfu_webcam_fwd('.$sid.');"><use xlink:href="#media-skip-forward"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_GOFWD_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_picture" class="wfu_file_webcam_btn wfu_file_webcam_btn_picture" onclick="wfu_webcam_take_picture('.$sid.');"><use xlink:href="#aperture"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_TAKEPIC_BTN.'</title></rect></svg>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<div id="'.$webcam.'_btn_time" class="wfu_file_webcam_btn_time">';
+	$webcam_item["line".$i++] = "\t\t\t\t\t".'<table class="wfu_file_webcam_btn_time_tb"><tbody><tr class="wfu_file_webcam_btn_time_tr"><td class="wfu_file_webcam_btn_time_td">';
+	$webcam_item["line".$i++] = "\t\t\t\t\t\t".'<label id="'.$webcam.'_btn_time_label">00:00</label>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'</td></tr></tbody></table>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'</div>';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<input id="'.$webcam.'_video_notsupported" type="hidden" value="'.WFU_ERROR_WEBCAM_VIDEO_NOTSUPPORTED.'" />';
+	$webcam_item["line".$i++] = "\t\t\t\t".'<input id="'.$webcam.'_video_nothingrecorded" type="hidden" value="'.WFU_ERROR_WEBCAM_VIDEO_NOTHINGRECORDED.'" />';
+	$webcam_item["line".$i++] = "\t\t\t".'</div>';
+	$webcam_item["line".$i++] = "\t\t".'</div>';
+
+	$webcam_item["line".$i++] = "\t\t".'<div id="'.$webcam.'_webcamoff" class="wfu_file_webcam_off" style="display:none;">';
+	$webcam_item["line".$i++] = "\t\t\t".'<svg viewBox="-2 -2 12 12"><use xlink:href="#video"></use></svg>';
+	$webcam_item["line".$i++] = "\t\t\t".'<img id="'.$webcam.'_webcamoff_img" src="" />';
+	$webcam_item["line".$i++] = "\t\t".'</div>';
+	$webcam_item["line".$i++] = "\t".'</div>';
+	$webcam_item["line".$i++] = "\t".'<script type="text/javascript" src="https://webrtc.github.io/adapter/adapter-latest.js"></script>';
+	$webcam_item["line".$i++] = "\t".'<script type="text/javascript">';
+	$webcam_item["line".$i++] = "\t\t".'var wfu_initialize_webcam_loader_'.$sid.' = function() { wfu_initialize_webcam('.$sid.', "'.$params["webcammode"].'", "'.$params["audiocapture"].'", "'.$params["videowidth"].'", "'.$params["videoheight"].'", "'.$params["videoaspectratio"].'", "'.$params["videoframerate"].'", "'.$params["camerafacing"].'", '.$params["maxrecordtime"].'); }';
+	$webcam_item["line".$i++] = "\t\t".'if(window.addEventListener) { window.addEventListener("load", wfu_initialize_webcam_loader_'.$sid.', false); } else if(window.attachEvent) { window.attachEvent("onload", wfu_initialize_webcam_loader_'.$sid.'); } else { window["onload"] = wfu_initialize_webcam_loader_'.$sid.'; }';
+	$webcam_item["line".$i++] = "\t".'</script>';
+	$webcam_item["line".$i++] = '</div>';
+
+	return $webcam_item;
+}
+
 /* Prepare the progress bar */
 function wfu_prepare_progressbar_block($params, $additional_params, $occurrence_index) {
 	$sid = $params["uploadid"];

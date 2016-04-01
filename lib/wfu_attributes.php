@@ -43,6 +43,14 @@ function wfu_component_definitions() {
 			"help"				=> "Allows the user to select the upload folder from a dropdown list."
 		),
 		array(
+			"id"				=> "webcam",
+			"name"				=> "Webcam",
+			"mode"				=> "commercial",
+			"dimensions"		=> array("webcam/Webcam Box"),
+			"multiplacements"	=> false,
+			"help"				=> "Displays video from the device's webcam. The user can capture and upload screenshots or video streams."
+		),
+		array(
 			"id"				=> "progressbar",
 			"name"				=> "Progressbar",
 			"mode"				=> "free",
@@ -75,16 +83,17 @@ function wfu_component_definitions() {
 
 function wfu_category_definitions() {
 	$cats = array(
-		"general"		=> "General",
+		"general"			=> "General",
 		"placements"		=> "Placements",
-		"general"		=> "General",
-		"labels"		=> "Labels",
+		"general"			=> "General",
+		"labels"			=> "Labels",
 		"notifications"		=> "Notifications",
-		"colors"		=> "Colors",
+		"colors"			=> "Colors",
 		"dimensions"		=> "Dimensions",
-		"general"		=> "General",
-		"userdata"		=> "Additional Fields",
-		"interoperability"	=> "Interoperability"
+		"general"			=> "General",
+		"userdata"			=> "Additional Fields",
+		"interoperability"	=> "Interoperability",
+		"webcam"			=> "Webcam"
 	);
 
 	return $cats;
@@ -1203,6 +1212,48 @@ function wfu_attribute_definitions() {
 			"help"		=> "This is the message that will be shown while file is uploading."
 		),
 		array(
+			"name"		=> "Upload Media Button Caption",
+			"attribute"	=> "uploadmediabutton",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_UPLOADMEDIABUTTON,
+			"mode"		=> "free",
+			"category"	=> "labels",
+			"subcategory"	=> "Webcam Labels",
+			"parent"	=> "",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "The caption of the button that starts the upload when media capture from the webcam has been activated."
+		),
+		array(
+			"name"		=> "Video Filename",
+			"attribute"	=> "videoname",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_VIDEONAME,
+			"mode"		=> "free",
+			"category"	=> "labels",
+			"subcategory"	=> "Webcam Labels",
+			"parent"	=> "",
+			"dependencies"	=> null,
+			"variables"	=> array("%userid%", "%username%", "%blogid%", "%pageid%", "%pagetitle%", "%userdataXXX%"),
+			"help"		=> "This is the file name of the captured video file."
+		),
+		array(
+			"name"		=> "Image Filename",
+			"attribute"	=> "imagename",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_IMAGENAME,
+			"mode"		=> "free",
+			"category"	=> "labels",
+			"subcategory"	=> "Webcam Labels",
+			"parent"	=> "",
+			"dependencies"	=> null,
+			"variables"	=> array("%userid%", "%username%", "%blogid%", "%pageid%", "%pagetitle%", "%userdataXXX%"),
+			"help"		=> "This is the file name of the captured image file."
+		),
+		array(
 			"name"		=> "Required Fields Suffix",
 			"attribute"	=> "requiredlabel",
 			"type"		=> "text",
@@ -1467,6 +1518,132 @@ function wfu_attribute_definitions() {
 			"dependencies"	=> null,
 			"variables"	=> null,
 			"help"		=> "If enabled then the uploaded files will be added to the current post as attachments. Please note that the upload path must be inside the wp-content/uploads directory (which is the default upload path)."
+		),
+		array(
+			"name"		=> "Enable Webcam",
+			"attribute"	=> "webcam",
+			"type"		=> "onoff",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_WEBCAM"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "",
+			"dependencies"	=> array("webcammode", "audiocapture", "videowidth", "videoheight", "videoaspectratio", "videoframerate", "camerafacing", "maxrecordtime", "uploadmediabutton", "videoname", "imagename"),
+			"variables"	=> null,
+			"help"		=> "This enables capturing of video or still pictures from the computer's webcam. It is experimental because it is not supported by all browsers yet."
+		),
+		array(
+			"name"		=> "Capture Mode",
+			"attribute"	=> "webcammode",
+			"type"		=> "radio",
+			"listitems"	=> array("capture video", "take photos", "both"),
+			"value"		=> WFU_VAR("WFU_WEBCAMMODE"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It defines the webcam capture mode. The webcam can either capture video, still photos or both."
+		),
+		array(
+			"name"		=> "Capture Audio",
+			"attribute"	=> "audiocapture",
+			"type"		=> "onoff",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_AUDIOCAPTURE"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It defines whether audio will be captured together with video from the webcam."
+		),
+		array(
+			"name"		=> "Video Width",
+			"attribute"	=> "videowidth",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_VIDEOWIDTH"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It requests a preferable video width for the webcam. The plugin will try to match this setting as close as possible depending on webcam capabilities."
+		),
+		array(
+			"name"		=> "Video Height",
+			"attribute"	=> "videoheight",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_VIDEOHEIGHT"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It requests a preferable video height for the webcam. The plugin will try to match this setting as close as possible depending on webcam capabilities."
+		),
+		array(
+			"name"		=> "Video Aspect Ratio",
+			"attribute"	=> "videoaspectratio",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_VIDEOASPECTRATIO"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It requests a preferable video aspect ratio for the webcam. The plugin will try to match this setting as close as possible depending on webcam capabilities."
+		),
+		array(
+			"name"		=> "Video Frame Rate",
+			"attribute"	=> "videoframerate",
+			"type"		=> "text",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_VIDEOFRAMERATE"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It requests a preferable video frame rate for video recording. The plugin will try to match this setting as close as possible depending on webcam capabilities."
+		),
+		array(
+			"name"		=> "Camera Facing Mode",
+			"attribute"	=> "camerafacing",
+			"type"		=> "radio",
+			"listitems"	=> array("any", "front", "back"),
+			"value"		=> WFU_VAR("WFU_CAMERAFACING"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It defines if the front or back camera will be preferred (for mobile devices with 2 cameras). The plugin will try to match this setting depending on webcam capabilities."
+		),
+		array(
+			"name"		=> "Max Record Time",
+			"attribute"	=> "maxrecordtime",
+			"type"		=> "integer",
+			"listitems"	=> null,
+			"value"		=> WFU_VAR("WFU_MAXRECORDTIME"),
+			"mode"		=> "free",
+			"category"	=> "webcam",
+			"subcategory"	=> "Capture from Webcam (experimental)",
+			"parent"	=> "webcam",
+			"dependencies"	=> null,
+			"variables"	=> null,
+			"help"		=> "It defines the maximum time of video recording (in seconds). If it is set to -1, then there is no time limit."
 		),
 		null
 	);

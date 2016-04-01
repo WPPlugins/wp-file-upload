@@ -295,6 +295,7 @@ function wfu_encode_plugin_options($plugin_options) {
 	$encoded_options .= 'hashfiles='.( isset($plugin_options['hashfiles']) ? $plugin_options['hashfiles'] : "" ).';';
 	$encoded_options .= 'basedir='.( isset($plugin_options['basedir']) ? wfu_plugin_encode_string($plugin_options['basedir']) : "" ).';';
 	$encoded_options .= 'postmethod='.( isset($plugin_options['postmethod']) ? $plugin_options['postmethod'] : "" ).';';
+	$encoded_options .= 'modsecurity='.( isset($plugin_options['modsecurity']) ? $plugin_options['modsecurity'] : "" ).';';
 	$encoded_options .= 'relaxcss='.( isset($plugin_options['relaxcss']) ? $plugin_options['relaxcss'] : "" ).';';
 	$encoded_options .= 'admindomain='.( isset($plugin_options['admindomain']) ? $plugin_options['admindomain'] : "" ).';';
 	$encoded_options .= 'mediacustom='.( isset($plugin_options['mediacustom']) ? $plugin_options['mediacustom'] : "" ).';';
@@ -311,6 +312,7 @@ function wfu_decode_plugin_options($encoded_options) {
 	$plugin_options['hashfiles'] = "";
 	$plugin_options['basedir'] = "";
 	$plugin_options['postmethod'] = "";
+	$plugin_options['modsecurity'] = "";
 	$plugin_options['relaxcss'] = "";
 	$plugin_options['admindomain'] = "";
 	$plugin_options['mediacustom'] = "";
@@ -384,6 +386,15 @@ function wfu_compare_versions($current, $latest) {
 }
 
 //********************* File / Directory Functions ************************************************************************************************
+
+function wfu_fileext($basename, $with_dot = false) {
+	if ( $with_dot ) return preg_replace("/^.*?(\.[^.]*)?$/", "$1", $basename);
+	else return preg_replace("/^.*?(\.([^.]*))?$/", "$2", $basename);
+}
+
+function wfu_filename($basename) {
+	return preg_replace("/^(.*?)(\.[^.]*)?$/", "$1", $basename);
+}
 
 function wfu_basename($path) {
 	if ( !$path || $path == "" ) return "";
@@ -1510,6 +1521,22 @@ function wfu_decode_dimensions($dimensions_str) {
 		}
 	}
 	return $dimensions;
+}
+
+function wfu_placements_remove_item($placements, $item) {
+	$itemplaces = explode("/", $placements);
+	$newplacements = array();
+	foreach ( $itemplaces as $section ) {
+		$items_in_section = explode("+", trim($section));
+		$newsection = array();
+		foreach ( $items_in_section as $item_in_section ) {
+			$item_in_section = strtolower(trim($item_in_section));
+			if ( $item_in_section != "" && $item_in_section != $item ) array_push($newsection, $item_in_section);
+		}
+		if ( count($newsection) > 0 ) array_push($newplacements, implode("+", $newsection));
+	}
+	if ( count($newplacements) > 0 ) return implode("/", $newplacements);
+	else return "";
 }
 
 //********************* Plugin Design Functions ********************************************************************************************

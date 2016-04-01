@@ -4,7 +4,7 @@ if( !session_id() ) { session_start(); }
 /*
 Plugin URI: http://www.iptanus.com/support/wordpress-file-upload
 Description: Simple interface to upload files from a page.
-Version: 3.7.3
+Version: 3.8.0
 Author: Nickolas Bossinas
 Author URI: http://www.iptanus.com
 */
@@ -225,6 +225,15 @@ function wordpress_file_upload_function($incomingfromhandler) {
 	$params['subfoldersarray'] = wfu_get_subfolders_paths($params);
 	
 
+	/* in case that webcam is activated, then some elements related to file
+	   selection need to be removed */
+	if ( strpos($params["placements"], "webcam") !== false && $params["webcam"] == "true" ) {
+		$params["placements"] = wfu_placements_remove_item($params["placements"], "filename");
+		$params["placements"] = wfu_placements_remove_item($params["placements"], "selectbutton");
+		$params["singlebutton"] = "false";
+		$params["uploadbutton"] = $params["uploadmediabutton"];
+	}
+
 //____________________________________________________________________________________________________________________________________________________________________________________
 
 	if ( $params['forceclassic'] != "true" ) {	
@@ -302,6 +311,7 @@ function wordpress_file_upload_function($incomingfromhandler) {
 				elseif ( $item_in_section == "progressbar" ) array_push($section_array, wfu_prepare_progressbar_block($params, $additional_params, $occurrence_index));
 				elseif ( $item_in_section == "message" ) array_push($section_array, wfu_prepare_message_block($params, $additional_params, $occurrence_index));
 				elseif ( $item_in_section == "userdata" && $params["userdata"] == "true" ) array_push($section_array, wfu_prepare_userdata_block($params, $additional_params, $occurrence_index));
+				elseif ( $item_in_section == "webcam" && $params["webcam"] == "true" ) array_push($section_array, wfu_prepare_webcam_block($params, $additional_params, $occurrence_index));
 			}
 		}
 		$wordpress_file_upload_output .= call_user_func_array("wfu_add_div", $section_array);
