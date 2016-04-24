@@ -542,6 +542,7 @@ function wfu_process_files($params, $method) {
 				//this is a call to wfu_after_file_complete filters, which is
 				//the old name of wfu_after_file_loaded filters, for maintaining
 				//backward compatibility
+				$changable_data = $ret_data;
 				$ret_data = apply_filters('wfu_after_file_complete', $changable_data, $additional_data);
 				$filter_error_message = $ret_data['error_message'];
 				$filter_admin_message = $ret_data['admin_message'];

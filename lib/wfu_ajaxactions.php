@@ -487,6 +487,30 @@ function wfu_ajax_action_get_historylog_page() {
 	die('wfu_historylog_page_success:'.wfu_plugin_encode_string($rows));
 }
 
+function wfu_ajax_action_include_file() {
+	$file_code = (isset($_POST['file']) ? $_POST['file'] : (isset($_GET['file']) ? $_GET['file'] : ''));
+	$nonce = (isset($_POST['nonce']) ? $_POST['nonce'] : (isset($_GET['nonce']) ? $_GET['nonce'] : ''));
+	if ( $file_code == '' || $nonce == '' ) die();
+
+	if ( !current_user_can( 'manage_options' ) ) die();
+	//security check to avoid CSRF attacks
+	if ( !wp_verify_nonce($nonce, 'wfu_include_file') ) die();
+	
+	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
+	if ( $plugin_options['includeotherfiles'] != "1" ) die();
+	
+	$file_code = wfu_sanitize_code($file_code);
+	$dec_file = wfu_get_filepath_from_safe($file_code);
+	if ( $dec_file === false ) die();
+
+	$user = wp_get_current_user();
+	$dec_file = wfu_path_rel2abs(wfu_flatten_path($dec_file));
+	$fileid = wfu_log_action('include', $dec_file, $user->ID, '', '', get_current_blog_id(), '', null);
+	
+	if ( $fileid !== false ) die("wfu_include_file:success:");
+	else die("wfu_include_file:fail:");
+}
+
 function wfu_ajax_action_notify_wpfilebase() {
 	$params_index = (isset($_POST['params_index']) ? $_POST['params_index'] : (isset($_GET['params_index']) ? $_GET['params_index'] : ''));
 	$session_token = (isset($_POST['session_token']) ? $_POST['session_token'] : (isset($_GET['session_token']) ? $_GET['session_token'] : ''));

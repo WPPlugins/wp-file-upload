@@ -300,6 +300,7 @@ function wfu_encode_plugin_options($plugin_options) {
 	$encoded_options .= 'relaxcss='.( isset($plugin_options['relaxcss']) ? $plugin_options['relaxcss'] : "" ).';';
 	$encoded_options .= 'admindomain='.( isset($plugin_options['admindomain']) ? $plugin_options['admindomain'] : "" ).';';
 	$encoded_options .= 'mediacustom='.( isset($plugin_options['mediacustom']) ? $plugin_options['mediacustom'] : "" ).';';
+	$encoded_options .= 'includeotherfiles='.( isset($plugin_options['includeotherfiles']) ? $plugin_options['includeotherfiles'] : "" ).';';
 	$encoded_options .= 'captcha_sitekey='.( isset($plugin_options['captcha_sitekey']) ? wfu_plugin_encode_string($plugin_options['captcha_sitekey']) : "" ).';';
 	$encoded_options .= 'captcha_secretkey='.( isset($plugin_options['captcha_secretkey']) ? wfu_plugin_encode_string($plugin_options['captcha_secretkey']) : "" ).';';
 	$encoded_options .= 'dropbox_accesstoken='.( isset($plugin_options['dropbox_accesstoken']) ? wfu_plugin_encode_string($plugin_options['dropbox_accesstoken']) : "" ).';';
@@ -318,6 +319,7 @@ function wfu_decode_plugin_options($encoded_options) {
 	$plugin_options['relaxcss'] = "";
 	$plugin_options['admindomain'] = "";
 	$plugin_options['mediacustom'] = "";
+	$plugin_options['includeotherfiles'] = "";
 	$plugin_options['captcha_sitekey'] = "";
 	$plugin_options['captcha_secretkey'] = "";
 	$plugin_options['dropbox_accesstoken'] = "";
@@ -772,7 +774,7 @@ function wfu_log_action($action, $filepath, $userid, $uploadid, $pageid, $blogid
 //	if ( substr($relativepath, 0, 1) != '/' ) $relativepath = '/'.$relativepath;
 	
 	$retid = 0;
-	if ( $action == 'upload' ) {
+	if ( $action == 'upload' || $action == 'include' ) {
 		// calculate and store file hash if this setting is enabled from Settings
 		$filehash = '';
 		if ( $plugin_options['hashfiles'] == '1' ) $filehash = md5_file($filepath);
@@ -802,7 +804,7 @@ function wfu_log_action($action, $filepath, $userid, $uploadid, $pageid, $blogid
 				'sid' 		=> $sid,
 				'date_from' 	=> $now_date,
 				'date_to' 	=> 0,
-				'action' 	=> 'upload'
+				'action' 	=> $action
 			),
 			array(
 				'%d',

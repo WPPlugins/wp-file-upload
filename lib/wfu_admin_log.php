@@ -104,7 +104,7 @@ function wfu_view_log($page = 1, $only_table_rows = false) {
 			if ( in_array($filerec->linkedto, $deletedfiles) || in_array($filerec->idlog, $deletedfiles) ) $echo_str .= "\n\t\t\t\t\t\t".'<span>'.$filerec->filepath.'</span>';
 			else {
 				$lid = 0;
-				if ( $filerec->action == 'upload' ) $lid = $filerec->idlog;
+				if ( $filerec->action == 'upload' || $filerec->action == 'include' ) $lid = $filerec->idlog;
 				elseif ( $filerec->linkedto > 0 ) $lid = $filerec->linkedto;
 				if ( $lid > 0 ) {
 					if ( !isset($filecodes[$lid]) ) $filecodes[$lid] = wfu_safe_store_filepath($filerec->filepath);

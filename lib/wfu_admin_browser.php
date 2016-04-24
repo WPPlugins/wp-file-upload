@@ -178,30 +178,42 @@ function wfu_browse_files($basedir_code) {
 	}
 	//show contained files
 	foreach ( $filelist as $file ) {
-		if ( $file['filedata'] != null ) $file_code = wfu_safe_store_filepath(wfu_path_abs2rel($file['fullpath']).'[['.$sort.']]');
+		$is_included = ( $file['filedata'] != null );
+		$can_be_included = ( $plugin_options['includeotherfiles'] == "1" ) && !wfu_file_extension_restricted($file['name']);
+		$file_code = '';
+		if ( $is_included || $can_be_included ) $file_code = wfu_safe_store_filepath(wfu_path_abs2rel($file['fullpath']).'[['.$sort.']]');
 		$echo_str .= "\n\t\t\t\t".'<tr onmouseover="var actions=document.getElementsByName(\'wfu_file_actions\'); for (var i=0; i<actions.length; i++) {actions[i].style.visibility=\'hidden\';} document.getElementById(\'wfu_file_actions_'.$ii.'\').style.visibility=\'visible\'" onmouseout="var actions=document.getElementsByName(\'wfu_file_actions\'); for (var i=0; i<actions.length; i++) {actions[i].style.visibility=\'hidden\';}">';
 		$echo_str .= "\n\t\t\t\t\t".'<td width="30%" style="padding: 5px 5px 5px 10px; text-align:left;">';
-		if ( $file['filedata'] != null )
-			$echo_str .= "\n\t\t\t\t\t\t".'<a class="row-title" href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=file_details&file='.$file_code.'" title="View and edit file details" style="font-weight:normal;">'.$file['name'].'</a>';
-		else
-			$echo_str .= "\n\t\t\t\t\t\t".'<span>'.$file['name'].'</span>';
+		if ( $is_included || $can_be_included )
+			$echo_str .= "\n\t\t\t\t\t\t".'<a id="wfu_file_link_'.$ii.'" class="row-title" href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=file_details&file='.$file_code.'" title="View and edit file details" style="font-weight:normal;'.( $is_included ? '' : ' display:none;' ).'">'.$file['name'].'</a>';
+		if ( !$is_included )
+			$echo_str .= "\n\t\t\t\t\t\t".'<span id="wfu_file_flat_'.$ii.'">'.$file['name'].'</span>';
 		$echo_str .= "\n\t\t\t\t\t\t".'<div id="wfu_file_actions_'.$ii.'" name="wfu_file_actions" style="visibility:hidden;">';
-		if ( $file['filedata'] != null ) {
-			$echo_str .= "\n\t\t\t\t\t\t\t".'<span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=file_details&file='.$file_code.'" title="View and edit file details">Details</a>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".' | ';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'</span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'<span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=rename_file&file='.$file_code.'" title="Rename this file">Rename</a>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".' | ';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'</span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'<span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=delete_file&file='.$file_code.'" title="Delete this file">Delete</a>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".' | ';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'</span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'<span>';
-			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<a href="javascript:wfu_download_file(\''.$file_code.'\', '.$ii.', \''.wp_create_nonce('wfu_download_file_invoker').'\');" title="Download this file">Download</a>';
-			$echo_str .= "\n\t\t\t\t\t\t\t".'</span>';
+		if ( $is_included || $can_be_included ) {
+			$echo_str .= "\n\t\t\t\t\t\t\t".'<div id="wfu_file_is_included_actions_'.$ii.'" style="display:'.( $is_included ? 'block' : 'none' ).';">';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=file_details&file='.$file_code.'" title="View and edit file details">Details</a>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".' | ';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'</span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=rename_file&file='.$file_code.'" title="Rename this file">Rename</a>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".' | ';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'</span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<a href="'.$siteurl.'/wp-admin/options-general.php?page=wordpress_file_upload&action=delete_file&file='.$file_code.'" title="Delete this file">Delete</a>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".' | ';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'</span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<a href="javascript:wfu_download_file(\''.$file_code.'\', '.$ii.', \''.wp_create_nonce('wfu_download_file_invoker').'\');" title="Download this file">Download</a>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'</span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t".'</div>';
+			$echo_str .= "\n\t\t\t\t\t\t\t".'<div id="wfu_file_can_be_included_actions_'.$ii.'" style="display:'.( $is_included ? 'none' : 'block' ).';">';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'<span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<a id="wfu_include_file_'.$ii.'_a" href="javascript:wfu_include_file(\''.$file_code.'\', '.$ii.', \''.wp_create_nonce('wfu_include_file').'\');" title="Include file in plugin\'s database">Include File</a>';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<img id="wfu_include_file_'.$ii.'_img" src="'.WFU_IMAGE_ADMIN_SUBFOLDER_LOADING.'" style="width:12px; display:none;" />';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t\t".'<input id="wfu_include_file_'.$ii.'_inpfail" type="hidden" value="File could not be included!" />';
+			$echo_str .= "\n\t\t\t\t\t\t\t\t".'</span>';
+			$echo_str .= "\n\t\t\t\t\t\t\t".'</div>';
 		}
 		else {
 			$echo_str .= "\n\t\t\t\t\t\t\t".'<span style="visibility:hidden;">';
@@ -216,7 +228,7 @@ function wfu_browse_files($basedir_code) {
 		$echo_str .= "\n\t\t\t\t\t".'<td width="20%" style="padding: 5px 5px 5px 10px; text-align:left;">'.date("d/m/Y H:i:s", $file['mdate']).'</td>';
 		$echo_str .= "\n\t\t\t\t\t".'<td width="10%" style="padding: 5px 5px 5px 10px; text-align:center;">'.$file['user'].'</td>';
 		$echo_str .= "\n\t\t\t\t\t".'<td width="30%" style="padding: 5px 5px 5px 10px; text-align:left;">';
-		if ( $file['filedata'] != null ) {
+		if ( $is_included ) {
 			if ( count($file['filedata']->userdata) > 0 ) {
 				$echo_str .= "\n\t\t\t\t\t\t".'<select multiple="multiple" style="width:100%; height:40px; background:none; font-size:small;">';
 				foreach ( $file['filedata']->userdata as $userdata )
@@ -660,6 +672,8 @@ function wfu_file_details($file_code, $errorstatus) {
 			$rep .= '<strong>['.$filerec->date_from.']</strong> ';
 			if ( $filerec->action == 'upload' )
 				$rep .= 'File uploaded with name <strong>'.$fileparts['basename'].'</strong> by user <strong>'.$username.'</strong>';
+			elseif ( $filerec->action == 'include' )
+				$rep .= 'File included in database with name <strong>'.$fileparts['basename'].'</strong> by user <strong>'.$username.'</strong>';
 			elseif ( $filerec->action == 'download' )
 				$rep .= 'File downloaded by user <strong>'.$username.'</strong>';
 			elseif ( $filerec->action == 'rename' )

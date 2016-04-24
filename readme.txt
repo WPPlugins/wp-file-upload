@@ -137,6 +137,11 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 
 == Changelog ==
 
+= 3.8.2 =
+* fixed bug in wfu_after_file_loaded filter that was not working and was overriden by obsolete wfu_after_file_completed filter
+* added option in plugin's Settings in Dashboard to include additional files in plugin's database
+* added feature in Dashboard File Browser for admins to include additional files in plugin's database
+
 = 3.8.1 =
 * fixed bug with duplicate userdata IDs in HTML when using more than one userdata occurrences
 
