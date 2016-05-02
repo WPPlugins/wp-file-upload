@@ -23,7 +23,11 @@ class WFU_Widget extends WP_Widget {
 		if ( ! empty( $instance['title'] ) ) {
 			echo $args['before_title'] . apply_filters( 'widget_title', $instance['title'] ). $args['after_title'];
 		}
-		echo do_shortcode('[wordpress_file_upload uploadid="'.$instance['shortcode_id'].'" widgetid="'.$this->id.'" placements="filename+selectbutton/uploadbutton+progressbar/message" fitmode="responsive" '.$instance['shortcode_attrs'].']');
+		
+		$shortcode_attrs = ! empty( $instance['shortcode_attrs'] ) ? $instance['shortcode_attrs'] : '';
+		$shortcode_id = ! empty( $instance['shortcode_id'] ) ? $instance['shortcode_id'] : $this->update_external();
+
+		echo do_shortcode('[wordpress_file_upload uploadid="'.$shortcode_id.'" widgetid="'.$this->id.'" placements="filename+selectbutton/uploadbutton+progressbar/message" fitmode="responsive" '.$shortcode_attrs.']');
 		echo $args['after_widget'];
 	}
 
@@ -92,17 +96,19 @@ class WFU_Widget extends WP_Widget {
 	 *
 	 * @param string $shortcode_attrs the new shortcode attributes.
 	 */
-	public function update_external($shortcode_attrs) {
+	public function update_external($shortcode_attrs = '') {
 		$all_instances = $this->get_settings();
 		$instance = $all_instances[$this->number];
 		$_POST['widget-'.$this->id_base][$this->number]['title'] = ! empty( $instance['title'] ) ? $instance['title'] : WFU_WIDGET_SIDEBAR_DEFAULTTITLE;
 		$_POST['widget-'.$this->id_base][$this->number]['shortcode_attrs'] = $shortcode_attrs;
-		$_POST['widget-'.$this->id_base][$this->number]['shortcode_id'] = ! empty( $instance['shortcode_id'] ) ? $instance['shortcode_id'] : '';
-		if ( $_POST['widget-'.$this->id_base][$this->number]['shortcode_id'] == '' ) {
+		$shortcode_id = ! empty( $instance['shortcode_id'] ) ? $instance['shortcode_id'] : '';
+		if ( $shortcode_id == '' ) {
 			mt_srand((double)microtime()*1000000);
-			$_POST['widget-'.$this->id_base][$this->number]['shortcode_id'] = (string)mt_rand(1000, 9999);
+			$shortcode_id = (string)mt_rand(1000, 9999);
 		}
+		$_POST['widget-'.$this->id_base][$this->number]['shortcode_id'] = $shortcode_id;
 		$this->update_callback();
+		return $shortcode_id;
 	}
 
 }

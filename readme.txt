@@ -3,7 +3,7 @@ Contributors: nickboss
 Donate link: http://www.iptanus.com/support/wordpress-file-upload
 Tags: ajax, captcha, filter, form, html5, notification, page, plugin, post, redirect, responsive, shortcode, sidebar, upload, widget
 Requires at least: 2.9.2
-Tested up to: 4.4.2
+Tested up to: 4.5.1
 Stable tag: "trunk"
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -136,6 +136,11 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 8. A screenshot of the file browser.
 
 == Changelog ==
+
+= 3.8.3 =
+* fixed bug of subdirectory selector that was not initializing correctly after upload
+* fixed slight widget incompatibility with customiser
+* fixed bug of drag-n-drop feature that was not working when singlebutton operation was activated
 
 = 3.8.2 =
 * fixed bug in wfu_after_file_loaded filter that was not working and was overriden by obsolete wfu_after_file_completed filter
@@ -580,6 +585,12 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.8.3 =
+Minor upgrade to fix some bugs.
+
+= 3.8.2 =
+Minor upgrade to fix some bugs and introduce some new features.
 
 = 3.8.1 =
 Minor upgrade to fix some bugs.
