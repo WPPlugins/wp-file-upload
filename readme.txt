@@ -137,6 +137,9 @@ There is an option in plugin's settings in Dashboard to relax the CSS rules, so 
 
 == Changelog ==
 
+= 3.8.4 =
+* dublicatespolicy attribute replaced by grammaticaly correct duplicatespolicy, however backward compatibility with the old attribute is maintained
+
 = 3.8.3 =
 * fixed bug of subdirectory selector that was not initializing correctly after upload
 * fixed slight widget incompatibility with customiser
@@ -585,6 +588,9 @@ Added the option to allow anyone to upload files, by setting the attribute uploa
 Initial version.
 
 == Upgrade Notice ==
+
+= 3.8.4 =
+Upgrade to fix some bugs.
 
 = 3.8.3 =
 Minor upgrade to fix some bugs.

@@ -338,7 +338,7 @@ function wfu_process_files($params, $method) {
 
 					if ($source_path) {
 						$file_exists = file_exists($target_path);
-						if ( !$file_exists || $params["dublicatespolicy"] == "" || $params["dublicatespolicy"] == "overwrite" ) {
+						if ( !$file_exists || $params["duplicatespolicy"] == "" || $params["duplicatespolicy"] == "overwrite" ) {
 							//redirect echo in internal buffer to receive and process any unwanted warning messages from wfu_upload_file
 							ob_start();
 							ob_clean();
@@ -372,7 +372,7 @@ function wfu_process_files($params, $method) {
 								$file_output['admin_messages'] = wfu_join_strings("<br />", $file_output['admin_messages'], $wfu_upload_file_ret["admin_message"]);
 							}
 						}
-						else if ( $file_exists && $params["dublicatespolicy"] == "maintain both" ) {
+						else if ( $file_exists && $params["duplicatespolicy"] == "maintain both" ) {
 							$full_path = wfu_basedir($target_path);
 							$name_part = $only_filename;
 							$ext_part = "";

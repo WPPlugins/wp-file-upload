@@ -601,7 +601,7 @@ function wfu_file_details($file_code, $errorstatus) {
 		$echo_str .= "\n\t\t\t\t\t".'</tr>';
 		$echo_str .= "\n\t\t\t\t\t".'<tr>';
 		$echo_str .= "\n\t\t\t\t\t\t".'<th scope="row">';
-		$echo_str .= "\n\t\t\t\t\t\t\t".'<label>Uploaded From User</label>';
+		$echo_str .= "\n\t\t\t\t\t\t\t".'<label>Uploaded By User</label>';
 		$echo_str .= "\n\t\t\t\t\t\t".'</th>';
 		$echo_str .= "\n\t\t\t\t\t\t".'<td>';
 		$echo_str .= "\n\t\t\t\t\t\t\t".'<input type="text" value="'.$uploadername.'" readonly="readonly" style="width:auto;" />';

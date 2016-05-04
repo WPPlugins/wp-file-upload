@@ -961,7 +961,7 @@ function wfu_attribute_definitions() {
 		),
 		array(
 			"name"		=> "File Duplicates Policy",
-			"attribute"	=> "dublicatespolicy",
+			"attribute"	=> "duplicatespolicy",
 			"type"		=> "radio",
 			"listitems"	=> array("overwrite", "reject", "*maintain both"),
 			"value"		=> WFU_VAR("WFU_DUBLICATESPOLICY"),
@@ -982,10 +982,10 @@ function wfu_attribute_definitions() {
 			"mode"		=> "free",
 			"category"	=> "general",
 			"subcategory"	=> "Upload Path and Files",
-			"parent"	=> "dublicatespolicy",
+			"parent"	=> "duplicatespolicy",
 			"dependencies"	=> null,
 			"variables"	=> null,
-			"help"		=> "If dublicatespolicy is set to 'maintain both', then this rule defines how the uploaded file will be renamed, in order not to match an existing file. An incremental index number or a datetime stamp can be included in the uploaded file name to make it unique."
+			"help"		=> "If duplicatespolicy is set to 'maintain both', then this rule defines how the uploaded file will be renamed, in order not to match an existing file. An incremental index number or a datetime stamp can be included in the uploaded file name to make it unique."
 		),
 		array(
 			"name"		=> "Redirect after Upload",

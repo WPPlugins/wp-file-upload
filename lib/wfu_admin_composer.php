@@ -50,6 +50,8 @@ function wfu_shortcode_composer($data = '', $shortcode_tag = 'wordpress_file_upl
 	// complete defs array and index dependencies
 	$governors = array();
 	$shortcode_attrs = wfu_shortcode_string_to_array($shortcode);
+	//replace old attribute definitions with new ones
+	$shortcode_attrs = wfu_old_to_new_attributes($shortcode_attrs);
 	$shortcode_id = '';
 	foreach ( $defs as $key => $def ) {
 		$attr = $def['attribute'];
