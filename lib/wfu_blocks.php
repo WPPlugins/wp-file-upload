@@ -1,423 +1,929 @@
 <?php
 
-/* Prepare information about directory or selection of target subdirectory */
-function wfu_prepare_subfolders_block($params, $additional_params, $occurrence_index) {
-	$plugin_options = wfu_decode_plugin_options(get_option( "wordpress_file_upload_options" ));
-	$relaxcss = false;
-	if ( isset($plugin_options['relaxcss']) ) $relaxcss = ( $plugin_options['relaxcss'] == "1" );
+/**
+ * Plugin Upload Form Blocks
+ *
+ * This file contains functions related to preparation of the elements of the
+ * upload form of the plugin.
+ *
+ * @link /lib/wfu_blocks.php
+ *
+ * @package Iptanus File Upload Plugin
+ * @subpackage Core Components
+ * @since 2.1.2
+ */
+
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/**
+ * Prepare the Upload Form Generic Element.
+ *
+ * This function prepares the display properties of the generic top-level
+ * element of the plugin's upload form.
+ *
+ * @since 4.1.0
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the generic top-level element.
+ */
+function wfu_prepare_base_block($params, $additional_params, $occurrence_index) {
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["params"] = $params;
 	
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$selectsubdir = 'selectsubdir_'.$sid;
-	$editbox = 'selectsubdiredit_'.$sid;
-	$defaultvalue = 'selectsubdirdefault_'.$sid;
-	$hiddeninput = 'hiddeninput_'.$sid;
+	$base_item["title"] = '';
+	$base_item["hidden"] = false;
+	$base_item["width"] = "";
+	$base_item["object"] = "GlobalData.WFU[".$data["ID"]."].base";
+	//read html output from template
+	$base_item += wfu_read_template_output("base", $data);
+
+	return $base_item;
+}
+
+/**
+ * Prepare the Upload Form Visual Editor Element.
+ *
+ * This function prepares the display properties of the visual editor element of
+ * the plugin's upload form.
+ *
+ * @since 4.0.0
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the visual editor element.
+ */
+function wfu_prepare_visualeditorbutton_block($params, $additional_params, $occurrence_index) {
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	if ( isset($params["uploadid"]) ) {
+		$ID = $params["uploadid"];
+		$JS_Object = "GlobalData.WFU[".$ID."].visualeditorbutton";
+	}
+	else {
+		$ID = $params["browserid"];
+		$JS_Object = "GlobalData.WFUB[".$ID."].visualeditorbutton";
+	}
+	//prepare data for template
+	$data["ID"] = $ID;
+	$data["shortcode_tag"] = $additional_params['shortcode_tag'];
+	$data["JS_Object"] = $JS_Object;
+	$data["params"] = $params;
+	
+	$visualeditorbutton_item["title"] = '';
+	$visualeditorbutton_item["hidden"] = false;
+	$visualeditorbutton_item["width"] = "";
+	$visualeditorbutton_item["object"] = $JS_Object;
+	//read html output from template
+	$visualeditorbutton_item += wfu_read_template_output("visualeditorbutton", $data);
+	//initialize title object properties
+	$visualeditorbutton_item["js"] = $JS_Object." = { ".
+		"shortcode_tag: \"".$data["shortcode_tag"]."\", ".
+		"attachInvokeHandler: function(invoke_function) {}, ".
+		"onInvoke: function() {}, ".
+		"afterInvoke: function() {}".
+	"};\n\n".$visualeditorbutton_item["js"];
+	//append javascript variable that checks if title exists or not
+	$visualeditorbutton_item["js"] .= "\n\n".$JS_Object."_exist = true;";
+
+	return $visualeditorbutton_item;
+}
+
+
+/**
+ * Prepare the Upload Form Subfolders Element.
+ *
+ * This function prepares the display properties of the subfolders element of
+ * the plugin's upload form.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the subfolders element.
+ */
+function wfu_prepare_subfolders_block($params, $additional_params, $occurrence_index) {
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["widths"] = $additional_params['widths'];
+	$data["heights"] = $additional_params['heights'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["show_uploadfolder"] = ( $params["showtargetfolder"] == "true" );
+	$data["show_subfolders"] = ( $params["askforsubfolders"] == "true" );
+	$data["editable"] = ( substr($params["subfoldertree"], 0, 5) == "auto+" );
+	$data["uploadfolder"] = wfu_upload_plugin_directory($params["uploadpath"]);
+	$data["uploadfolder_title"] = $params["targetfolderlabel"];
+	$data["subfolders"] = array( 'path' => array(), 'label' => array(), 'level' => array(), 'default' => array() );
+	$data["subfolders_title"] = $params["subfolderlabel"];
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
+	//prepare data of subfolders
+	if ( $data["show_subfolders"] && !$data["testmode"] ) {
+		if ( substr($params["subfoldertree"], 0, 4) == "auto" ) {
+			$upload_directory = wfu_upload_plugin_full_path($params);
+			$dirtree = wfu_getTree($upload_directory);
+			foreach ( $dirtree as &$dir ) $dir = '*'.$dir;
+			$params["subfoldertree"] = implode(',', $dirtree);
+		}
+		$subfolders = wfu_parse_folderlist($params["subfoldertree"]);
+		if ( count($subfolders['path']) == 0 ) {
+			array_push($subfolders['path'], "");
+			array_push($subfolders['label'], wfu_upload_plugin_directory($params["uploadpath"]));
+			array_push($subfolders['level'], 0);
+			array_push($subfolders['default'], false);
+		}
+		$data["subfolders"] = $subfolders;
+	}
+	
 	$subfolders_item = null;
-	$styles1 = "";
-	$styles2 = "";
-	if ( $widths["uploadfolder_label"] != "" ) $styles1 .= 'width: '.$widths["uploadfolder_label"].'; display:inline-block;';
-	if ( $heights["uploadfolder_label"] != "" ) $styles1 .= 'height: '.$heights["uploadfolder_label"].'; ';
-	if ( $styles1 != "" ) $styles1 = ' style="'.$styles1.'"';
-	if ( $widths["subfolders_label"] != "" ) $styles2 .= 'width: '.$widths["subfolders_label"].'; display:inline-block;';
-	if ( $heights["subfolders_label"] != "" ) $styles2 .= 'height: '.$heights["subfolders_label"].'; ';
-	if ( $styles2 != "" ) $styles2 = ' style="'.$styles2.'"';
-	$styles3 = "border: 1px solid; border-color: #BBBBBB;";
-	$styles4 = "";
-	if ( $widths["subfolders_select"] != "" ) $styles4 .= 'width: '.$widths["subfolders_select"].'; ';
-	if ( $heights["subfolders_select"] != "" ) $styles4 .= 'height: '.$heights["subfolders_select"].'; ';
-	$styles3 = ' style="'.( $relaxcss ? '' : $styles3 ).$styles4.'"';
-	if ( $styles4 != "" ) $styles4 = ' style="'.$styles4.'"';
-	$linebr = "";
-	if ( $params["showtargetfolder"] == "true" || $params["askforsubfolders"] == "true" ) {
-		$linebr = '<br />';
-		$subfolders_item["title"] = 'wordpress_file_upload_subfolders_'.$sid;
+	if ( $data["show_uploadfolder"] || $data["show_subfolders"] ) {
+		$subfolders_item["title"] = 'wordpress_file_upload_subfolders_'.$data["ID"];
 		$subfolders_item["hidden"] = false;
 		$subfolders_item["width"] = "";
-		if ( $params["fitmode"] == "responsive" ) $subfolders_item["width"] = $widths["subfolders"];
-	}
-	$i = 1;
-	if ( $params["showtargetfolder"] == "true" ) {
-		$upload_directory = wfu_upload_plugin_directory($params["uploadpath"]);
-		$subfolders_item["line".$i++] = '<span class="subfolder_dir"'.$styles1.'>'.$params["targetfolderlabel"].': <strong>'.$upload_directory.'</strong></span>'.$linebr;
-	}
-	if ( $params["askforsubfolders"] == "true" ) {
-		$subfolders_item["line".$i++] = '<span class="file_item_clean subfolder_label"'.$styles2.'>'.$params["subfolderlabel"].' </span>';
-		$subfolders_item["line".$i++] = '<div class="file_item_clean subfolder_container"'.$styles4.'>';
-		$autoplus = ( substr($params["subfoldertree"], 0, 5) == "auto+" );
-		$subfolders_item["line".$i++] = '<div class="file_item_clean_inner subfolder_autoplus_container"'.( $autoplus ? '' : ' style="display:none;"' ).'>';
-		$subfolders_item["line".$i++] = '<input type="text" id="'.$editbox.'" class="file_item_clean_empty subfolder_autoplus_empty" value="'.WFU_SUBDIR_TYPEDIR.'"'.( $autoplus ? '' : ' style="display:none;"' ).' onchange="wfu_selectsubdiredit_change('.$sid.');" onfocus="wfu_selectsubdiredit_enter('.$sid.');" onblur="wfu_selectsubdiredit_exit('.$sid.');" />';
-		$subfolders_item["line".$i++] = '</div>';
-		if ( $autoplus ) $subfolders_item["line".$i++] = '<div class="subfolder_autoplus_select_container">';
-		$subfolders_item["line".$i++] = '<select class="'.( $autoplus ? 'subfolder_autoplus_dropdown' : 'file_item_clean subfolder_dropdown' ).'"'.$styles3.' id="'.$selectsubdir.'" onchange="wfu_selectsubdir_check('.$sid.');">';
-		if ( $params["testmode"] == "true" ) {
-			$subfolders_item["line".$i++] = "\t".'<option>'.WFU_NOTIFY_TESTMODE.'</option>';
-		}
-		else {
-			$zeroind = $i;
-			$subfolders_item["line".$i++] = "\t".'<option'.( substr($params["subfoldertree"], 0, 5) == "auto+" ? ' style="display:none;"' : '' ).'>'.WFU_SUBDIR_SELECTDIR.'</option>';
-			if ( substr($params["subfoldertree"], 0, 4) == "auto" ) {
-				$upload_directory = wfu_upload_plugin_full_path($params);
-				$dirtree = wfu_getTree($upload_directory);
-				foreach ( $dirtree as &$dir ) $dir = '*'.$dir;
-				$params["subfoldertree"] = implode(',', $dirtree);
-			}
-			$subfolders = wfu_parse_folderlist($params["subfoldertree"]);
-			if ( count($subfolders['path']) == 0 ) {
-				array_push($subfolders['path'], "");
-				array_push($subfolders['label'], wfu_upload_plugin_directory($params["uploadpath"]));
-				array_push($subfolders['level'], 0);
-				array_push($subfolders['default'], false);
-			}
-			$default = -1;
-			foreach ($subfolders['path'] as $ind => $subfolder) {
-				if ( $subfolders['default'][$ind] ) $default = intval($ind) + 1;
-				$subfolders_item["line".$i++] = "\t".'<option'.( $subfolders['default'][$ind] ? ' selected="selected"' : '' ).'>'.str_repeat("&nbsp;&nbsp;&nbsp;", intval($subfolders['level'][$ind])).$subfolders['label'][$ind].'</option>';
-			}
-			if ( $default != -1 ) $subfolders_item["line".$zeroind] = "\t".'<option style="display:none;">'.WFU_SUBDIR_SELECTDIR.'</option>';
-		}
-		$subfolders_item["line".$i++] = '</select>';
-		if ( $autoplus ) $subfolders_item["line".$i++] = '</div>';
-		$subfolders_item["line".$i++] = '</div>';
-		$subfolders_item["line".$i++] = '<input id="'.$defaultvalue.'" type="hidden" value="'.$default.'" />';
+		$subfolders_item["object"] = "GlobalData.WFU[".$data["ID"]."].subfolders";
+		//for responsive plugin adjust width
+		if ( $data["responsive"] ) $subfolders_item["width"] = $data["width"];
+		//read html output from template
+		$subfolders_item += wfu_read_template_output("subfolders", $data);
+		//initialize subfolders object properties
+		$subfolders_item["js"] = "GlobalData.WFU[".$data["ID"]."].subfolders = { ".
+			"update_handler: function(new_value) { wfu_set_stored_formdata('".$data["ID"]."', 'hiddeninput_".$data["ID"]."', new_value); }, ".
+			"check: function() { return true; }, ".
+			"index: function() { return -1; }, ".
+			"reset: function() {}, ".
+			"toggle: function(enabled) {}".
+		"};\n\n".$subfolders_item["js"];
+		//append javascript variable that checks if subfolders element exists or not
+		if ( $data["show_subfolders"] ) $subfolders_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].subfolders_exist = true;";
 	}
 
 	return $subfolders_item;
 }
 
-/* Prepare the title */
+/**
+ * Prepare the Upload Form Title Element.
+ *
+ * This function prepares the display properties of the title element of the
+ * plugin's upload form.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the title element.
+ */
 function wfu_prepare_title_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$title_item = null;
-	if ( $params["uploadtitle"] ) {
-		$title_item["title"] = 'wordpress_file_upload_title_'.$sid;
-		$title_item["hidden"] = false;
-		$title_item["width"] = "";
-		$styles = "";
-		//for responsive plugin adjust container and container's parent widths if a % width has been defined
-		if ( $params["fitmode"] == "responsive" && strlen($widths["title"]) > 1 && substr($widths["title"], -1, 1) == "%" ) {
-			$title_item["width"] = $widths["title"];
-			$styles .= 'width: 100%; ';
-		}
-		elseif ( $widths["title"] != "" ) $styles .= 'width: '.$widths["title"].'; ';
-		if ( $heights["title"] != "" ) $styles .= 'height: '.$heights["title"].'; ';
-		if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-		$title_item["line1"] = '<span class="file_title_clean"'.$styles.'>'.$params["uploadtitle"].'</span>';
-	}
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['title'];
+	$data["height"] = $additional_params['heights']['title'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["title"] = $params["uploadtitle"];
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
+	
+	$title_item["title"] = 'wordpress_file_upload_title_'.$data["ID"];
+	$title_item["hidden"] = false;
+	$title_item["width"] = "";
+	$title_item["object"] = "GlobalData.WFU[".$data["ID"]."].title";
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $title_item["width"] = $data["width"];
+	//read html output from template
+	$title_item += wfu_read_template_output("title", $data);
+	//initialize title object properties
+	$title_item["js"] = "GlobalData.WFU[".$data["ID"]."].title = {};\n\n".$title_item["js"];
+	//append javascript variable that checks if title exists or not
+	$title_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].title_exist = true;";
 
 	return $title_item;
 }
 
-/* Prepare the text box showing filename */
+/**
+ * Prepare the Upload Form Filename Element.
+ *
+ * This function prepares the display properties of the filename (textbox)
+ * element of the plugin's upload form.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the filename element.
+ */
 function wfu_prepare_textbox_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$textfile = 'fileName_'.$sid;
-	$textbox_item["title"] = 'wordpress_file_upload_textbox_'.$sid;
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['filename'];
+	$data["height"] = $additional_params['heights']['filename'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
+	
+
+	$textbox_item["title"] = 'wordpress_file_upload_textbox_'.$data["ID"];
 	$textbox_item["hidden"] = false;
 	$textbox_item["width"] = "";
-	$styles = "";
+	$textbox_item["object"] = "GlobalData.WFU[".$data["ID"]."].textbox";
 	//for responsive plugin adjust container and container's parent widths if a % width has been defined
-	if ( $params["fitmode"] == "responsive" && strlen($widths["filename"]) > 1 && substr($widths["filename"], -1, 1) == "%" ) {
-		$textbox_item["width"] = $widths["filename"];
-		$styles .= 'width: 100%; ';
-	}
-	elseif ( $widths["filename"] != "" ) $styles .= 'width: '.$widths["filename"].'; ';
-	if ( $heights["filename"] != "" ) $styles .= 'height: '.$heights["filename"].'; ';
-	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	$textbox_item["line1"] = '<input type="text" id="'.$textfile.'" class="file_input_textbox"'.$styles.' readonly="readonly" />';
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $textbox_item["width"] = $data["width"];
+	//read html output from template
+	$textbox_item += wfu_read_template_output("textbox", $data);
+	//initialize textbox object properties
+	$textbox_item["js"] = "GlobalData.WFU[".$data["ID"]."].textbox = { ".
+		"attachCancelHandler: function(cancel_function) {}, ".
+		"dettachCancelHandler: function() {}, ".
+		"update: function(action, filenames) {} ".
+	"};\n\n".$textbox_item["js"];
+	//append javascript variable that checks if textbox exists or not
+	$textbox_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].textbox_exist = true;";
 
 	return $textbox_item;
 }
 
-/* Prepare the upload form (required) */
+/**
+ * Prepare the Upload Form Main Form Element.
+ *
+ * This function prepares the display properties of the form element of the
+ * plugin's upload form. This element also contains the select button element.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the main form element.
+ */
 function wfu_prepare_uploadform_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$clickaction = $additional_params['clickaction'];
-	$uploadform = 'uploadform_'.$sid;
-	$uploadedfile = 'uploadedfile_'.$sid;
-	$upfile = 'upfile_'.$sid;
-	$input = 'input_'.$sid;
-	$label = $params["selectbutton"];
-	$usefilearray = 0;
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['selectbutton'];
+	$data["height"] = $additional_params['heights']['selectbutton'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["label"] = $params["selectbutton"];
+	$data["filename"] = "uploadedfile_".$data["ID"];
+	$data["hidden_elements"] = array(
+		array( "id" => "wfu_uploader_nonce_".$data["ID"], "name" => "wfu_uploader_nonce", "value" => wp_create_nonce("wfu-uploader-nonce") ),
+		array( "id" => "wfu_uploader_editor_nonce_".$data["ID"], "name" => "wfu_uploader_editor_nonce", "value" => wp_create_nonce("wfu-shortcode-editor-nonce") ),
+		array( "id" => "hiddeninput_".$data["ID"], "name" => "hiddeninput_".$data["ID"], "value" => "" ),
+		array( "id" => "uniqueuploadid_".$data["ID"], "name" => "uniqueuploadid_".$data["ID"], "value" => "" ),
+		array( "id" => "nofileupload_".$data["ID"], "name" => "nofileupload_".$data["ID"], "value" => "0" ),
+		array( "id" => "uploadedfile_".$data["ID"]."_name", "name" => "uploadedfile_".$data["ID"]."_name", "value" => wfu_plugin_encode_string("dummy.txt") ),
+		array( "id" => "uploadedfile_".$data["ID"]."_size", "name" => "uploadedfile_".$data["ID"]."_size", "value" => "0" ),
+		array( "id" => "adminerrorcodes_".$data["ID"], "name" => "adminerrorcodes_".$data["ID"], "value" => "" )
+	);
+	if ( $additional_params["require_consent"] ) array_push( $data["hidden_elements"], 
+		array( "id" => "consentresult_".$data["ID"], "name" => "consentresult_".$data["ID"], "value" => "" )
+	);
+	foreach ($params["userdata_fields"] as $userdata_key => $userdata_field)
+		array_push($data["hidden_elements"], array( "id" => "hiddeninput_".$data["ID"]."_userdata_".$userdata_key, "name" => "hiddeninput_".$data["ID"]."_userdata_".$userdata_key, "value" => "" ));
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
 
-	$uploadform_item["title"] = 'wordpress_file_upload_form_'.$sid;
+	$uploadform_item["title"] = 'wordpress_file_upload_form_'.$data["ID"];
 	// selectbutton block is mandatory because it contains the upload form element, so in case it is not included in the placements
 	// attribute then we set its visibility to hidden
 	$uploadform_item["hidden"] = ( strpos($params["placements"], "selectbutton") === false );
 	$uploadform_item["width"] = "";
-	$styles_form = "";
-	$styles = "";
+	$uploadform_item["object"] = "GlobalData.WFU[".$data["ID"]."].uploadform";
 	//for responsive plugin adjust container and container's parent widths if a % width has been defined
-	if ( $params["fitmode"] == "responsive" && strlen($widths["selectbutton"]) > 1 && substr($widths["selectbutton"], -1, 1) == "%" ) {
-		$uploadform_item["width"] = $widths["selectbutton"];
-		$styles .= 'width: 100%; ';
-	}
-	elseif ( $widths["selectbutton"] != "" ) $styles .= 'width: '.$widths["selectbutton"].'; ';
-	if ( $heights["selectbutton"] != "" ) $styles .= 'height: '.$heights["selectbutton"].'; ';
-	if ( $styles != "" ) $styles_form = ' style="'.$styles.'"';
-	$i = 1;
-	$uploadform_item["line".$i++] = '<form class="file_input_uploadform" id="'.$uploadform.'" name="'.$uploadform.'" method="post" enctype="multipart/form-data"'.$styles_form.'>';
-	if ( $params["testmode"] == "true" ) $styles .= 'z-index: 500;';
-	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	if ( $params["testmode"] == "true" ) $uploadform_item["line".$i++] = "\t".'<input align="center" type="button" id="'.$input.'" value="'.$label.'" class="file_input_button"'.$styles.' onmouseout="javascript: document.getElementById(\''.$input.'\').className = \'file_input_button\'" onmouseover="javascript: document.getElementById(\''.$input.'\').className = \'file_input_button_hover\'" onclick="alert(\''.WFU_NOTIFY_TESTMODE.'\');" />';
-	else $uploadform_item["line".$i++] = "\t".'<input align="center" type="button" id="'.$input.'" value="'.$label.'" class="file_input_button"'.$styles.'/>';
-	if ( $params["singlebutton"] == "true" )
-		$uploadform_item["line".$i++] = "\t".'<input type="file" class="file_input_hidden" name="'.$uploadedfile.'" id="'.$upfile.'" tabindex="1" onchange="wfu_selectbutton_changed('.$sid.', '.$usefilearray.'); wfu_update_uploadbutton_status('.$sid.'); if (this.value != \'\') {'.$clickaction.'}" onmouseout="javascript: document.getElementById(\''.$input.'\').className = \'file_input_button\'" onmouseover="javascript: document.getElementById(\''.$input.'\').className = \'file_input_button_hover\'" onclick="wfu_selectbutton_clicked('.$sid.');"'.' />';
-	else
-		$uploadform_item["line".$i++] = "\t".'<input type="file" class="file_input_hidden" name="'.$uploadedfile.'" id="'.$upfile.'" tabindex="1" onchange="wfu_selectbutton_changed('.$sid.', '.$usefilearray.'); wfu_update_uploadbutton_status('.$sid.');" onmouseout="javascript: document.getElementById(\''.$input.'\').className = \'file_input_button\'" onmouseover="javascript: document.getElementById(\''.$input.'\').className = \'file_input_button_hover\'" onclick="wfu_selectbutton_clicked('.$sid.');"'.' />';
-	$uploadform_item["line".$i++] = "\t".'<input type="hidden" id="wfu_uploader_nonce_'.$sid.'" name="wfu_uploader_nonce" value="'.wp_create_nonce("wfu-uploader-nonce").'" />';
-	$uploadform_item["line".$i++] = "\t".'<input type="hidden" id="hiddeninput_'.$sid.'" name="hiddeninput_'.$sid.'" value="" />';
-	$uploadform_item["line".$i++] = "\t".'<input type="hidden" id="uniqueuploadid_'.$sid.'" name="uniqueuploadid_'.$sid.'" value="" />';
-	$uploadform_item["line".$i++] = "\t".'<input type="hidden" id="adminerrorcodes_'.$sid.'" name="adminerrorcodes_'.$sid.'" value="" />';
-	foreach ($params["userdata_fields"] as $userdata_key => $userdata_field)
-		$uploadform_item["line".$i++] = "\t".'<input type="hidden" id="hiddeninput_'.$sid.'_userdata_'.$userdata_key.'" name="hiddeninput_'.$sid.'_userdata_'.$userdata_key.'" value="" />';
-	$uploadform_item["line".$i++] = '</form>';
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $uploadform_item["width"] = $data["width"];
+
+	//read html output from template
+	$uploadform_item += wfu_read_template_output("uploadform", $data);
+	//initialize uploadform object properties
+	$uploadform_item["js"] = "GlobalData.WFU[".$data["ID"]."].uploadform = { ".
+		"attachActions: function(clickaction, changeaction) {}, ".
+		"getStoreddata: function(id) { return ''; }, ".
+		"setStoreddata: function(id, value) {}, ".
+		"reset: function() {}, ".
+		"resetDummy: function() {}, ".
+		"submit: function() {}, ".
+		"lock: function() {}, ".
+		"unlock: function() {}, ".
+		"changeFileName: function(new_filename) {}, ".
+		"files: function() { return []; } ".
+	"};\n\n".$uploadform_item["js"];
+	//append javascript variable that checks if uploadform element exists or not
+	$uploadform_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].uploadform_exist = true;";
 
 	return $uploadform_item;
 }
 
-/* Prepare the submit button */
+/**
+ * Prepare the Upload Form Submit Button Element.
+ *
+ * This function prepares the display properties of the submit button element of
+ * the plugin's upload form.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the submit button element.
+ */
 function wfu_prepare_submit_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$clickaction = $additional_params['clickaction'];
-	$upload = 'upload_'.$sid;
-	$default = $params["uploadbutton"];
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['uploadbutton'];
+	$data["height"] = $additional_params['heights']['uploadbutton'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["allownofile"] = ( $params["allownofile"] == "true" );
+	$data["label"] = $params["uploadbutton"];
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
 
-	$submit_item["title"] = 'wordpress_file_upload_submit_'.$sid;
+	$submit_item["title"] = 'wordpress_file_upload_submit_'.$data["ID"];
 	$submit_item["hidden"] = false;
 	$submit_item["width"] = "";
-	$styles = "";
+	$submit_item["object"] = "GlobalData.WFU[".$data["ID"]."].submit";
 	//for responsive plugin adjust container and container's parent widths if a % width has been defined
-	if ( $params["fitmode"] == "responsive" && strlen($widths["uploadbutton"]) > 1 && substr($widths["uploadbutton"], -1, 1) == "%" ) {
-		$submit_item["width"] = $widths["uploadbutton"];
-		$styles .= 'width: 100%; ';
-	}
-	elseif ( $widths["uploadbutton"] != "" ) $styles .= 'width: '.$widths["uploadbutton"].'; ';
-	if ( $heights["uploadbutton"] != "" ) $styles .= 'height: '.$heights["uploadbutton"].'; ';
-	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	if ( $params["testmode"] == "true" ) $submit_item["line1"] = '<input align="center" type="button" id="'.$upload.'" name="'.$upload.'" value="'.$default.'" class="file_input_submit" onclick="alert(\''.WFU_NOTIFY_TESTMODE.'\');"'.$styles.' />';
-	else $submit_item["line1"] = '<input align="center" type="button" id="'.$upload.'" name="'.$upload.'" value="'.$default.'" class="file_input_submit" onclick="'.$clickaction.'"'.$styles.' disabled="disabled" />';
-	$submit_item["line2"] = '<input type="hidden" id="'.$upload.'_default" value="'.$default.'" />';
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $submit_item["width"] = $data["width"];
+
+	//read html output from template
+	$submit_item += wfu_read_template_output("submit", $data);
+	//initialize submit element (upload button) object properties
+	//the upload button labels come from the free-text "uploadbutton" shortcode
+	//attribute, so they are emitted as JSON-encoded Javascript string literals
+	//(wfu_json_encode_js_value) instead of being dropped between hand-written
+	//single quotes unescaped: a value containing a quote or ending in "\" would
+	//otherwise break out of the string and run as code (XSS, Patchstack report).
+	$submit_item["js"] = "GlobalData.WFU[".$data["ID"]."].submit = { ".
+		"label_default: ".wfu_json_encode_js_value($data["label"]).", ".
+		"attachClickAction: function(clickaction) { }, ".
+		"updateLabel: function(new_label) { }, ".
+		"toggle: function(status) { } ".
+	"};\n\n".$submit_item["js"];
+	//append javascript variable that checks if upload button element exists
+	$submit_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].submit_exist = true;";
 
 	return $submit_item;
 }
 
 
-/* Prepare the webcam */
+/**
+ * Prepare the Upload Form Webcam Element.
+ *
+ * This function prepares the display properties of the webcam element of the
+ * plugin's upload form.
+ *
+ * @since 3.8.0
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the webcam element.
+ */
 function wfu_prepare_webcam_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$webcam = 'webcam_'.$sid;
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['webcam'];
+	$data["height"] = $additional_params['heights']['webcam'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
 
-	$webcam_item["title"] = 'wordpress_file_upload_webcam_'.$sid;
+	$webcam_item["title"] = 'wordpress_file_upload_webcam_'.$data["ID"];
 	$webcam_item["hidden"] = false;
 	$webcam_item["width"] = "";
-	$styles = "";
-	if ( $widths["webcam"] != "" ) $styles .= 'width: '.$widths["webcam"].'; ';
-	if ( $heights["webcam"] != "" ) $styles .= 'height: '.$heights["webcam"].'; ';
-	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	$i = 1;
-	$webcam_item["line".$i++] = '<div id="'.$webcam.'" class="wfu_file_webcam"'.$styles.'>';
-	$webcam_item["line".$i++] = "\t".'<div id="'.$webcam.'_inner" class="wfu_file_webcam_inner">';
-	$webcam_item["line".$i++] = "\t\t".'<label id="'.$webcam.'_notsupported" class="wfu_webcam_notsupported_label" style="display:none;">'.WFU_ERROR_WEBCAM_NOTSUPPORTED.'</label>';
-	$webcam_item["line".$i++] = "\t\t".'<img id="'.$webcam.'_btns" src="'.WFU_IMAGE_MEDIA_BUTTONS.'" style="display:none;" />';
-	$webcam_item["line".$i++] = "\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_onoff" class="wfu_file_webcam_btn wfu_file_webcam_btn_onoff" onclick="wfu_webcam_onoff('.$sid.');" style="display:none;"><use xlink:href="#power-standby"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_TURNONOFF_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t".'<img id="'.$webcam.'_screenshot" style="display:none; position:absolute; width:100%; height:100%;" />';
-	$webcam_item["line".$i++] = "\t\t".'<canvas id="'.$webcam.'_canvas" style="display:none;"></canvas>';
-	$webcam_item["line".$i++] = "\t\t".'<video autoplay="true" id="'.$webcam.'_box" class="wfu_file_webcam_box">'.WFU_ERROR_WEBCAM_NOTSUPPORTED.'</video>';
+	$webcam_item["object"] = "GlobalData.WFU[".$data["ID"]."].webcam";
+	
+	$webcam_init = "\n".'var wfu_webrtc_ref = document.createElement("SCRIPT");';
+	$webcam_init .= "\n".'wfu_webrtc_ref.setAttribute("type", "text/javascript");';
+	$webcam_init .= "\n".'wfu_webrtc_ref.setAttribute("src", "https://webrtc.github.io/adapter/adapter-latest.js");';
+	$webcam_init .= "\n".'document.getElementById(GlobalData.WFU['.$data["ID"].'].container_id).appendChild(wfu_webrtc_ref);';
+	//every string argument interpolated into this hand-written inline script is
+	//emitted with wfu_json_encode_js_value() (wp_json_encode with the JSON_HEX_*
+	//flags, surrounding quotes included) instead of esc_html() - or raw text -
+	//wrapped in manual quotes: esc_html() does not escape a backslash, so a
+	//value such as videowidth ending in "\" used to escape its own closing quote
+	//and let the following argument run as code, and webcammode, audiocapture
+	//and camerafacing had no escaping at all. maxrecordtime is cast to int and
+	//the boolean flag stays a literal (XSS, Patchstack report).
+	$webcam_init .= "\n".'var wfu_initialize_webcam_loader_'.$data["ID"].' = function() { wfu_initialize_webcam('.$data["ID"].', '.wfu_json_encode_js_value($params["webcammode"]).', '.wfu_json_encode_js_value($params["audiocapture"]).', '.wfu_json_encode_js_value($params["videowidth"]).', '.wfu_json_encode_js_value($params["videoheight"]).', '.wfu_json_encode_js_value($params["videoaspectratio"]).', '.wfu_json_encode_js_value($params["videoframerate"]).', '.wfu_json_encode_js_value($params["camerafacing"]).', '.intval($params["maxrecordtime"]).', '.( $params["webcamstartoff"] === "true" ? 'true' : 'false' ).'); }';
+	$webcam_init .= "\n".'if(window.addEventListener) { window.addEventListener("load", wfu_initialize_webcam_loader_'.$data["ID"].', false); } else if(window.attachEvent) { window.attachEvent("onload", wfu_initialize_webcam_loader_'.$data["ID"].'); } else { window["onload"] = wfu_initialize_webcam_loader_'.$data["ID"].'; }';
 
-	$webcam_item["line".$i++] = "\t\t".'<div class="wfu_file_webcam_nav_container">';
-	$webcam_item["line".$i++] = "\t\t\t".'<div id="'.$webcam.'_nav" class="wfu_file_webcam_nav wfu_rec_ready" style="display:none;">';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<input id="'.$webcam.'_btns_converted" type="hidden" value="" />';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_video" class="wfu_file_webcam_btn wfu_file_webcam_btn_video" onclick="wfu_webcam_golive('.$sid.');"><use xlink:href="#video"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_GOLIVE_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_record" class="wfu_file_webcam_btn wfu_file_webcam_btn_record" onclick="wfu_webcam_start_rec('.$sid.');"><use xlink:href="#media-record"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_RECVIDEO_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_stop" class="wfu_file_webcam_btn wfu_file_webcam_btn_stop" onclick="wfu_webcam_stop_rec('.$sid.');"><use xlink:href="#media-stop"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_STOPREC_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_play" class="wfu_file_webcam_btn wfu_file_webcam_btn_play" onclick="wfu_webcam_play('.$sid.');"><use xlink:href="#media-play"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_PLAY_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_pause" class="wfu_file_webcam_btn wfu_file_webcam_btn_pause" onclick="wfu_webcam_pause('.$sid.');"><use xlink:href="#media-pause"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_PAUSE_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<div id="'.$webcam.'_btn_pos" class="wfu_file_webcam_btn_pos">';
-	$webcam_item["line".$i++] = "\t\t\t\t\t".'<svg viewBox="0 0 8 8" class="wfu_file_webcam_btn_bar" preserveAspectRatio="none"><use xlink:href="#minus"></use></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t\t".'<svg viewBox="1 1 6 6" id="'.$webcam.'_btn_pointer" class="wfu_file_webcam_btn_pointer" preserveAspectRatio="none"><use xlink:href="#media-stop" transform="rotate(0)"></use></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'</div>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_back" class="wfu_file_webcam_btn wfu_file_webcam_btn_back" onclick="wfu_webcam_back('.$sid.');"><use xlink:href="#media-skip-backward"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_GOBACK_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_fwd" class="wfu_file_webcam_btn wfu_file_webcam_btn_fwd" onclick="wfu_webcam_fwd('.$sid.');"><use xlink:href="#media-skip-forward"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_GOFWD_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<svg viewBox="0 0 8 8" id="'.$webcam.'_btn_picture" class="wfu_file_webcam_btn wfu_file_webcam_btn_picture" onclick="wfu_webcam_take_picture('.$sid.');"><use xlink:href="#aperture"></use><rect width="8" height="8" fill="transparent"><title>'.WFU_WEBCAM_TAKEPIC_BTN.'</title></rect></svg>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<div id="'.$webcam.'_btn_time" class="wfu_file_webcam_btn_time">';
-	$webcam_item["line".$i++] = "\t\t\t\t\t".'<table class="wfu_file_webcam_btn_time_tb"><tbody><tr class="wfu_file_webcam_btn_time_tr"><td class="wfu_file_webcam_btn_time_td">';
-	$webcam_item["line".$i++] = "\t\t\t\t\t\t".'<label id="'.$webcam.'_btn_time_label">00:00</label>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'</td></tr></tbody></table>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'</div>';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<input id="'.$webcam.'_video_notsupported" type="hidden" value="'.WFU_ERROR_WEBCAM_VIDEO_NOTSUPPORTED.'" />';
-	$webcam_item["line".$i++] = "\t\t\t\t".'<input id="'.$webcam.'_video_nothingrecorded" type="hidden" value="'.WFU_ERROR_WEBCAM_VIDEO_NOTHINGRECORDED.'" />';
-	$webcam_item["line".$i++] = "\t\t\t".'</div>';
-	$webcam_item["line".$i++] = "\t\t".'</div>';
-
-	$webcam_item["line".$i++] = "\t\t".'<div id="'.$webcam.'_webcamoff" class="wfu_file_webcam_off" style="display:none;">';
-	$webcam_item["line".$i++] = "\t\t\t".'<svg viewBox="-2 -2 12 12"><use xlink:href="#video"></use></svg>';
-	$webcam_item["line".$i++] = "\t\t\t".'<img id="'.$webcam.'_webcamoff_img" src="" />';
-	$webcam_item["line".$i++] = "\t\t".'</div>';
-	$webcam_item["line".$i++] = "\t".'</div>';
-	$webcam_item["line".$i++] = "\t".'<script type="text/javascript" src="https://webrtc.github.io/adapter/adapter-latest.js"></script>';
-	$webcam_item["line".$i++] = "\t".'<script type="text/javascript">';
-	$webcam_item["line".$i++] = "\t\t".'var wfu_initialize_webcam_loader_'.$sid.' = function() { wfu_initialize_webcam('.$sid.', "'.$params["webcammode"].'", "'.$params["audiocapture"].'", "'.$params["videowidth"].'", "'.$params["videoheight"].'", "'.$params["videoaspectratio"].'", "'.$params["videoframerate"].'", "'.$params["camerafacing"].'", '.$params["maxrecordtime"].'); }';
-	$webcam_item["line".$i++] = "\t\t".'if(window.addEventListener) { window.addEventListener("load", wfu_initialize_webcam_loader_'.$sid.', false); } else if(window.attachEvent) { window.attachEvent("onload", wfu_initialize_webcam_loader_'.$sid.'); } else { window["onload"] = wfu_initialize_webcam_loader_'.$sid.'; }';
-	$webcam_item["line".$i++] = "\t".'</script>';
-	$webcam_item["line".$i++] = '</div>';
+	//read html output from template
+	$webcam_item += wfu_read_template_output("webcam", $data);
+	//initialize captcha object properties
+	$webcam_item["js"] = "GlobalData.WFU[".$data["ID"]."].webcam = { ".
+		"initCallback: function() {},".
+		"initButtons: function(mode) {},".
+		"updateStatus: function(status) {},".
+		"updateButtonStatus: function(status) {},".
+		"updateTimer: function(time) {},".
+		"updatePlayProgress: function(duration) {},".
+		"setVideoProperties: function(props) {},".
+		"videoSize: function() { return null; },".
+		"readyState: function() { return -1; },".
+		"screenshot: function(savefunc, image_type) {},".
+		"play: function() {},".
+		"pause: function() {},".
+		"back: function() {},".
+		"fwd: function(duration) {},".
+		"ended: function() {}".
+	"};\n\n".$webcam_item["js"].$webcam_init;
+	//append javascript variable that checks if webcam element exists or not
+	$webcam_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].webcam_exist = true;";
 
 	return $webcam_item;
 }
 
-/* Prepare the progress bar */
+/**
+ * Prepare the Upload Form Progress Bar Element.
+ *
+ * This function prepares the display properties of the progress bar element of
+ * the plugin's upload form.
+ *
+ * @since 3.8.0
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the progress bar element.
+ */
 function wfu_prepare_progressbar_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$progress_bar = 'progressbar_'.$sid;
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['progressbar'];
+	$data["height"] = $additional_params['heights']['progressbar'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
 
-	$progressbar_item["title"] = 'wordpress_file_upload_progressbar_'.$sid;
+	$progressbar_item["title"] = 'wordpress_file_upload_progressbar_'.$data["ID"];
 	$progressbar_item["hidden"] = ( $params["testmode"] != "true" );
 	$progressbar_item["width"] = "";
-	$styles = "";
-	$styles2 = "";
-	//for responsive plugin adjust container and container's parent widths if a % width has been defined
-	if ( $params["fitmode"] == "responsive" && strlen($widths["progressbar"]) > 1 && substr($widths["progressbar"], -1, 1) == "%" ) {
-		$progressbar_item["width"] = $widths["progressbar"];
-		$styles .= 'width: 100%; ';
-	}
-	elseif ( $widths["progressbar"] != "" ) $styles .= 'width: '.$widths["progressbar"].'; ';
-	if ( $widths["progressbar"] != "" ) $styles2 .= 'width: auto; ';
-	if ( $heights["progressbar"] != "" ) $styles2 .= 'height: '.$heights["progressbar"].'; ';
-	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	if ( $styles2 != "" ) $styles2 = ' style="'.$styles2.'"';
-	$i = 1;
-	$progressbar_item["line".$i++] = '<div id="'.$progress_bar.'" class="file_div_clean'.( $params["fitmode"] == "responsive" ? '_responsive' : '' ).'"'.$styles.'>';
-	$progressbar_item["line".$i++] = "\t".'<div id="'.$progress_bar.'" class="file_progress_bar"'.$styles2.'>';
-	$progressbar_item["line".$i++] = "\t\t".'<div id="'.$progress_bar.'_inner" class="file_progress_inner">';
-	$progressbar_item["line".$i++] = "\t\t\t".'<span id="'.$progress_bar.'_animation" class="file_progress_noanimation">&nbsp;</span>';
-	$progressbar_item["line".$i++] = "\t\t\t".'<img id="'.$progress_bar.'_imagesafe" class="file_progress_imagesafe" src="'.WFU_IMAGE_SIMPLE_PROGBAR.'" style="display:none;" />';
-	$progressbar_item["line".$i++] = "\t\t".'</div>';
-	$progressbar_item["line".$i++] = "\t".'</div>';
-	$progressbar_item["line".$i++] = '</div>';
-
+	$progressbar_item["object"] = "GlobalData.WFU[".$data["ID"]."].progressbar";
+	//for responsive plugin adjust container's parent width if a % width has been defined
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $progressbar_item["width"] = $data["width"];
+	//read html output from template
+	$progressbar_item += wfu_read_template_output("progressbar", $data);
+	//initialize progressbar object properties
+	$progressbar_item["js"] = "GlobalData.WFU[".$data["ID"]."].progressbar = { ".
+		"show: function(mode) {}, ".
+		"hide: function() {}, ".
+		"update: function(progress) {} ".
+	"};\n\n".$progressbar_item["js"];
+	//append javascript variable that checks if progress bar exists or not
+	$progressbar_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].progressbar_exist = true;";
+	
 	return $progressbar_item;
 }
 
-/* Prepare the message block */
+/**
+ * Prepare the Upload Form Message Element.
+ *
+ * This function prepares the display properties of the message element of the
+ * plugin's upload form.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the message element.
+ */
 function wfu_prepare_message_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$container_width = "";
-	$styles = "";
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['message'];
+	$data["height"] = $additional_params['heights']['message'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
+	
+	$header_styles["State0"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE0"));
+	$header_styles["State0"]['message'] = WFU_UPLOAD_STATE0;
+	$header_styles["State1"] = wfu_prepare_message_colors($params["warningmessagecolors"]);
+	$header_styles["State1"]['message'] = WFU_UPLOAD_STATE1;
+	$header_styles["State2"] = wfu_prepare_message_colors($params["warningmessagecolors"]);
+	$header_styles["State2"]['message'] = WFU_UPLOAD_STATE2;
+	$header_styles["State3"] = wfu_prepare_message_colors($params["warningmessagecolors"]);
+	$header_styles["State3"]['message'] = WFU_UPLOAD_STATE3;
+	$header_styles["State4"] = wfu_prepare_message_colors($params["successmessagecolors"]);
+	$header_styles["State4"]['message'] = WFU_UPLOAD_STATE4;
+	$header_styles["State5"] = wfu_prepare_message_colors($params["warningmessagecolors"]);
+	$header_styles["State5"]['message'] = WFU_UPLOAD_STATE5;
+	$header_styles["State5_singlefile"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE5"));
+	$header_styles["State5_singlefile"]['message'] = WFU_UPLOAD_STATE5_SINGLEFILE;
+	$header_styles["State6"] = wfu_prepare_message_colors($params["warningmessagecolors"]);
+	$header_styles["State6"]['message'] = WFU_UPLOAD_STATE6;
+	$header_styles["State7"] = wfu_prepare_message_colors($params["failmessagecolors"]);
+	$header_styles["State7"]['message'] = WFU_UPLOAD_STATE7;
+	$header_styles["State7_singlefile"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE7"));
+	$header_styles["State7_singlefile"]['message'] = WFU_UPLOAD_STATE7_SINGLEFILE;
+	$header_styles["State8"] = wfu_prepare_message_colors($params["failmessagecolors"]);
+	$header_styles["State8"]['message'] = WFU_UPLOAD_STATE8;
+	$header_styles["State9"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE9"));
+	$header_styles["State9"]['message'] = WFU_UPLOAD_STATE9;
+	$header_styles["State10"] = wfu_prepare_message_colors($params["failmessagecolors"]);
+	$header_styles["State10"]['message'] = WFU_UPLOAD_STATE10;
+	$header_styles["State11"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE11"));
+	$header_styles["State11"]['message'] = WFU_UPLOAD_STATE11;
+	$header_styles["State12"] = wfu_prepare_message_colors($params["failmessagecolors"]);
+	$header_styles["State12"]['message'] = WFU_UPLOAD_STATE12;
+	$header_styles["State13"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE13"));
+	$header_styles["State13"]['message'] = WFU_UPLOAD_STATE13;
+	$header_styles["State14"] = wfu_prepare_message_colors($params["successmessagecolors"]);
+	$header_styles["State14"]['message'] = WFU_UPLOAD_STATE14;
+	$header_styles["State15"] = wfu_prepare_message_colors($params["failmessagecolors"]);
+	$header_styles["State15"]['message'] = WFU_UPLOAD_STATE15;
+	$header_styles["State16"] = wfu_prepare_message_colors(WFU_VAR("WFU_HEADERMESSAGECOLORS_STATE16"));
+	$header_styles["State16"]['message'] = WFU_UPLOAD_STATE16;
+	$header_styles["State17"] = wfu_prepare_message_colors($params["failmessagecolors"]);
+	$header_styles["State17"]['message'] = WFU_UPLOAD_STATE17;
+	$header_styles["State18"] = wfu_prepare_message_colors($params["successmessagecolors"]);
+	$header_styles["State18"]['message'] = WFU_UPLOAD_STATE18;
+	$header_styles["State19"] = wfu_prepare_message_colors($params["warningmessagecolors"]);
+	$header_styles["State19"]['message'] = WFU_UPLOAD_STATE19;
+	$data["header_styles"] = $header_styles;
+
+	$message_item["title"] = 'wordpress_file_upload_message_'.$data["ID"];
+	$message_item["hidden"] = false;
+	$message_item["width"] = "";
+	$message_item["object"] = "GlobalData.WFU[".$data["ID"]."].message";
 	//for responsive plugin adjust container and container's parent widths if a % width has been defined
-	if ( $params["fitmode"] == "responsive" && strlen($widths["message"]) > 1 && substr($widths["message"], -1, 1) == "%" ) {
-		$container_width = $widths["message"];
-		$styles .= 'width: 100%; ';
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $message_item["width"] = $data["width"];
+
+//	$message_block = wfu_prepare_message_block_skeleton($sid, $styles, ( $params["testmode"] == "true" ));
+//	$message_item = $message_block["msgblock"];
+
+	$message_init = "\n".'if (!GlobalData.States) {';
+	$message_init .= "\n\t".'GlobalData.States = {};';
+	foreach ( $data["header_styles"] as $state => $statedata )
+		$message_init .= "\n\t\t".'GlobalData.States.'.$state.' = { color:"'.$statedata["color"].'", bgcolor:"'.$statedata["bgcolor"].'", borcolor:"'.$statedata["borcolor"].'", message:"'.$statedata["message"].'" };';
+	$message_init .= "\n\t".'GlobalData.Colors = {';
+	$message_init .= "\n\t\t".'default: "'.WFU_VAR("WFU_DEFAULTMESSAGECOLORS").'".split(","),';
+	$message_init .= "\n\t\t".'success: "'.$params['successmessagecolors'].'".split(","),';
+	$message_init .= "\n\t\t".'warning: "'.$params['warningmessagecolors'].'".split(","),';
+	$message_init .= "\n\t\t".'error: "'.$params['failmessagecolors'].'".split(",")';
+	$message_init .= "\n\t".'};';
+	$message_init .= "\n".'}';
+
+	//read html output from template
+	$message_item += wfu_read_template_output("message", $data);
+	//extract header_template and file_template
+	$header_template = "";
+	$header_template_line = "";
+	$in_header_template_block = false;
+	$file_template = "";
+	$file_template_line = "";
+	$in_file_template_block = false;
+	foreach ( $message_item as $key => $item ) {
+		if ( $in_header_template_block ) {
+			unset($message_item[$key]);
+			if ( $item != "</header_template><file_template>" ) $header_template .= $item."\n";
+			else {
+				$in_header_template_block = false;
+				$in_file_template_block = true;
+			}
+		}
+		elseif ( $in_file_template_block ) {
+			unset($message_item[$key]);
+			if ( $item != "</file_template>" ) $file_template .= $item."\n";
+			else $in_file_template_block = false;
+		}
+		elseif ( substr($key, 0, 4) == "line" ) {
+			if ( $item == "<header_template>" ) {
+				unset($message_item[$key]);
+				$in_header_template_block = true;
+			}
+			elseif ( strpos($item, "[header_template]") !== false ) $header_template_line = $key;
+			elseif ( strpos($item, "[file_template]") !== false ) $file_template_line = $key;
+		}
 	}
-	elseif ( $widths["message"] != "" ) $styles .= 'width: '.$widths["message"].'; ';
-	if ( $heights["message"] != "" ) $styles .= 'height: '.$heights["message"].'; ';
-	if ( $styles != "" ) $styles = ' style="'.$styles.'"';
-	$message_block = wfu_prepare_message_block_skeleton($sid, $styles, ( $params["testmode"] == "true" ));
-	$message_item = $message_block["msgblock"];
-	$message_item["title"] = 'wordpress_file_upload_message_'.$sid;
-	$message_item["hidden"] = ( $params["testmode"] != "true" );
-	$message_item["width"] = $container_width;
+	if ( $header_template_line != "" )
+		$message_item[$header_template_line] = str_replace("[header_template]", wfu_plugin_encode_string(trim($header_template)), $message_item[$header_template_line]);
+	if ( $file_template_line != "" )
+		$message_item[$file_template_line] = str_replace("[file_template]", wfu_plugin_encode_string(trim($file_template)), $message_item[$file_template_line]);
+	//initialize message object properties
+	$message_item["js"] = "GlobalData.WFU[".$data["ID"]."].message = { ".
+		"update: function(data) {},".
+		"reset: function() {}".
+	"};\n\n".$message_item["js"].$message_init;
+	//append javascript variable that checks if message block exists or not
+	$message_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].message_exist = true;";
 
 	return $message_item;
 }
 
-/* Prepare the user data block */
+/**
+ * Prepare the Upload Form User Data Element.
+ *
+ * This function prepares the display properties of the user data element of the
+ * plugin's upload form.
+ *
+ * @since 2.1.2
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the user data element.
+ */
 function wfu_prepare_userdata_block($params, $additional_params, $occurrence_index) {
-	$sid = $params["uploadid"];
-	$widths = $additional_params['widths'];
-	$heights = $additional_params['heights'];
-	$definitions_unindexed = wfu_formfield_definitions();
-	$definitions = array();
-	foreach ( $definitions_unindexed as $def ) $definitions[$def["type"]] = $def;
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['userdata'];
+	$data["height"] = $additional_params['heights']['userdata'];
+	$data["width_label"] = $additional_params['widths']['userdata_label'];
+	$data["height_label"] = $additional_params['heights']['userdata_label'];
+	$data["width_value"] = $additional_params['widths']['userdata_value'];
+	$data["height_value"] = $additional_params['heights']['userdata_value'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["props"] = array();
+	$data["additional_props"] = array();
+	$data["index"] = $occurrence_index;
+	$data["params"] = $params;
+	//fill $data["props"] variable with properties of existing userdata fields
+	foreach ($params["userdata_fields"] as $userdata_key => $userdata_field) {
+		//use only fields belonging to $occurrence_index
+		if ( $occurrence_index == 0 || $userdata_field["occurrence"] == $occurrence_index ) {
+			$props = $userdata_field;
+			$props["key"] = $userdata_key;
+			array_push($data["props"], $props);
+		}
+	}
 	
-	$userdata = 'userdata_'.$sid;
-	$hiddeninput = 'hiddeninput_'.$sid;
-
-	$userdata_item["title"] = 'wordpress_file_upload_userdata_'.$sid.( $occurrence_index == 0 ? "" : "_".($occurrence_index - 1) );
+	$additional_props = array(
+		"countries" => json_decode(WFU_COUNTRIES_JSON, true)
+	);
+	/**
+	 * Customize Userdata Additional Props.
+	 *
+	 * This filter allows custom actions to modify the additional props of the
+	 * userdata. The additional props contain the list of countries for the
+	 * countrylist field, so this filter can modify the countries.
+	 *
+	 * @since 4.24.7
+	 *
+	 * @param array $additional_props The list of userdata additional props.
+	 * @param array $params The uploader shortcode attributes.
+	 * @param array $additional_params A list of uploader additional parameters.
+	 */
+	$data["additional_props"] = apply_filters("_wfu_userdata_additional_props", $additional_props, $params, $additional_params);
+	
+	$userdata_item["title"] = 'wordpress_file_upload_userdata_'.$data["ID"].( $occurrence_index == 0 ? "" : "_".($occurrence_index - 1) );
 	$userdata_item["hidden"] = false;
 	$userdata_item["width"] = "";
-	$styles1 = "";
+	$userdata_item["object"] = "GlobalData.WFU[".$data["ID"]."].userdata";
 	//for responsive plugin adjust container and container's parent widths if a % width has been defined
-	if ( $params["fitmode"] == "responsive" && strlen($widths["userdata"]) > 1 && substr($widths["userdata"], -1, 1) == "%" ) {
-		$userdata_item["width"] = $widths["userdata"];
-		$styles1 .= 'width: 100%; ';
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $userdata_item["width"] = $data["width"];
+	$userdata_item += wfu_read_template_output("userdata", $data);
+	//extract templates of field types
+	$templates_html = "";
+	foreach ( $userdata_item as $key => $item ) {
+		if ( substr($key, 0, 4) == "line" ) {
+			$templates_html .= ( $templates_html == "" ? "" : "\r\n" ).$item;
+			unset($userdata_item[$key]);
+		}
 	}
-	elseif ( $widths["userdata"] != "" ) $styles1 .= 'width: '.$widths["userdata"].'; ';
-	if ( $heights["userdata"] != "" ) $styles1 .= 'height: '.$heights["userdata"].'; ';
-	if ( $styles1 != "" ) $styles1 = ' style="'.$styles1.'"';
-	$styles2 = "";
-	if ( $widths["userdata_label"] != "" ) $styles2 .= 'width: '.$widths["userdata_label"].'; ';
-	if ( $heights["userdata_label"] != "" ) $styles2 .= 'height: '.$heights["userdata_label"].'; ';
-	if ( $styles2 != "" ) $styles2 = ' style="'.$styles2.'"';
-	$styles3 = "";
-	if ( $widths["userdata_value"] != "" ) $styles3 .= 'width: '.$widths["userdata_value"].'; ';
-	if ( $heights["userdata_value"] != "" ) $styles3 .= 'height: '.$heights["userdata_value"].'; ';
-	if ( $styles3 != "" ) $styles3 = ' style="'.$styles3.'"';
+	//subclass init() function of userdata object so that it fills WFU.userdata
+	//object with properties and code handlers of the userdata fields;
+	//the subclassed init() function is carefully written because userdata is a
+	//multiplacements component, so init() function will run more than once
+	//and every time it runs we need to make sure that only the elements
+	//corresponding to the specific $occurrence_index will be initialized
+	$init_index = ( $occurrence_index <= 1 ? 0 : $occurrence_index - 1 );
+	$userdata_init = "";
+	$userdata_init .= "\n".'GlobalData.WFU['.$data["ID"].'].userdata._init'.$init_index.' = GlobalData.WFU['.$data["ID"].'].userdata.init;';
+	$userdata_init .= "\n".'GlobalData.WFU['.$data["ID"].'].userdata.init = function() {';
+	$userdata_init .= "\n\t".'GlobalData.WFU['.$data["ID"].'].userdata._init'.$init_index.'();';
+	$userdata_init .= "\n\t".'var WFU = GlobalData.WFU['.$data["ID"].'];';
+	if ( $init_index == 0 ) {
+		$userdata_init .= "\n\t".'if (typeof WFU.userdata.init_count == "undefined") {';
+		$userdata_init .= "\n\t\t".'WFU.userdata.init_count = 0;';
+		$userdata_init .= "\n\t\t".'WFU.userdata.codes = [];';
+		$userdata_init .= "\n\t\t".'WFU.userdata.props = [];';
+		$userdata_init .= "\n\t".'}';
+		$userdata_init .= "\n\t".'else WFU.userdata.init_count ++;';
+	}
+	$userdata_init .= "\n\t".'if (WFU.userdata.init_count == '.$init_index.') {';
 	$i = 1;
-	$label_template = '<label id="userdata_[sid]_label_[key]" for="userdata_[sid]_field_[key]" class="file_userdata_label"'.$styles2.'>[label]</label><style>#userdata_[sid]_label_[key]:after { content: \'[labelafter]\'; }</style>';
-	$hint_template = '<div id="userdata_[sid]_hint_[key]" class="file_userdata_hint" style="display:none;" onclick="document.getElementById(\'userdata_[sid]_field_[key]\').focus();">empty</div>';
 	foreach ($params["userdata_fields"] as $userdata_key => $userdata_field) {
 		//show only fields belonging to $occurrence_index
 		if ( $occurrence_index == 0 || $userdata_field["occurrence"] == $occurrence_index ) {
-			$userdata_field["sid"] = $sid;
 			$userdata_field["key"] = $userdata_key;
 			//get field template
-			if ( $params["testmode"] == "true" ) $template = $definitions[$userdata_field["type"]]["template_testmode"];
-			else $template = $definitions[$userdata_field["type"]]["template"];
-			//add field wrapper
-			$template = '<div id="userdata_[sid]_fieldwrapper_[key]" class="file_userdata_fieldwrapper[required]"'.$styles3.'><div class="wfu_fieldwrapper_overlay" onclick="document.getElementById(\'userdata_[sid]_field_[key]\').focus();"></div>'.$template.'</div>';
-			//add field label, depending on label position
-			if ( $userdata_field["labelposition"] == "top" ) $template = $label_template.'<br />'.$template;
-			elseif ( $userdata_field["labelposition"] == "right" ) $template = $template.$label_template;
-			elseif ( $userdata_field["labelposition"] == "bottom" ) $template = $template.'<br />'.$label_template;
-			elseif ( $userdata_field["labelposition"] != "none" ) $template = $label_template.$template;
-			//apply template data to templates
-			$template = wfu_userdata_apply_template($template, $userdata_field, $params);
-			$hint_html = wfu_userdata_apply_template($hint_template, $userdata_field, $params);
-			$init_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["init_code"], $userdata_field, $params);
-			$value_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["value_code"], $userdata_field, $params);
-			$lock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["lock_code"], $userdata_field, $params);
-			$unlock_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["unlock_code"], $userdata_field, $params);
-			$reset_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["reset_code"], $userdata_field, $params);
-			$empty_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["empty_code"], $userdata_field, $params);
-			$validate_code = "";
-			if ( $userdata_field["validate"] ) $validate_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["validate_code"], $userdata_field, $params);
-			$typehook_code = "";
-			if ( $userdata_field["typehook"] ) $typehook_code = wfu_userdata_apply_template($definitions[$userdata_field["type"]]["typehook_code"], $userdata_field, $params);
+			$template = "";
+			$matches = array();
+			preg_match("/<userdata_".$userdata_field["key"]."_template>(.*?)<\/userdata_".$userdata_field["key"]."_template>/s", $templates_html, $matches);
+			if ( isset($matches[1]) ) $template = $matches[1];
 			//generate html code
-			$userdata_item["line".$i++] = '<div id="'.$userdata.'_'.$userdata_key.'" class="file_userdata_container"'.$styles1.'>';
-			$userdata_item["line".$i++] = "\t".$template;
-			$userdata_item["line".$i++] = "\t".$hint_html;
-			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($init_code);
-			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($value_code);
-			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($lock_code);
-			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($unlock_code);
-			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($reset_code);
-			$userdata_item["line".$i++] = "\t".wfu_inject_js_code($empty_code);
-			if ( $validate_code != "" ) $userdata_item["line".$i++] = "\t".wfu_inject_js_code($validate_code);
-			if ( $typehook_code != "" ) $userdata_item["line".$i++] = "\t".wfu_inject_js_code($typehook_code);
-			$userdata_item["line".$i++] = '</div>';
+			foreach ( explode("\r\n", $template) as $line ) $userdata_item["line".$i++] = $line;
+			//generate javascript code
+			$userdata_init .= "\n\t\t".'WFU.userdata.codes['.$userdata_field["key"].'] = {};';
+			$userdata_init .= "\n\t\t".'WFU.userdata.props['.$userdata_field["key"].'] = '.wfu_PHP_array_to_JS_object($userdata_field).';';
+			$userdata_init .= "\n\t\t".'WFU.userdata.props['.$userdata_field["key"].'].store = function() { wfu_set_stored_formdata("'.$data["ID"].'", "hiddeninput_'.$data["ID"].'_userdata_'.$userdata_field["key"].'", WFU.userdata.codes['.$userdata_field["key"].'].value()); };';
+			$userdata_init .= "\n\t\t".'WFU.userdata.props['.$userdata_field["key"].'].getstored = function() { return wfu_get_stored_formdata("'.$data["ID"].'", "hiddeninput_'.$data["ID"].'_userdata_'.$userdata_field["key"].'"); };';
+			$userdata_init .= "\n\t\t".'wfu_init_userdata_handlers('.$data["ID"].', '.$userdata_field["key"].');';
 		}
 	} 
+	$userdata_init .= "\n\t".'}';
+	$userdata_init .= "\n".'}';
+	//initialize userdata object properties only for the first $occurrence_index
+	if ( $init_index == 0 ) {
+		$userdata_item["js"] = "GlobalData.WFU[".$data["ID"]."].userdata = { ".
+			"initField: function(props) {}, ".
+			"attachHandlers: function(props, handlerfunc) {}, ".
+			"getValue: function(props) { return ''; }, ".
+			"setValue: function(props, value) {}, ".
+			"enable: function(props) {}, ".
+			"disable: function(props) {}, ".
+			"prompt: function(props, message) {}".
+		"};\n\n".$userdata_item["js"];
+	}
+	else $userdata_item["js"] = "";
+	$userdata_item["js"] .= $userdata_init;
+	//append javascript additional userdata variables only for the first
+	//$occurrence_index
+	if ( $init_index == 0 ) {
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata_exist = true;";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_empty = \"".WFU_ERROR_USERDATA_EMPTY."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_invalid_number = \"".WFU_ERROR_USERDATANUMBER_INVALID."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_invalid_email = \"".WFU_ERROR_USERDATAEMAIL_INVALID."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_confirm_email_nomatch = \"".WFU_ERROR_USERDATACONFIRMEMAIL_NOMATCH."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_confirm_email_nobase = \"".WFU_ERROR_USERDATACONFIRMEMAIL_NOBASE."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_confirm_password_nomatch = \"".WFU_ERROR_USERDATACONFIRMPASSWORD_NOMATCH."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_confirm_password_nobase = \"".WFU_ERROR_USERDATACONFIRMPASSWORD_NOBASE."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_checkbox_notchecked = \"".WFU_ERROR_USERDATACHECKBOX_NOTCHECKED."\";";
+		$userdata_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].userdata.error_radio_notselected = \"".WFU_ERROR_USERDATARADIO_NOTSELECTED."\";";
+	}
 
 	return $userdata_item;
 }
 
-function wfu_userdata_apply_template($template, $params, $shortcode_params) {
-	return str_replace(array('[sid]', '[key]', '[label]', '[labelafter]', '[required]', '[default]', '[autocomplete]', '[hintposition]', '[format]', '[group]', '[data]'), array($params["sid"], $params['key'], $params["label"], ( $params["required"] ? $shortcode_params["requiredlabel"] : "" ), ( $params["required"] ? '_required' : '' ), $params["default"], ( $params["donotautocomplete"] ? 'off' : 'on' ), $params["hintposition"], $params["format"], $params["group"], $params["data"]), $template);
+/**
+ * Prepare the Upload Form Consent Element.
+ *
+ * This function prepares the display properties of the consent element of the
+ * plugin's upload form.
+ *
+ * @since 4.5.0
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The display properties of the consent element.
+ */
+function wfu_prepare_consent_block($params, $additional_params, $occurrence_index) {
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["width"] = $additional_params['widths']['consent'];
+	$data["height"] = $additional_params['heights']['consent'];
+	$data["responsive"] = ( $params["fitmode"] == "responsive" );
+	$data["testmode"] = ( $params["testmode"] == "true" );
+	$data["index"] = $occurrence_index;
+	$data["format"] = $params["consentformat"];
+	$data["preselected"] = $params["consentpreselect"];
+	$question = preg_replace("/:(\w*):/", "<a href=\"".esc_html($params["consentdisclaimer"])."\">$1</a>", esc_html($params["consentquestion"]));
+	$data["question"] = $question;
+	$data["params"] = $params;
+
+	$consent_item["title"] = 'wordpress_file_upload_consent_'.$data["ID"];
+	$consent_item["hidden"] = ( $params["consentformat"] == "prompt" );
+	$consent_item["width"] = "";
+	$consent_item["object"] = "GlobalData.WFU[".$data["ID"]."].consent";
+	//for responsive plugin adjust container and container's parent widths if a % width has been defined
+	if ( $data["responsive"] && strlen($data["width"]) > 1 && substr($data["width"], -1, 1) == "%" ) $consent_item["width"] = $data["width"];
+	//read html output from template
+	$consent_item += wfu_read_template_output("consent", $data);
+	//initialize consent object properties
+	$consent_item["js"] = "GlobalData.WFU[".$data["ID"]."].consent = { ".
+		"consentCompleted: function() { return false; }, ".
+		"attachActions: function(completeaction) {}, ".
+		"update: function(action) {} ".
+	"};\n\n".$consent_item["js"];
+	//append javascript variable that checks if consent exists or not
+	$consent_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].consent_exist = true;";
+	//append additional consent parameters
+	$consent_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].consent.remember_consent = ".( $params["notrememberconsent"] != "true" ? "true" : "false" ).";";
+	$consent_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].consent.no_rejects_upload = ".( $params["consentrejectupload"] == "true" ? "true" : "false" ).";";
+	//consent_format is a constrained list value and consent_question comes from
+	//the free-text "consentquestion"/"consentdisclaimer" attributes; both are
+	//emitted as JSON-encoded Javascript string literals (wfu_json_encode_js_value)
+	//instead of being dropped between hand-written single quotes: esc_html() on
+	//the question does not escape a backslash, so a value ending in "\" would
+	//otherwise escape its closing quote and run as code (XSS, Patchstack report).
+	$consent_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].consent.consent_format = ".wfu_json_encode_js_value($params["consentformat"]).";";
+	$consent_item["js"] .= "\n\nGlobalData.WFU[".$data["ID"]."].consent.consent_question = ".wfu_json_encode_js_value($question).";";
+
+	return $consent_item;
 }
 
-?>
+/**
+ * Prepare the Upload Form Contents Post Processor.
+ *
+ * This function post-processes the inner HTML of the container element, before
+ * they are echoed.
+ *
+ * @since 4.21.0
+ *
+ * @redeclarable
+ *
+ * @param array $params The uploader shortcode attributes.
+ * @param array $additional_params A list of additional parameters passed to the
+ *        function.
+ * @param integer $occurrence_index The occurrence index of this element inside
+ *        the upload form.
+ *
+ * @return array The properties of the post-processed contents .
+ */
+function wfu_prepare_contents_block($params, $additional_params, $occurrence_index) {
+	$a = func_get_args(); $a = WFU_FUNCTION_HOOK(__FUNCTION__, $a, $out); if (isset($out['vars'])) foreach($out['vars'] as $p => $v) $$p = $v; switch($a) { case 'R': return $out['output']; break; case 'D': die($out['output']); }
+	//prepare data for template
+	$data["ID"] = $params["uploadid"];
+	$data["params"] = $params;
+	$data["contents"] = $additional_params["contents"];
+	
+	//read html output from template
+	$contents_item = wfu_read_template_output("contents", $data);
+
+	return $contents_item;
+}
